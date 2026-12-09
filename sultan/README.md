@@ -9,9 +9,9 @@
 ## Развёртывание (Cloudflare, один раз)
 
 1. Cloudflare → Workers & Pages → Create → Import a repository → `Nepo`.
-2. Project name: `sultan`. Advanced settings → Root directory (Path): `sultan`.
+2. Project name: `sultancafe`. Advanced settings → Root directory (Path): `sultan`.
 3. Build command — пусто. Deploy command — `npx wrangler deploy` (по умолчанию).
-4. Deploy. Адрес: `https://sultan.<поддомен>.workers.dev`.
+4. Deploy. Адрес: `https://sultancafe.nurbow220303.workers.dev`.
 
 Дальше каждый push в `main` с изменениями в `sultan/` обновляет приложение сам.
 
