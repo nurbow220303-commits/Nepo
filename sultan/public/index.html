@@ -383,6 +383,47 @@ body.waiter .fp-card.fp-view{height:calc(100vh - 262px);height:calc(100dvh - 262
 .o-bar{position:absolute;left:0;right:0;bottom:0;padding:16px 14px calc(14px + var(--safe-b));background:linear-gradient(rgba(251,251,250,0),#fbfbfa 32%)}
 .o-bar .cta:disabled{opacity:.3;box-shadow:none}
 .o-bar .o-sum{width:auto;min-width:72px;padding:0 16px;font-weight:800;font-size:15px}
+/* ---------- waiter v2 ---------- */
+.sheet .box.tall{min-height:72vh}
+.warn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:rgba(245,165,36,.12);border-radius:18px;padding:13px 16px;margin:-4px 0 14px;text-align:left}
+.warn b{font-size:14px;color:#9a6200}.warn span{font-size:13px;font-weight:800;color:#9a6200;white-space:nowrap}
+.quick{display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:26px;padding:12px 12px 12px 16px;margin:2px 0 12px;box-shadow:var(--sh-lg)}
+.quick .qic{width:48px;height:48px;border-radius:16px;background:#262624;display:flex;align-items:center;justify-content:center;flex:none;color:#f5c45a}
+.quick .qic svg{width:26px;height:26px}
+.quick .t{flex:1;min-width:0}.quick .t b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}.quick .t small{color:#a9a9a4;font-weight:600;font-size:13px}.quick .t small b{display:inline;font-size:13px;color:#fff}
+.qplus{width:72px;height:72px;border-radius:22px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .2s var(--spring)}
+.qplus svg{width:30px;height:30px}
+.qplus:active{transform:scale(.88)}
+.qplus.bump{animation:bump .35s var(--spring)}
+.pendbar{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(245,165,36,.14);color:#8a5800;border-radius:16px;padding:11px 14px;margin:0 0 12px;font-weight:800;font-size:14px;animation:rise .25s var(--ease)}
+.pendbar button{color:#8a5800;font-weight:800;text-decoration:underline;flex:none}
+.pendbar i{position:absolute;left:0;bottom:0;height:3px;background:#f5a524;animation:pend 1.8s linear forwards}
+@keyframes pend{from{width:100%}to{width:0}}
+.grp-h{display:flex;justify-content:space-between;align-items:center;margin:14px 6px 8px;font-size:13px;font-weight:800;color:var(--mut)}
+.grp-h button{font-size:13px;font-weight:800;color:var(--green);padding:4px 0}
+.allok{display:flex;align-items:center;gap:10px;background:rgba(47,163,107,.1);color:#1f7d52;border-radius:16px;padding:12px 14px;font-weight:800;font-size:14px;margin:6px 0 4px}
+.allok svg{width:18px;height:18px}
+.oi-row{gap:10px!important;padding-left:12px!important}
+.oi-row .srv{width:30px;height:30px;border-radius:50%;border:2px solid #d0d0cb;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.oi-row .srv.on{border-color:var(--green);background:var(--green);color:#fff}
+.oi-row .srv svg{width:15px;height:15px}
+.oi-row.served .t b{color:var(--mut)}
+.oi-row .ib{width:32px;height:32px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;color:#8b8b86;transition:transform .2s var(--spring)}
+.oi-row .ib:active{transform:scale(.85)}
+.oi-row .ib svg{width:14px;height:14px}
+.oi-row .ib.rm{color:#b5b5b0}
+.cook{display:inline-block;font-size:11px;font-weight:800;color:#9a6200;background:rgba(245,165,36,.16);padding:2px 7px;border-radius:999px;vertical-align:2px;margin-left:4px}
+.fpx .cookb{fill:#f5a524;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+#rest{position:fixed;inset:0;z-index:18;background:#0f0f0e;color:#fff;display:flex;align-items:center;justify-content:center;padding:30px;animation:fade .5s var(--ease)}
+#rest .rest-in{text-align:center;max-width:340px;width:100%}
+#rest .moon{width:84px;height:84px;border-radius:28px;background:#1c1c1a;display:flex;align-items:center;justify-content:center;margin:0 auto 26px;color:#f5c45a}
+#rest .moon svg{width:40px;height:40px}
+#rest h1{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1.05}
+#rest h1 span{color:#5d5d59}
+#rest .rest-name{font-size:20px;font-weight:700;margin:14px 0 6px}
+#rest .muted{color:#8d8d89}
+#rest .btn2{background:#1c1c1a;color:#fff;box-shadow:none}
+#rest .btn2.ghost{background:transparent;color:#8d8d89}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -496,7 +537,7 @@ async function rpc(fn, args = {}, quiet){
   try{
     const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:'POST', headers:{'apikey':SB_KEY,'Content-Type':'application/json'}, body: JSON.stringify(args)});
     const txt = await r.text(); let data = null; try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = txt; }
-    if(!r.ok){ throw new Error((data && (data.message || data.hint)) || ('Ошибка ' + r.status)); }
+    if(!r.ok){ const err = new Error((data && (data.message || data.hint)) || ('Ошибка ' + r.status)); err.details = data && data.details; throw err; }
     return data;
   } finally { clearTimeout(t); $('#loading').classList.add('hidden'); }
 }
@@ -508,6 +549,7 @@ function errText(e){
   if(m.includes('name_required')) return 'Введите название';
   if(m.includes('Failed to fetch')) return 'Нет интернета';
   if(m.includes('not_paid')) return 'Сначала отметьте оплату';
+  if(m==='closed') return 'Кафе сейчас закрыто';
   if(m.includes('bad_order_state')) return 'Заказ уже изменился — обновите';
   if(m.includes('code_taken')) return 'Этот код уже занят';
   if(m.includes('empty_order')) return 'Заказ пуст';
@@ -544,7 +586,9 @@ $('#pad').addEventListener('click', async e=>{
     catch(err){ $('#pinErr').textContent=errText(err); shake(); pinBuf=''; setTimeout(drawDots,300); }
   } else {
     try{ const w = await rpc('who',{p_code:p}); PIN=p; store.set('sultan_pin',p); setRole(w); hidePin(); await enter(); }
-    catch(err){ $('#pinErr').textContent=errText(err); shake(); pinBuf=''; setTimeout(drawDots,300); }
+    catch(err){
+      if(String(err.message)==='closed'){ PIN=p; store.set('sultan_pin',p); setRole({role:'waiter', name:err.details||''}); hidePin(); pinBuf=''; drawDots(); showRest(err.details); return; }
+      $('#pinErr').textContent=errText(err); shake(); pinBuf=''; setTimeout(drawDots,300); }
   }
 });
 
@@ -678,7 +722,7 @@ async function vMenu(anim){
   const sc = MENU.service_charge;
   if(query){
     const q=query.toLowerCase().replace(/ё/g,'е').split(/\s+/);
-    const list=all.filter(i=>{ const t=(i.name+' '+i.sec).toLowerCase().replace(/ё/g,'е'); return q.every(w=>t.includes(w)); });
+    const list=all.filter(i=>menuMatch(i.name+' '+i.sec, query));
     return setView(`<h1 class="h1">Меню</h1>${menuSearch()}
       <div class="pmeta">${list.length?`Найдено: ${pos(list.length)}`:'Ничего не найдено'}</div>
       ${list.length?`<div class="nl stag">${list.map((i,k)=>`<div class="nr" style="--i:${Math.min(k,16)}"><span class="ico">${mIcon(i.sec)}</span><div class="t"><b>${esc(i.name)}</b><small>${esc(i.sec)}</small></div><span class="q">${priceText(i)}</span></div>`).join('')}</div>`:''}`, anim);
@@ -932,9 +976,41 @@ function Plan(svg, o){
 const FLOOR_EDITOR = false; // the plan editor is hidden; switch on again to draw the second floor
 let FLOOR = null, ED = null, VP = null, VZ = 0;
 /* ----- Роли: админ / официант ----- */
+Object.assign(ICON, {moon: sv('<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>')});
 let ROLE = store.get('sultan_role') || null, ME = store.get('sultan_name') || '';
 let HALL = null, ST = {}, VIEWMODE = store.get('sultan_hall_view') || 'plan', POLL = null, CART = null;
 const isWaiter = () => ROLE && ROLE !== 'admin';
+
+/* поиск по меню: понимает русский (меню на казахском) и набор без казахских букв */
+const KZ = {'қ':'к','ғ':'г','ү':'у','ұ':'у','ң':'н','ә':'а','ө':'о','і':'и','һ':'х','ё':'е'};
+const norm = s => String(s || '').toLowerCase().replace(/[қғүұңәөіһё]/g, c => KZ[c]);
+const RU_ALIAS = {
+  'плов':['палау'], 'шашлык':['кәуап','кәуаб','люля'], 'кебаб':['кәуап','кәуаб'], 'суп':['сорпа','шорпа','солянка','окрошка','том-ям','рамен','нарын'],
+  'шурпа':['шорпа'], 'чечевиц':['жасымық'], 'пельмен':['түшпара'], 'мясо':['ет','бешбармак'], 'жарен':['қуырылған','қуырдақ','жареная'],
+  'жарк':['қуырдақ'], 'котлет':['котлеттер'], 'куриц':['тауық'], 'курин':['тауық'], 'говядин':['сиыр'], 'баранин':['қой'], 'конин':['жылқы'],
+  'утк':['үйрек'], 'утин':['үйрек'], 'печен':['бауыр'], 'рыб':['балық','рыба'], 'карась':['мөңке'], 'ребр':['қабырға'], 'авторск':['авторлы'],
+  'тайск':['тай'], 'рис':['күріш'], 'картош':['картоп'], 'картоф':['картоп'], 'сыр':['ірімшік'], 'хлеб':['нан'], 'баурсак':['бауырсақ'],
+  'черн':['қара'], 'зелен':['көк'], 'чай':['шәй'], 'молок':['сүт'], 'марокк':['марокко'], 'фрукт':['жеміс'], 'ягод':['жидек'],
+  'хруст':['қытырлақ'], 'овощ':['көкөніс'], 'гриб':['шампиньон'], 'пицц':['пицца','маргарита','пепперони','сезона','барбекю','фаршпен'],
+  'фисташ':['пісте'], 'морожен':['балмұздақ'], 'молочн':['сүтті'], 'десерт':['торт','чизкейк','тирамису','медовик','трайфл','балмұздақ'],
+  'вода':['bonaqua'], 'бонаква':['bonaqua'], 'газ':['газбен'], 'кола':['coca-cola'], 'кока':['coca-cola'], 'фанта':['fanta'], 'пепси':['pepsi'],
+  'спрайт':['sprite'], 'фьюз':['fuse'], 'фуз':['fuse'], 'сок':['pico'], 'пико':['pico'], 'лимонад':['маракуйя','киви','морс','клубника','грейпфрукт'],
+  'сет':['сеті'], 'сыра':['пиво'], 'алкогол':['пиво'], 'перв':['бірінші'], 'втор':['екінші'], 'лагман':['гуйру','суйру','цомян'],
+  'хинкал':['манты'], 'стейк':['бифштекс'], 'кофе':['кофе'], 'лепешк':['лепешка']
+};
+function menuMatch(text, query){
+  const t = norm(text), words = t.split(/[^a-zа-я0-9]+/).filter(Boolean);
+  const has = q => words.some(x => x.startsWith(q)) || (q.length >= 5 && t.includes(q));   // word starts with it (so «кола» ≠ «шоколад»)
+  return norm(query).split(/\s+/).filter(Boolean).every(w => {
+    if(has(w)) return true;
+    for(const k in RU_ALIAS){
+      const nk = norm(k);
+      if((w.length >= 3 && nk.startsWith(w)) || w.startsWith(nk)){ if(RU_ALIAS[k].some(a => has(norm(a)))) return true; }
+    }
+    return false;
+  });
+}
+
 function setRole(w){
   ROLE = w.role; ME = w.name || '';
   store.set('sultan_role', ROLE); store.set('sultan_name', ME);
@@ -945,18 +1021,20 @@ function setRole(w){
 }
 function logout(){
   ['sultan_pin','sultan_role','sultan_name'].forEach(k => store.del(k));
-  PIN = ''; ROLE = null; ME = ''; HALL = null; MENU = null; stopPoll();
+  PIN = ''; ROLE = null; ME = ''; HALL = null; MENU = null; stopPoll(); hideRest();
   document.body.classList.remove('waiter');
   showPin('login');
 }
 function enter(){
-  if(isWaiter()){ tab = 'floor'; render('enter'); startPoll(); return; }
+  if(isWaiter()){ if(!openNow()){ showRest(ME); return; } tab = 'floor'; render('enter'); startPoll(); return; }
   startPoll(); return load();
 }
-function startPoll(){ stopPoll(); POLL = setInterval(() => { if(tab === 'floor' && !document.hidden && !document.getElementById('ord')) refreshHall(); }, 4000); }
+function startPoll(){ stopPoll(); POLL = setInterval(() => {
+  if(isWaiter() && !openNow()){ showRest(ME); return; }
+  if(tab === 'floor' && !document.hidden && !document.getElementById('ord') && !document.getElementById('rest')) refreshHall(); }, 4000); }
 function stopPoll(){ if(POLL) clearInterval(POLL); POLL = null; }
-document.addEventListener('visibilitychange', () => { if(!document.hidden && PIN && tab === 'floor') refreshHall(); });
-async function refreshHall(){ try{ applyHall(await rpc('hall_state', {p_code:PIN}, true)); }catch(e){ if(String(e.message).includes('bad_pin')) logout(); } }
+document.addEventListener('visibilitychange', () => { if(!document.hidden && PIN && tab === 'floor' && !document.getElementById('rest')) refreshHall(); });
+async function refreshHall(){ try{ applyHall(await rpc('hall_state', {p_code:PIN}, true)); }catch(e){ const m = String(e.message); if(m.includes('bad_pin')) logout(); else if(m === 'closed') showRest(e.details || ME); } }
 function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.table_id] = o; }); }
 function applyHall(h){
   HALL = h; FLOOR = {zones:h.zones}; buildStatus();
@@ -964,14 +1042,34 @@ function applyHall(h){
   if(VP) VP.draw();
   const lg = document.getElementById('hallLegend'); if(lg) lg.innerHTML = legendHTML();
   const hs = document.getElementById('hallStats'); if(hs) hs.innerHTML = statsHTML();
+  const hu = document.getElementById('hallUnpaid'); if(hu) hu.outerHTML = unpaidHTML();
   const hl = document.getElementById('hallList'); if(hl) hl.innerHTML = listHTML();
 }
+
+/* ----- часы работы: после закрытия официант видит экран «отдыхайте» ----- */
+const hoursOf = () => (HALL && HALL.hours) || {open:'11:00', close:'01:00'};
+function almatyMinutes(){ const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Almaty', hour:'2-digit', minute:'2-digit', hourCycle:'h23'}).format(new Date()).split(':'); return (+p[0])*60 + (+p[1]); }
+function openNow(){ const h = hoursOf(), m = almatyMinutes(), toM = s => { const [a, b] = s.split(':'); return (+a)*60 + (+b); }, o = toM(h.open), c = toM(h.close);
+  return o <= c ? (m >= o && m < c) : (m >= o || m < c); }
+function showRest(name){
+  stopPoll(); document.querySelectorAll('.sheet').forEach(s => s.remove());
+  const o = document.getElementById('ord'); if(o){ o.remove(); document.body.style.overflow = ''; }
+  let d = document.getElementById('rest');
+  if(!d){ d = document.createElement('div'); d.id = 'rest'; document.body.appendChild(d); }
+  d.innerHTML = `<div class="rest-in"><div class="moon">${ICON.moon}</div><h1>Кафе <span>закрыто</span></h1>
+    <p class="rest-name">Отдыхайте, ${esc(name || ME || '')}!</p><p class="muted">Приложение откроется в ${esc(hoursOf().open)}. До завтра 👋</p>
+    <button class="btn2 press" id="restTry" style="margin-top:26px">Проверить снова</button><button class="btn2 ghost" id="restOut" style="margin-top:6px">Сменить пользователя</button></div>`;
+  d.querySelector('#restTry').onclick = async () => { try{ setRole(await rpc('who', {p_code:PIN})); hideRest(); HALL = null; enter(); }catch(e){ toast(String(e.message) === 'closed' ? 'Ещё закрыто — откроемся в ' + hoursOf().open : errText(e)); } };
+  d.querySelector('#restOut').onclick = () => logout();
+}
+function hideRest(){ const d = document.getElementById('rest'); if(d) d.remove(); }
+
 const allTables = () => (HALL ? HALL.zones : []).flatMap(z => z.items.map(i => ({...i, zone:z.name}))).filter(isTable)
   .sort((a, b) => (parseInt(a.label)||999) - (parseInt(b.label)||999) || String(a.label).localeCompare(String(b.label)));
 const tStatus = id => ST[id] ? ST[id].status : 'free';
 const ST_TEXT = {free:'Свободен', open:'Не оплачен', paid:'Оплачен'};
 const since = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime())/60000)); return m < 60 ? m + ' мин' : Math.floor(m/60) + ' ч ' + (m%60) + ' мин'; };
-const hhmm = d => new Date(d).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+const hhmm = d => new Date(d).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit', timeZone:'Asia/Almaty'});
 function legendHTML(){
   const t = allTables(), c = {free:0, open:0, paid:0}; t.forEach(i => c[tStatus(i.id)]++);
   return `<span><i class="st-free"></i>Свободно ${c.free}</span><span><i class="st-open"></i>Не оплачено ${c.open}</span><span><i class="st-paid"></i>Оплачено ${c.paid}</span>`;
@@ -980,13 +1078,17 @@ function statsHTML(){
   const s = HALL && HALL.stats; if(!s) return '';
   return `Сегодня оплачено <b style="color:var(--ink)">${tg(s.paid_total)}</b><span class="dot"></span>${plural(+s.paid_count,'заказ','заказа','заказов')}${+s.open_total ? `<span class="dot"></span>ждут оплаты ${tg(s.open_total)}` : ''}`;
 }
+function unpaidHTML(){
+  const n = HALL && HALL.stats ? +HALL.stats.unpaid_check : 0;
+  return n ? `<button class="warn press" id="hallUnpaid"><b>${plural(n,'заказ','заказа','заказов')} без оплаты после закрытия</b><span>Проверить ›</span></button>` : '<span id="hallUnpaid"></span>';
+}
 function listHTML(){
   const t = allTables();
   if(!t.length) return '<div class="empty">Столов пока нет</div>';
   return `<div class="nl">${t.map((i, k) => { const st = tStatus(i.id), o = ST[i.id];
-    return `<button class="nr" data-tbl="${i.id}" style="--i:${Math.min(k,16)}"><span class="tno st-${st}">${esc(i.label||'—')}</span><div class="t"><b>Стол ${esc(i.label||'')}</b><small>${o ? `${ST_TEXT[st]} · ${plural(+o.items,'позиция','позиции','позиций')} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}` : `Свободен · ${plural(+i.seats||0,'место','места','мест')}`}</small></div>${o ? `<span class="q" style="color:${st==='open'?'var(--red)':'var(--green)'}">${tg(o.total)}</span>` : ''}<span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>`;
+    return `<button class="nr" data-tbl="${i.id}" style="--i:${Math.min(k,16)}"><span class="tno st-${st}">${esc(i.label||'—')}</span><div class="t"><b>Стол ${esc(i.label||'')}${o && +o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${o ? `${ST_TEXT[st]} · ${plural(+o.items,'позиция','позиции','позиций')} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}` : `Свободен · ${plural(+i.seats||0,'место','места','мест')}`}</small></div>${o ? `<span class="q" style="color:${st==='open'?'var(--red)':'var(--green)'}">${tg(o.total)}</span>` : ''}<span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>`;
 }
-// coloured status glass over each table + a small label pill (always upright and readable)
+// coloured status glass over each table + label pill + amber badge "dishes still cooking"
 function hallOverlay(items, s, rot){
   const px = v => v/s, fs = 9.5;
   return items.filter(isTable).map(it => {
@@ -996,20 +1098,25 @@ function hallOverlay(items, s, rot){
     out += '</g>';
     const txt = st === 'free' ? 'свободен' : st === 'open' ? tg(o.total) : 'оплачен ✓';
     const pw = px(txt.length*fs*0.6 + 14), ph = px(15), oy = px(15);
-    out += `<g transform="translate(${it.x} ${it.y}) rotate(${-rot})" style="pointer-events:none"><rect class="pill-${st}" x="${-pw/2}" y="${oy - ph/2}" width="${pw}" height="${ph}" rx="${ph/2}"/><text class="pt ${st}" x="0" y="${oy}" font-size="${px(fs).toFixed(1)}">${esc(txt)}</text></g>`;
-    return out;
+    out += `<g transform="translate(${it.x} ${it.y}) rotate(${-rot})" style="pointer-events:none"><rect class="pill-${st}" x="${-pw/2}" y="${oy - ph/2}" width="${pw}" height="${ph}" rx="${ph/2}"/><text class="pt ${st}" x="0" y="${oy}" font-size="${px(fs).toFixed(1)}">${esc(txt)}</text>`;
+    if(o && +o.pending){
+      const e = extent({...it, chairs:''});
+      const hw = rot % 180 ? e.hh : e.hw, hh = rot % 180 ? e.hw : e.hh;
+      out += `<g transform="translate(${hw} ${-hh})"><circle class="cookb" r="${px(8.5)}"/><text class="pt" x="0" y="0" font-size="${px(9.5).toFixed(1)}">${o.pending}</text></g>`;
+    }
+    return out + '</g>';
   }).join('');
 }
 
 /* ----- Зал (общий для официанта и админа) ----- */
 async function vFloor(anim){
-  if(!HALL){ try{ HALL = await rpc('hall_state', {p_code:PIN}); FLOOR = {zones:HALL.zones}; buildStatus(); }catch(e){ toast(errText(e)); if(String(e.message).includes('bad_pin')) logout(); return; } }
+  if(!HALL){ try{ HALL = await rpc('hall_state', {p_code:PIN}); FLOOR = {zones:HALL.zones}; buildStatus(); }catch(e){ const m = String(e.message); if(m === 'closed'){ showRest(e.details || ME); return; } toast(errText(e)); if(m.includes('bad_pin')) logout(); return; } }
   const zs = HALL.zones; if(VZ >= zs.length) VZ = 0;
   const z = zs[VZ], its = z ? z.items : [];
   setView(`<div class="hall-top"><h1 class="h1">Зал</h1><div class="vt"><button data-vm="plan" class="${VIEWMODE==='plan'?'on':''}">План</button><button data-vm="list" class="${VIEWMODE==='list'?'on':''}">Список</button></div></div>
     ${zs.length > 1 ? `<div class="seg">${zs.map((x, i) => `<button class="pill ${i===VZ?'on':''}" data-vz="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     <div class="legend" id="hallLegend">${legendHTML()}</div>
-    ${ROLE === 'admin' && HALL.stats ? `<div class="pmeta" id="hallStats">${statsHTML()}</div>` : ''}
+    ${ROLE === 'admin' && HALL.stats ? `<div class="pmeta" id="hallStats">${statsHTML()}</div>${unpaidHTML()}` : ''}
     ${VIEWMODE === 'list' ? `<div id="hallList">${listHTML()}</div>` : its.length
       ? `<div class="fp-card fp-view${zs.length > 1 ? ' zs' : ''}"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vRot" aria-label="Повернуть план">${ICON.rotR}</button><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
       : `<div class="fp-card fp-empty"><div><div class="ico" style="margin:0 auto 14px;width:58px;height:58px;border-radius:18px">${ICON.floor}</div><b>План зала пока не добавлен</b></div></div>`}
@@ -1023,43 +1130,82 @@ async function vFloor(anim){
   }
 }
 
-/* ----- Стол: свободен → заказ → оплата → свободен ----- */
+/* ----- Стол: свободен → заказ → подано → оплата → свободен ----- */
 function sheetSet(d, html){ const b = d.querySelector('.box'); b.innerHTML = '<div class="grab"></div>' + html; }
 async function openTable(it){
-  if(!ST[it.id]) return freeSheet(it);
-  let ord; try{ ord = await rpc('order_get', {p_code:PIN, p_table_id:it.id}); }catch(e){ toast(errText(e)); return; }
-  if(!ord){ await refreshHall(); return freeSheet(it); }
-  orderSheet(it, ord);
+  if(!ST[it.id]) return tableSheet(it, null);
+  let ord; try{ ord = await rpc('order_get', {p_code:PIN, p_table_id:it.id}); }catch(e){ if(String(e.message) === 'closed') return showRest(e.details || ME); toast(errText(e)); return; }
+  if(!ord){ await refreshHall(); }
+  tableSheet(it, ord);
 }
-function freeSheet(it){
-  const d = openSheet(`<div class="tsh"><span class="tno tno-big st-free">${esc(it.label||'—')}</span><div><h2>Стол ${esc(it.label||'')}</h2><span class="chip free">Свободен</span></div></div>
-    <div class="row2"><div class="stat"><b>${it.seats || '—'}</b><span>мест</span></div><div class="stat"><b style="font-size:18px">${esc(it.zone || '')}</b><span>зал</span></div></div>
-    <div style="margin-top:18px"><button class="cta" id="tOrder">Принять заказ<span class="ic">${ICON.plus}</span></button></div>`);
-  d.querySelector('#tOrder').onclick = () => { d.close(); setTimeout(() => openOrder(it, null), 180); };
+const mugIcon = sv('<path d="M5 7h10v11a3 3 0 01-3 3H8a3 3 0 01-3-3z"/><path d="M15 10h2a2.5 2.5 0 010 5h-2"/><path d="M5 7c0-1.7 1.3-3 3-3 .5-1 1.5-1.5 2.5-1.5S12.6 3 13 4c1.2 0 2 .9 2 2v1"/>');
+function quickHTML(o){
+  const q = HALL && HALL.quick; if(!q) return '';
+  const have = o ? o.items.filter(i => +i.menu_item_id === +q.id).reduce((a, i) => a + i.qty, 0) : 0;
+  return `<div class="quick" id="quick"><span class="qic">${mugIcon}</span><div class="t"><b>${esc(q.name.replace(/\s*\(.*\)/, ''))}</b><small>кружка · ${tg(q.price)}${have ? ` · за столом <b>${have}</b>` : ''}</small></div><button class="qplus" id="qPlus" aria-label="Добавить кружку">${ICON.plus}</button></div>`;
 }
-function billHTML(it, o){
-  const st = o.status;
-  return `<div class="tsh"><span class="tno tno-big st-${st}">${esc(it.label||'—')}</span><div><h2>Стол ${esc(it.label||'')}</h2><span class="chip ${st}">${ST_TEXT[st]}${st==='paid' && o.pay_method ? ' · ' + ({cash:'наличные', kaspi:'Kaspi', card:'карта'}[o.pay_method]||'') : ''}</span>
-      <p class="m" style="margin:6px 0 0">Открыт в ${hhmm(o.opened_at)} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</p></div></div>
-    <div class="nl oi">${o.items.map(i => `<div class="nr"><div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)}</small></div><span class="q">${tg(i.qty*i.price)}</span><button class="rm" data-rm="${i.id}" aria-label="Удалить позицию">${ICON.x}</button></div>`).join('')}</div>
+const repIcon = sv('<path d="M4 12a8 8 0 0113.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 01-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/>');
+function itemRow(i, pending){
+  return `<div class="nr oi-row${pending ? '' : ' served'}">${pending ? `<button class="srv" data-srv="${i.id}" aria-label="Отметить: подано"></button>` : `<span class="srv on">${ICON.check}</span>`}
+    <div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)}${pending ? '' : ' · ' + hhmm(i.served_at)}</small></div><span class="q">${tg(i.qty*i.price)}</span>
+    <button class="ib" data-rp="${i.id}" aria-label="Повторить">${repIcon}</button><button class="ib rm" data-rm="${i.id}" aria-label="Удалить позицию">${ICON.x}</button></div>`;
+}
+function tableHTML(it, o){
+  const st = o ? o.status : 'free';
+  const head = `<div class="tsh"><span class="tno tno-big st-${st}">${esc(it.label||'—')}</span><div><h2>Стол ${esc(it.label||'')}</h2><span class="chip ${st}">${ST_TEXT[st]}${st==='paid' && o.pay_method ? ' · ' + ({cash:'наличные', kaspi:'Kaspi', card:'карта'}[o.pay_method]||'') : ''}</span>
+      ${o ? `<p class="m" style="margin:6px 0 0">Открыт в ${hhmm(o.opened_at)} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</p>` : `<p class="m" style="margin:6px 0 0">${plural(+it.seats||0,'место','места','мест')} · ${esc(it.zone || '')}</p>`}</div></div>`;
+  if(!o) return head + quickHTML(null) + `<div id="pend"></div><div style="margin-top:12px"><button class="cta" id="tOrder">Принять заказ<span class="ic">${ICON.plus}</span></button></div>`;
+  const cook = o.items.filter(i => !i.served_at), done = o.items.filter(i => i.served_at);
+  return head + quickHTML(o) + `<div id="pend"></div>
+    ${cook.length ? `<div class="grp-h"><span>Готовится · ${cook.reduce((a, i) => a + i.qty, 0)}</span><button id="srvAll">Всё подано ✓</button></div><div class="nl oi">${cook.map(i => itemRow(i, true)).join('')}</div>` : `<div class="allok">${ICON.check}<span>Всё подано — новых блюд нет</span></div>`}
+    ${done.length ? `<div class="grp-h"><span>Подано · ${done.reduce((a, i) => a + i.qty, 0)}</span></div><div class="nl oi">${done.map(i => itemRow(i, false)).join('')}</div>` : ''}
     <div class="bill"><div class="r"><span>Подытог</span><span>${tg(o.subtotal)}</span></div><div class="r"><span>Обслуживание ${fmt(o.service_pct)}%</span><span>${tg(o.service)}</span></div><div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>
-    <div class="acts2"><button class="btn2 press" id="oMore">+ Добавить</button>${st === 'open' ? `<button class="cta" id="oPay">Оплачено<span class="ic">${ICON.check}</span></button>` : `<button class="cta" id="oFree">Освободить<span class="ic">${ICON.check}</span></button>`}</div>`;
+    <div class="acts2"><button class="btn2 press" id="oMore">+ Меню</button>${st === 'open' ? `<button class="cta" id="oPay">Оплачено<span class="ic">${ICON.check}</span></button>` : `<button class="cta" id="oFree">Освободить<span class="ic">${ICON.check}</span></button>`}</div>`;
 }
-function orderSheet(it, o){
+function tableSheet(it, o){
   const d = openSheet('');
-  const draw = ord => {
-    sheetSet(d, billHTML(it, ord));
+  d.querySelector('.box').classList.add('tall');
+  let ord = o, pend = [], timer = null;
+  const pendBar = () => {
+    const el = d.querySelector('#pend'); if(!el) return;
+    if(!pend.length){ el.innerHTML = ''; return; }
+    const txt = pend.map(p => `${p.name.replace(/\s*\(.*\)/, '')} × ${p.qty}`).join(', ');
+    el.innerHTML = `<div class="pendbar"><span>+ ${esc(txt)}</span><button id="pendUndo">Отменить</button><i></i></div>`;
+    d.querySelector('#pendUndo').onclick = () => { clearTimeout(timer); pend = []; pendBar(); toast('Отменено'); };
+  };
+  // taps are collected for a moment so a mis-tap can be cancelled before it reaches the order
+  const queue = (mi, name, qty, price) => {
+    const k = mi + ':' + (price || ''); const ex = pend.find(p => p.k === k);
+    if(ex) ex.qty += qty; else pend.push({k, menu_item_id:mi, name, qty, ...(price ? {price} : {})});
+    haptic(); pendBar(); clearTimeout(timer); timer = setTimeout(flush, 1800);
+  };
+  const flush = async () => {
+    if(!pend.length) return; const items = pend.map(p => ({menu_item_id:p.menu_item_id, qty:p.qty, ...(p.price ? {price:p.price} : {})})); pend = []; pendBar();
+    try{ const res = await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}, true); toast(ord ? 'Добавлено ✓' : 'Заказ открыт ✓'); ord = res; draw(); refreshHall(); }
+    catch(e){ toast(String(e.message) === 'closed' ? 'Кафе закрыто' : errText(e)); }
+  };
+  const draw = () => {
+    sheetSet(d, tableHTML(it, ord)); pendBar();
+    const qp = d.querySelector('#qPlus'); if(qp) qp.onclick = () => { qp.classList.remove('bump'); void qp.offsetWidth; qp.classList.add('bump'); queue(HALL.quick.id, HALL.quick.name, 1); };
+    const to = d.querySelector('#tOrder'); if(to) to.onclick = () => { d.close(); setTimeout(() => openOrder(it, null), 180); };
+    if(!ord) return;
     d.querySelector('#oMore').onclick = () => { d.close(); setTimeout(() => openOrder(it, ord), 180); };
-    const pay = d.querySelector('#oPay'); if(pay) pay.onclick = () => paySheet(ord, async res => { await refreshHall(); draw(res); });
+    const pay = d.querySelector('#oPay'); if(pay) pay.onclick = () => { if(pend.length){ toast('Подождите, добавляем…'); return; } paySheet(ord, async res => { ord = res; await refreshHall(); draw(); }); };
     const fr = d.querySelector('#oFree'); if(fr) fr.onclick = async () => {
       try{ await rpc('order_close', {p_code:PIN, p_order_id:ord.id}); d.close(); toast(`Стол ${it.label} свободен`); haptic(); await refreshHall(); }catch(e){ toast(errText(e)); } };
+    const sa = d.querySelector('#srvAll'); if(sa) sa.onclick = async () => { try{ ord = await rpc('order_serve', {p_code:PIN, p_order_id:ord.id, p_item_ids:null}, true); haptic(); draw(); refreshHall(); }catch(e){ toast(errText(e)); } };
+    d.querySelectorAll('[data-srv]').forEach(b => b.onclick = async () => { b.classList.add('on'); try{ ord = await rpc('order_serve', {p_code:PIN, p_order_id:ord.id, p_item_ids:[+b.dataset.srv]}, true); haptic(); draw(); refreshHall(); }catch(e){ toast(errText(e)); } });
+    d.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const i = ord.items.find(x => String(x.id) === b.dataset.rp); if(!i || !i.menu_item_id) return;
+      const custom = MENU_PRICE_FIXED(i) ? null : +i.price; queue(i.menu_item_id, i.name, i.qty, custom); });
     d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
       const item = ord.items.find(x => String(x.id) === b.dataset.rm);
-      removeItemSheet(item, async res => { await refreshHall(); if(res) draw(res); else { d.close(); toast(`Заказ пуст — стол ${it.label} свободен`); } });
+      removeItemSheet(item, async res => { await refreshHall(); if(res){ ord = res; draw(); } else { d.close(); toast(`Заказ пуст — стол ${it.label} свободен`); } });
     });
   };
-  draw(o);
+  draw();
 }
+// repeat keeps a custom price only for range items (sets / fish); everything else is re-priced from the menu
+const MENU_PRICE_FIXED = i => { if(!MENU) return true; for(const s of MENU.sections){ const m = s.items.find(x => +x.id === +i.menu_item_id); if(m) return !(m.price_from || m.price_max != null); } return true; };
 function paySheet(o, done){
   const d = openSheet(`<h2>Оплата <span>стол ${esc(o.table_label||'')}</span></h2><p class="m">К оплате с обслуживанием ${fmt(o.service_pct)}%</p>
     <div class="qbig" style="text-align:center;margin:16px 0 18px">${tg(o.total)}</div>
@@ -1082,25 +1228,30 @@ function removeItemSheet(item, done){
   };
 }
 
-/* ----- Экран заказа: меню + корзина ----- */
+/* ----- Экран заказа: хиты + меню + корзина ----- */
 async function openOrder(it, existing){
-  if(!MENU){ try{ MENU = await rpc('get_menu', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
+  if(!MENU || !MENU.hits){ try{ MENU = await rpc('get_menu', {p_pin:PIN}); }catch(e){ if(String(e.message) === 'closed') return showRest(e.details || ME); toast(errText(e)); return; } }
   CART = {table:it, lines:new Map()};
   const secs = MENU.sections.filter(s => s.items.some(i => i.price != null));
+  const byId = {}; secs.forEach(s => s.items.forEach(i => { byId[i.id] = {...i, sec:s.name}; }));
+  const hits = (MENU.hits || []).map(id => byId[id]).filter(Boolean);
+  const row = (i, sec) => `<div class="o-row" data-mi="${i.id}" data-q="${esc(i.name + ' ' + sec)}"><div class="t"><b>${esc(i.name)}</b><small>${priceText(i)}</small></div><div class="o-ctl">${ctlHTML(0)}</div></div>`;
   const d = document.createElement('div'); d.className = 'ed ord'; d.id = 'ord';
   d.innerHTML = `<div class="ed-top"><button class="circ press" id="oClose" aria-label="Закрыть">${ICON.x}</button>
       <div class="ttl"><b>Стол ${esc(it.label||'')}</b><small>${existing ? 'Добавить в заказ · сейчас ' + tg(existing.total) : 'Новый заказ'}</small></div></div>
-    <div class="o-search"><div class="inp">${ICON.search}<input id="oq" type="search" placeholder="Поиск по меню" autocomplete="off"></div></div>
-    <div class="o-secs" id="oSecs">${secs.map((s, k) => `<button class="pill ${k?'':'on'}" data-os="${s.id}">${esc(s.name)}</button>`).join('')}</div>
-    <div class="o-list" id="oList">${secs.map(s => `<div class="o-sec" data-sec="${s.id}"><div class="o-h" id="os-${s.id}">${esc(s.name)}</div><div class="o-grp">${s.items.filter(i => i.price != null).map(i =>
-        `<div class="o-row" data-mi="${i.id}" data-q="${esc((i.name + ' ' + s.name).toLowerCase())}"><div class="t"><b>${esc(i.name)}</b><small>${priceText(i)}</small></div><div class="o-ctl">${ctlHTML(0)}</div></div>`).join('')}</div></div>`).join('')}
+    <div class="o-search"><div class="inp">${ICON.search}<input id="oq" type="search" placeholder="Поиск: плов, шашлык, чай…" autocomplete="off"></div></div>
+    <div class="o-secs" id="oSecs">${hits.length ? '<button class="pill on" data-os="hits">★ Хиты</button>' : ''}${secs.map((s, k) => `<button class="pill ${k || hits.length ? '' : 'on'}" data-os="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+    <div class="o-list" id="oList">
+      ${hits.length ? `<div class="o-sec hits" data-sec="hits"><div class="o-h" id="os-hits">★ Хиты</div><div class="o-grp">${hits.map(i => row(i, i.sec)).join('')}</div></div>` : ''}
+      ${secs.map(s => `<div class="o-sec" data-sec="${s.id}"><div class="o-h" id="os-${s.id}">${esc(s.name)}</div><div class="o-grp">${s.items.filter(i => i.price != null).map(i => row(i, s.name)).join('')}</div></div>`).join('')}
       <div class="empty hidden" id="oNone">Ничего не найдено</div></div>
     <div class="o-bar"><button class="cta" id="oSubmit" disabled>Принять заказ<span class="ic o-sum" id="oSum">0 ₸</span></button></div>`;
   document.body.appendChild(d); document.body.style.overflow = 'hidden';
   const list = d.querySelector('#oList');
-  const findItem = id => { for(const s of MENU.sections){ const i = s.items.find(x => String(x.id) === String(id)); if(i) return i; } return null; };
-  const updRow = id => { const row = list.querySelector(`[data-mi="${id}"]`); const ln = CART.lines.get(String(id)); row.classList.toggle('on', !!ln);
-    row.querySelector('.o-ctl').innerHTML = ctlHTML(ln ? ln.qty : 0); row.querySelector('small').textContent = ln && ln.custom ? tg(ln.price) + ' · цена указана' : priceText(findItem(id)); updBar(); };
+  const findItem = id => byId[id];
+  const updRow = id => { const ln = CART.lines.get(String(id));
+    list.querySelectorAll(`[data-mi="${id}"]`).forEach(r => { r.classList.toggle('on', !!ln); r.querySelector('.o-ctl').innerHTML = ctlHTML(ln ? ln.qty : 0);
+      r.querySelector('small').textContent = ln && ln.custom ? tg(ln.price) + ' · цена указана' : priceText(findItem(id)); }); updBar(); };
   const updBar = () => { let n = 0, sum = 0; CART.lines.forEach(l => { n += l.qty; sum += l.qty*l.price; });
     const b = d.querySelector('#oSubmit'); b.disabled = !n; b.firstChild.textContent = n ? `Принять · ${n} поз.` : 'Принять заказ'; d.querySelector('#oSum').textContent = tg(sum); };
   const setQty = (id, q, price, custom) => { const k = String(id), it0 = findItem(id), ln = CART.lines.get(k);
@@ -1110,8 +1261,8 @@ async function openOrder(it, existing){
     const t = e.target;
     if(t.closest('#oClose')){ closeOrder(false); return; }
     const sb = t.closest('[data-os]'); if(sb){ const h = d.querySelector('#os-' + sb.dataset.os); list.scrollTo({top:h.offsetTop - 6, behavior:'smooth'}); d.querySelectorAll('[data-os]').forEach(x => x.classList.toggle('on', x === sb)); return; }
-    const row = t.closest('[data-mi]'); if(!row) return;
-    const id = row.dataset.mi, it0 = findItem(id), ln = CART.lines.get(String(id));
+    const rw = t.closest('[data-mi]'); if(!rw) return;
+    const id = rw.dataset.mi, it0 = findItem(id), ln = CART.lines.get(String(id));
     if(t.closest('[data-dec]')) return setQty(id, (ln ? ln.qty : 0) - 1);
     if(t.closest('[data-inc]') || t.closest('.o-add')){
       if(!ln && (it0.price_from || it0.price_max != null)) return askPrice(it0, p => setQty(id, 1, p, p !== +it0.price));
@@ -1119,17 +1270,19 @@ async function openOrder(it, existing){
     }
   });
   d.querySelector('#oq').addEventListener('input', e => {
-    const q = e.target.value.trim().toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean); let any = false;
-    list.querySelectorAll('.o-sec').forEach(sec => { let vis = 0; sec.querySelectorAll('.o-row').forEach(r => { const ok = q.every(w => r.dataset.q.replace(/ё/g,'е').includes(w)); r.classList.toggle('hidden', !ok); if(ok) vis++; }); sec.classList.toggle('hidden', !vis); if(vis) any = true; });
-    d.querySelector('#oNone').classList.toggle('hidden', any); d.querySelector('#oSecs').classList.toggle('hidden', q.length > 0);
+    const q = e.target.value.trim(); let any = false;
+    list.querySelectorAll('.o-sec').forEach(sec => {
+      if(sec.classList.contains('hits')){ sec.classList.toggle('hidden', !!q); return; }
+      let vis = 0; sec.querySelectorAll('.o-row').forEach(r => { const ok = !q || menuMatch(r.dataset.q, q); r.classList.toggle('hidden', !ok); if(ok) vis++; }); sec.classList.toggle('hidden', !vis); if(vis) any = true; });
+    d.querySelector('#oNone').classList.toggle('hidden', any || !q); d.querySelector('#oSecs').classList.toggle('hidden', !!q);
   });
   list.addEventListener('scroll', () => { let cur = null; list.querySelectorAll('.o-sec:not(.hidden)').forEach(s => { if(s.offsetTop - list.scrollTop < 60) cur = s.dataset.sec; });
     if(cur){ d.querySelectorAll('[data-os]').forEach(x => { const on = x.dataset.os === cur; if(on && !x.classList.contains('on')) x.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'}); x.classList.toggle('on', on); }); } }, {passive:true});
   d.querySelector('#oSubmit').onclick = async () => {
     const items = [...CART.lines.values()].map(l => ({menu_item_id:l.id, qty:l.qty, ...(l.custom ? {price:l.price} : {})}));
     if(!items.length) return;
-    try{ const ord = await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}); closeOrder(true); toast(existing ? 'Добавлено в заказ ✓' : 'Заказ принят ✓'); await refreshHall(); orderSheet(it, ord); }
-    catch(e){ toast(errText(e)); }
+    try{ const ord = await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}); closeOrder(true); toast(existing ? 'Добавлено в заказ ✓' : 'Заказ принят ✓'); await refreshHall(); tableSheet(it, ord); }
+    catch(e){ if(String(e.message) === 'closed'){ closeOrder(true); return showRest(e.details || ME); } toast(errText(e)); }
   };
 }
 const ctlHTML = q => q ? `<div class="o-step"><button data-dec aria-label="Меньше">${ICON.minus}</button><b>${q}</b><button data-inc aria-label="Больше">${ICON.plus}</button></div>` : `<button class="o-add" aria-label="Добавить">${ICON.plus}</button>`;
@@ -1148,12 +1301,30 @@ function askPrice(item, cb){
     if(!(v >= lo) || (hi && v > hi)){ toast(hi ? `От ${tg(lo)} до ${tg(hi)}` : `Не меньше ${tg(lo)}`); return; } d.close(); cb(v); };
 }
 
+/* ----- Админ: заказы, оставшиеся без оплаты после закрытия ----- */
+async function unpaidSheet(){
+  let list; try{ list = await rpc('unpaid_list', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; }
+  const d = openSheet('');
+  const draw = l => {
+    sheetSet(d, `<h2>Без оплаты <span>после закрытия</span></h2><p class="m">В 01:00 все столы освобождаются. Эти заказы не были отмечены оплаченными — проверьте.</p>
+      ${l.length ? l.map(o => `<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px">Стол ${esc(o.table_label||'')}</b><b style="font-size:19px">${tg(o.total)}</b></div>
+        <p class="muted" style="margin:4px 0 8px">${new Date(o.opened_at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'})}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</p>
+        <p style="font-size:14px;color:var(--ink2)">${o.items.map(i => `${esc(i.name)} × ${i.qty}`).join(', ')}</p>
+        <div class="acts2" style="margin-top:12px"><button class="btn2 press" data-uv="${o.id}" style="height:52px;color:var(--red)">Списать</button><button class="btn2 press" data-up="${o.id}" style="height:52px">Оплачено</button></div></div>`).join('')
+      : '<div class="empty" style="padding:30px 10px">Всё проверено ✓</div>'}`);
+    d.querySelectorAll('[data-up]').forEach(b => b.onclick = async () => { try{ const l2 = await rpc('unpaid_resolve', {p_pin:PIN, p_order_id:+b.dataset.up, p_action:'paid', p_method:null}); toast('Отмечено оплаченным'); draw(l2); refreshHall(); }catch(e){ toast(errText(e)); } });
+    d.querySelectorAll('[data-uv]').forEach(b => b.onclick = async () => { const ok = await confirmSheet('Списать <span>заказ?</span>', 'Заказ не попадёт в выручку.', false, 'Списать'); if(!ok) return;
+      try{ const l2 = await rpc('unpaid_resolve', {p_pin:PIN, p_order_id:+b.dataset.uv, p_action:'void', p_method:null}); toast('Списано'); draw(l2); refreshHall(); }catch(e){ toast(errText(e)); } });
+  };
+  draw(list);
+}
+
 /* ----- Админ: официанты ----- */
 async function staffSheet(){
   let list; try{ list = await rpc('staff_list', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; }
   const d = openSheet('');
   const draw = l => {
-    sheetSet(d, `<h2>Официанты</h2><p class="m">У каждого свой код из 4 цифр. Официант видит только зал и заказы, удалить позицию может только с вашим кодом.</p>
+    sheetSet(d, `<h2>Официанты</h2><p class="m">У каждого свой код из 4 цифр. Официант видит только зал и заказы, удалить позицию может только с вашим кодом. Работает с ${esc(hoursOf().open)} до ${esc(hoursOf().close)}.</p>
       ${l.length ? `<div class="nl" style="margin-top:14px">${l.map(s => `<button class="nr" data-sf="${s.id}"><span class="ava" style="width:40px;height:40px;font-size:16px">${esc((s.name.trim()[0]||'О').toUpperCase())}</span><div class="t"><b>${esc(s.name)}</b><small>Добавлен ${new Date(s.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</small></div><span class="chev">${ICON.chev}</span></button>`).join('')}</div>` : '<div class="empty" style="padding:26px 10px">Официантов пока нет</div>'}
       <button class="cta" id="sfAdd" style="margin-top:6px">Добавить официанта<span class="ic">${ICON.plus}</span></button>`);
     d.querySelector('#sfAdd').onclick = () => staffEdit(null, draw);
@@ -1547,6 +1718,7 @@ $('#view').addEventListener('click',async e=>{
   const vz=t.closest('[data-vz]'); if(vz){ VZ=+vz.dataset.vz; haptic(); render(false); return; }
   if(t.closest('#editFloor')){ openEditor(); return; }
   if(t.closest('#vFit')){ VP && VP.fit(); return; }
+  if(t.closest('#hallUnpaid')){ unpaidSheet(); return; }
   if(t.closest('#vRot')){ if(VP){ VP.rot = VP.rot ? 0 : 90; store.set('sultan_floor_rot', String(VP.rot)); VP.fit(); haptic(); } return; }
   const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
   if(t.closest('#mUp')||t.closest('#mUp2')){ history.back(); return; }
@@ -1571,7 +1743,7 @@ async function boot(){
     $('#pin').classList.add('hidden');
     if(ROLE) setRole({role:ROLE, name:ME});
     try{ setRole(await rpc('who',{p_code:PIN},true)); }
-    catch(e){ const m=String(e.message); if(m.includes('bad_pin')||m.includes('no_pin')){ logout(); return; } if(!ROLE){ showPin('login'); $('#pinErr').textContent=errText(e); return; } }
+    catch(e){ const m=String(e.message); if(m==='closed'){ setRole({role:'waiter', name:e.details||ME}); showRest(e.details||ME); return; } if(m.includes('bad_pin')||m.includes('no_pin')){ logout(); return; } if(!ROLE){ showPin('login'); $('#pinErr').textContent=errText(e); return; } }
     return enter();
   }
   try{ const st=await rpc('auth_status',{},true); showPin(st.has_pin?'login':'setup'); }
