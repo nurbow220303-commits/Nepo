@@ -424,6 +424,17 @@ body.waiter .fp-card.fp-view{height:calc(100vh - 262px);height:calc(100dvh - 262
 #rest .muted{color:#8d8d89}
 #rest .btn2{background:#1c1c1a;color:#fff;box-shadow:none}
 #rest .btn2.ghost{background:transparent;color:#8d8d89}
+/* removal requests */
+.note{display:flex;gap:10px;align-items:flex-start;background:rgba(245,165,36,.12);color:#8a5800;border-radius:16px;padding:12px 14px;margin:12px 0 4px;font-weight:700;font-size:14px;line-height:1.35}
+.note svg{width:17px;height:17px;flex:none;margin-top:1px}
+.oi-row.rq{background:rgba(245,165,36,.07)}
+.oi-row.rq .t b{text-decoration:line-through;text-decoration-color:rgba(229,72,77,.5)}
+.waitrm{font-size:10.5px;font-weight:800;color:#9a6200;text-align:center;line-height:1.15;flex:none;width:58px}
+.warn.rqw{background:rgba(229,72,77,.1)}.warn.rqw b,.warn.rqw span{color:#c9353a}
+.rqc{margin-top:12px}.rqc .rqh{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.rqc .muted{margin-top:4px}.rqc .why{margin-top:8px;font-size:14px;color:var(--ink2);font-style:italic}
+nav button{position:relative}
+nav button.dotted::after{content:"";position:absolute;top:9px;right:9px;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #1b1b1a;animation:pop .3s var(--spring)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1031,18 +1042,20 @@ function enter(){
 }
 function startPoll(){ stopPoll(); POLL = setInterval(() => {
   if(isWaiter() && !openNow()){ showRest(ME); return; }
-  if(tab === 'floor' && !document.hidden && !document.getElementById('ord') && !document.getElementById('rest')) refreshHall(); }, 4000); }
+  if((tab === 'floor' || ROLE === 'admin') && !document.hidden && !document.getElementById('ord') && !document.getElementById('rest')) refreshHall(); }, 4000); }
 function stopPoll(){ if(POLL) clearInterval(POLL); POLL = null; }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && PIN && tab === 'floor' && !document.getElementById('rest')) refreshHall(); });
 async function refreshHall(){ try{ applyHall(await rpc('hall_state', {p_code:PIN}, true)); }catch(e){ const m = String(e.message); if(m.includes('bad_pin')) logout(); else if(m === 'closed') showRest(e.details || ME); } }
 function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.table_id] = o; }); }
 function applyHall(h){
-  HALL = h; FLOOR = {zones:h.zones}; buildStatus();
+  HALL = h; FLOOR = {zones:h.zones}; buildStatus(); rqSignal();
+  if(OPEN_T && sigOf(OPEN_T.id) !== OPEN_T.sig){ OPEN_T.sig = sigOf(OPEN_T.id); OPEN_T.refresh(); }
   if(tab !== 'floor') return;
   if(VP) VP.draw();
   const lg = document.getElementById('hallLegend'); if(lg) lg.innerHTML = legendHTML();
   const hs = document.getElementById('hallStats'); if(hs) hs.innerHTML = statsHTML();
   const hu = document.getElementById('hallUnpaid'); if(hu) hu.outerHTML = unpaidHTML();
+  const hr = document.getElementById('hallRemoval'); if(hr) hr.outerHTML = removalHTML();
   const hl = document.getElementById('hallList'); if(hl) hl.innerHTML = listHTML();
 }
 
@@ -1077,6 +1090,18 @@ function legendHTML(){
 function statsHTML(){
   const s = HALL && HALL.stats; if(!s) return '';
   return `Сегодня оплачено <b style="color:var(--ink)">${tg(s.paid_total)}</b><span class="dot"></span>${plural(+s.paid_count,'заказ','заказа','заказов')}${+s.open_total ? `<span class="dot"></span>ждут оплаты ${tg(s.open_total)}` : ''}`;
+}
+let LAST_RQ = null;
+function removalHTML(){
+  const n = HALL && HALL.stats ? +HALL.stats.removal_pending : 0;
+  return n ? `<button class="warn rqw press" id="hallRemoval"><b>Запросы на удаление · ${n}</b><span>Открыть ›</span></button>` : '<span id="hallRemoval"></span>';
+}
+function rqSignal(){
+  if(ROLE !== 'admin' || !HALL || !HALL.stats) return;
+  const n = +HALL.stats.removal_pending || 0, nb = document.querySelector('nav button[data-tab="floor"]');
+  if(nb) nb.classList.toggle('dotted', n > 0);
+  if(LAST_RQ !== null && n > LAST_RQ){ toast('Новый запрос на удаление — откройте «Зал»'); haptic(); }
+  LAST_RQ = n;
 }
 function unpaidHTML(){
   const n = HALL && HALL.stats ? +HALL.stats.unpaid_check : 0;
@@ -1116,7 +1141,7 @@ async function vFloor(anim){
   setView(`<div class="hall-top"><h1 class="h1">Зал</h1><div class="vt"><button data-vm="plan" class="${VIEWMODE==='plan'?'on':''}">План</button><button data-vm="list" class="${VIEWMODE==='list'?'on':''}">Список</button></div></div>
     ${zs.length > 1 ? `<div class="seg">${zs.map((x, i) => `<button class="pill ${i===VZ?'on':''}" data-vz="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     <div class="legend" id="hallLegend">${legendHTML()}</div>
-    ${ROLE === 'admin' && HALL.stats ? `<div class="pmeta" id="hallStats">${statsHTML()}</div>${unpaidHTML()}` : ''}
+    ${ROLE === 'admin' && HALL.stats ? `<div class="pmeta" id="hallStats">${statsHTML()}</div>${removalHTML()}${unpaidHTML()}` : ''}
     ${VIEWMODE === 'list' ? `<div id="hallList">${listHTML()}</div>` : its.length
       ? `<div class="fp-card fp-view${zs.length > 1 ? ' zs' : ''}"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vRot" aria-label="Повернуть план">${ICON.rotR}</button><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
       : `<div class="fp-card fp-empty"><div><div class="ico" style="margin:0 auto 14px;width:58px;height:58px;border-radius:18px">${ICON.floor}</div><b>План зала пока не добавлен</b></div></div>`}
@@ -1146,9 +1171,9 @@ function quickHTML(o){
 }
 const repIcon = sv('<path d="M4 12a8 8 0 0113.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 01-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/>');
 function itemRow(i, pending){
-  return `<div class="nr oi-row${pending ? '' : ' served'}">${pending ? `<button class="srv" data-srv="${i.id}" aria-label="Отметить: подано"></button>` : `<span class="srv on">${ICON.check}</span>`}
+  return `<div class="nr oi-row${pending ? '' : ' served'}${i.removal === 'pending' ? ' rq' : ''}">${pending ? `<button class="srv" data-srv="${i.id}" aria-label="Отметить: подано"></button>` : `<span class="srv on">${ICON.check}</span>`}
     <div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)}${pending ? '' : ' · ' + hhmm(i.served_at)}</small></div><span class="q">${tg(i.qty*i.price)}</span>
-    <button class="ib" data-rp="${i.id}" aria-label="Повторить">${repIcon}</button><button class="ib rm" data-rm="${i.id}" aria-label="Удалить позицию">${ICON.x}</button></div>`;
+    <button class="ib" data-rp="${i.id}" aria-label="Повторить">${repIcon}</button>${i.removal === 'pending' ? '<span class="waitrm">ждёт<br>разрешения</span>' : `<button class="ib rm" data-rm="${i.id}" aria-label="Удалить позицию">${ICON.x}</button>`}</div>`;
 }
 function tableHTML(it, o){
   const st = o ? o.status : 'free';
@@ -1162,10 +1187,17 @@ function tableHTML(it, o){
     <div class="bill"><div class="r"><span>Подытог</span><span>${tg(o.subtotal)}</span></div><div class="r"><span>Обслуживание ${fmt(o.service_pct)}%</span><span>${tg(o.service)}</span></div><div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>
     <div class="acts2"><button class="btn2 press" id="oMore">+ Меню</button>${st === 'open' ? `<button class="cta" id="oPay">Оплачено<span class="ic">${ICON.check}</span></button>` : `<button class="cta" id="oFree">Освободить<span class="ic">${ICON.check}</span></button>`}</div>`;
 }
+let OPEN_T = null;
+const sigOf = tid => { const o = ST[tid]; return o ? [o.id, o.status, o.total, o.items, o.pending, o.removals].join('|') : 'free'; };
 function tableSheet(it, o){
   const d = openSheet('');
   d.querySelector('.box').classList.add('tall');
   let ord = o, pend = [], timer = null;
+  const close0 = d.close; d.close = () => { if(OPEN_T && OPEN_T.d === d) OPEN_T = null; close0(); };
+  OPEN_T = {d, id:it.id, sig:sigOf(it.id), refresh: async () => {
+    if(pend.length || !document.body.contains(d) || d.classList.contains('closing')) return;
+    try{ ord = await rpc('order_get', {p_code:PIN, p_table_id:it.id}, true); draw(); }catch(e){}
+  }};
   const pendBar = () => {
     const el = d.querySelector('#pend'); if(!el) return;
     if(!pend.length){ el.innerHTML = ''; return; }
@@ -1190,7 +1222,8 @@ function tableSheet(it, o){
     const to = d.querySelector('#tOrder'); if(to) to.onclick = () => { d.close(); setTimeout(() => openOrder(it, null), 180); };
     if(!ord) return;
     d.querySelector('#oMore').onclick = () => { d.close(); setTimeout(() => openOrder(it, ord), 180); };
-    const pay = d.querySelector('#oPay'); if(pay) pay.onclick = () => { if(pend.length){ toast('Подождите, добавляем…'); return; } paySheet(ord, async res => { ord = res; await refreshHall(); draw(); }); };
+    const pay = d.querySelector('#oPay'); if(pay) pay.onclick = () => { if(pend.length){ toast('Подождите, добавляем…'); return; }
+      if(ord.items.some(i => i.removal === 'pending')){ toast('Сначала дождитесь решения администратора по удалению'); return; } paySheet(ord, async res => { ord = res; await refreshHall(); draw(); }); };
     const fr = d.querySelector('#oFree'); if(fr) fr.onclick = async () => {
       try{ await rpc('order_close', {p_code:PIN, p_order_id:ord.id}); d.close(); toast(`Стол ${it.label} свободен`); haptic(); await refreshHall(); }catch(e){ toast(errText(e)); } };
     const sa = d.querySelector('#srvAll'); if(sa) sa.onclick = async () => { try{ ord = await rpc('order_serve', {p_code:PIN, p_order_id:ord.id, p_item_ids:null}, true); haptic(); draw(); refreshHall(); }catch(e){ toast(errText(e)); } };
@@ -1216,16 +1249,39 @@ function paySheet(o, done){
 }
 function removeItemSheet(item, done){
   const admin = ROLE === 'admin';
+  if(!admin){
+    const d = openSheet(`<h2>Удалить <span>позицию?</span></h2><p class="m">${esc(item.name)} — ${item.qty} × ${tg(item.price)}</p>
+      <div class="note">${ICON.check}<span>Позиция удалится только после разрешения администратора — запрос сразу придёт ему в приложение.</span></div>
+      <label>Причина (необязательно)</label><input id="aWhy" maxlength="120" placeholder="Например: гость передумал">
+      <div style="margin-top:20px"><button class="cta" id="aOk">Отправить запрос<span class="ic">${ICON.arrow}</span></button></div>`);
+    d.querySelector('#aOk').onclick = async () => {
+      try{ const res = await rpc('remove_request', {p_code:PIN, p_item_id:item.id, p_reason:d.querySelector('#aWhy').value}); d.close(); toast('Запрос отправлен администратору'); haptic(); done(res); }
+      catch(e){ toast(errText(e)); }
+    };
+    return;
+  }
   const d = openSheet(`<h2>Удалить <span>позицию?</span></h2><p class="m">${esc(item.name)} — ${item.qty} × ${tg(item.price)}</p>
-    ${admin ? '' : '<p class="m" style="color:var(--ink);font-weight:700;margin-top:10px">Удалить можно только с кодом администратора</p><label>Код администратора</label><input id="aCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off">'}
     <label>Причина (необязательно)</label><input id="aWhy" maxlength="120" placeholder="Например: гость передумал">
     <div style="margin-top:20px"><button class="cta" id="aOk" style="background:var(--red)">Удалить<span class="ic" style="color:var(--red)">${ICON.x}</span></button></div>`);
   d.querySelector('#aOk').onclick = async () => {
-    const code = admin ? PIN : (d.querySelector('#aCode').value || '').trim();
-    if(!admin && !/^\d{4,8}$/.test(code)){ toast('Введите код администратора'); return; }
-    try{ const res = await rpc('order_item_remove', {p_code:PIN, p_admin_pin:code, p_item_id:item.id, p_reason:d.querySelector('#aWhy').value}); d.close(); toast('Позиция удалена'); done(res); }
-    catch(e){ toast(String(e.message).includes('bad_pin') ? 'Неверный код администратора' : errText(e)); }
+    try{ const res = await rpc('order_item_remove_admin', {p_pin:PIN, p_item_id:item.id, p_reason:d.querySelector('#aWhy').value}); d.close(); toast('Позиция удалена'); done(res); }
+    catch(e){ toast(errText(e)); }
   };
+}
+async function removalSheet(){
+  let list; try{ list = await rpc('removal_list', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; }
+  const d = openSheet('');
+  const draw = l => {
+    sheetSet(d, `<h2>Запросы <span>на удаление</span></h2><p class="m">Официант просит убрать позицию из счёта. Разрешите — и она удалится, отклоните — останется.</p>
+      ${l.length ? l.map(q => `<div class="card rqc"><div class="rqh"><b>${esc(q.item)} × ${q.qty}</b><b>${tg(q.qty*q.price)}</b></div>
+        <p class="muted">Стол ${esc(q.table_label||'')} · ${esc(q.requested_by||'')} · ${hhmm(q.requested_at)}</p>${q.reason ? `<p class="why">«${esc(q.reason)}»</p>` : ''}
+        <div class="acts2" style="margin-top:12px"><button class="btn2 press" data-rj="${q.id}" style="height:54px">Отклонить</button><button class="cta" data-ap="${q.id}" style="height:54px;background:var(--red)">Разрешить<span class="ic" style="height:40px;width:48px;color:var(--red)">${ICON.check}</span></button></div></div>`).join('')
+      : '<div class="empty" style="padding:30px 10px">Запросов нет ✓</div>'}`);
+    const act = async (id, ok) => { try{ const l2 = await rpc('removal_decide', {p_pin:PIN, p_request_id:id, p_approve:ok}); toast(ok ? 'Разрешено — позиция удалена' : 'Отклонено'); haptic(); draw(l2); refreshHall(); }catch(e){ toast(errText(e)); } };
+    d.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => act(+b.dataset.ap, true));
+    d.querySelectorAll('[data-rj]').forEach(b => b.onclick = () => act(+b.dataset.rj, false));
+  };
+  draw(list);
 }
 
 /* ----- Экран заказа: хиты + меню + корзина ----- */
@@ -1719,6 +1775,7 @@ $('#view').addEventListener('click',async e=>{
   if(t.closest('#editFloor')){ openEditor(); return; }
   if(t.closest('#vFit')){ VP && VP.fit(); return; }
   if(t.closest('#hallUnpaid')){ unpaidSheet(); return; }
+  if(t.closest('#hallRemoval')){ removalSheet(); return; }
   if(t.closest('#vRot')){ if(VP){ VP.rot = VP.rot ? 0 : 90; store.set('sultan_floor_rot', String(VP.rot)); VP.fit(); haptic(); } return; }
   const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
   if(t.closest('#mUp')||t.closest('#mUp2')){ history.back(); return; }
