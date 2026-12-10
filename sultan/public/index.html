@@ -232,8 +232,9 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 .fp{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbfbfa;cursor:default}
 .fpx .tb{fill:#fff;stroke:#d6d6d1;stroke-width:1.2px;vector-effect:non-scaling-stroke}
 .fpx .ch{fill:#ecebe6;stroke:#d3d2cc;stroke-width:1px;vector-effect:non-scaling-stroke}
-.fpx .sofa{fill:#e6e1d8}
-.fpx .sofa2{fill:#d6cfc2}
+.fpx .sofa{fill:#2f6b57}
+.fpx .sofa2{fill:#245545}
+.chp .on{fill:#111}.chp .off{fill:#e4e4e0}.chp .tbm{fill:#fff;stroke:#c9c9c4;stroke-width:1.5px}
 .fpx .bar{fill:#1d1d1b}
 .fpx .wall{fill:#2a2a28}
 .fpx .win{fill:#dbeaf8;stroke:#8db4da;stroke-width:1.2px;vector-effect:non-scaling-stroke}
@@ -296,6 +297,8 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 .props .act{flex:1;height:46px;border-radius:14px;background:var(--bg);font-weight:700;font-size:14px;text-align:center;transition:transform .25s var(--spring)}
 .props .act:active{transform:scale(.95)}
 .props .act.del{color:var(--red)}
+.props .act.sel{background:var(--ink);color:#fff}
+.props .chp{width:46px;height:46px}
 .props .deg{font-weight:800;font-size:14px;min-width:44px;text-align:center;align-self:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -614,6 +617,7 @@ const KINDS = {
   bar:          {n:'Бар-стойка',      w:300, h:60,  layer:2, label:'Бар', named:1},
   stool:        {n:'Барный стул',     w:40,  h:40,  layer:2, round:1},
   sofa:         {n:'Диван',           w:180, h:70,  layer:2, named:1},
+  sofa_corner:  {n:'Угловой диван',   w:220, h:220, layer:2},
   wall:         {n:'Стена',           w:300, h:15,  layer:1},
   door:         {n:'Дверь',           w:90,  h:90,  layer:1},
   window:       {n:'Окно',            w:150, h:15,  layer:1},
@@ -622,7 +626,7 @@ const KINDS = {
   zone:         {n:'Зона',            w:400, h:300, layer:0, label:'Кухня', named:1},
   text:         {n:'Надпись',         w:200, h:50,  layer:4, label:'Текст', named:1}
 };
-const PALETTE = ['table_round','table_square','table_rect','booth','bar','stool','sofa','wall','door','window','column','plant','zone','text'];
+const PALETTE = ['table_round','table_square','table_rect','booth','sofa','sofa_corner','bar','stool','wall','door','window','column','plant','zone','text'];
 const SNAP = 10, ROT_SNAP = 15;
 const FP_DEFS = '<filter id="fpS" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".10"/></filter>';
 Object.assign(ICON, {
@@ -642,8 +646,8 @@ const isTable = it => !!(KINDS[it.kind] && KINDS[it.kind].table);
 
 // chairs around a table, laid out like a real hall
 function chairsSVG(it){
-  const n = Math.max(0, it.seats|0), w = +it.w, h = +it.h;
-  if(!n || it.kind === 'booth') return '';
+  const n = Math.max(0, it.seats|0), w = +it.w, h = +it.h, allow = it.chairs == null ? 'trbl' : String(it.chairs);
+  if(!n || it.kind === 'booth' || !allow) return '';
   const ch = 22, gap = 9; let out = '';
   if(it.kind === 'table_round'){
     const R = Math.max(w, h)/2 + gap + ch/2, cw = Math.min(34, (2*Math.PI*R)/n - 6);
@@ -665,7 +669,7 @@ function chairsSVG(it){
     const [x,y,rot] = side===0 ? [t, -h/2-gap-ch/2, 0] : side===1 ? [w/2+gap+ch/2, t, 90] : side===2 ? [t, h/2+gap+ch/2, 180] : [-w/2-gap-ch/2, t, 270];
     return `<rect class="ch" x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="8" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"/>`;
   };
-  cnt.forEach((c, side) => { for(let k=0;k<c;k++) out += place(side, k, c); });
+  cnt.forEach((c, side) => { if(!allow.includes('trbl'[side])) return; for(let k=0;k<c;k++) out += place(side, k, c); });
   return out;
 }
 function itemSVG(it){
@@ -678,9 +682,14 @@ function itemSVG(it){
     case 'table_round': b = chairsSVG(it) + `<circle class="tb" r="${w/2}" filter="url(#fpS)"/>` + label(it.label, 0, 0, tfs); break;
     case 'table_square': case 'table_rect': b = chairsSVG(it) + `<rect class="tb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" filter="url(#fpS)"/>` + label(it.label, 0, 0, tfs); break;
     case 'booth': { const t = Math.min(32, w/4, h/3), tx = -w/2+t+10, ty = -h/2+t+10, tw = Math.max(20, w-2*t-20), th = Math.max(20, h-t-36);
+      const bk = Math.min(12, t/3);
       b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="10"/><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="10"/><rect class="sofa" x="${w/2-t}" y="${-h/2}" width="${t}" height="${h}" rx="10"/></g>`
+        + `<rect class="sofa2" x="${-w/2+4}" y="${-h/2+4}" width="${w-8}" height="${bk}" rx="5"/><rect class="sofa2" x="${-w/2+4}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/><rect class="sofa2" x="${w/2-4-bk}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/>`
         + `<rect class="tb" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8"/>` + label(it.label, tx+tw/2, ty+th/2, clamp(Math.min(tw,th)*0.38, 16, 38)); break; }
-    case 'sofa': b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2" x="${-w/2+6}" y="${-h/2+5}" width="${w-12}" height="${Math.min(20,h/3)}" rx="8"/></g>` + label(it.label, 0, 6, clamp(h*0.28, 12, 26)); break;
+    case 'sofa': { const bk = Math.min(22, h/3); b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="9"/></g>` + label(it.label, 0, bk/2+2, clamp(h*0.26, 12, 26), 'w'); break; }
+    case 'sofa_corner': { const t = Math.min(70, w/2.4, h/2.4), bk = Math.min(20, t/3);
+      b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="14"/><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="14"/></g>`
+        + `<rect class="sofa2" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="8"/><rect class="sofa2" x="${-w/2+5}" y="${-h/2+5}" width="${bk}" height="${h-10}" rx="8"/>`; break; }
     case 'bar': b = `<rect class="bar" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" filter="url(#fpS)"/>` + label(it.label, 0, 0, clamp(h*0.42, 14, 36), 'w'); break;
     case 'stool': b = `<circle class="tb" r="${w/2}" filter="url(#fpS)"/><circle class="ch" r="${w/4}"/>`; break;
     case 'wall': b = `<rect class="wall" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2"/>`; break;
@@ -702,7 +711,7 @@ function selSVG(it, s){
     + cs.map(([k,x,y]) => `<circle data-h="${k}" cx="${x}" cy="${y}" r="${hit}" fill="transparent"/><rect class="hd" data-h="${k}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" rx="${2/s}"/>`).join('') + '</g>';
 }
 function extent(it){
-  const a = (+it.r||0)*Math.PI/180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), m = isTable(it) ? 36 : 0;
+  const a = (+it.r||0)*Math.PI/180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), m = isTable(it) && it.kind !== 'booth' && (it.chairs == null || it.chairs) ? 36 : 0;
   return {hw: (it.w*c + it.h*s)/2 + m, hh: (it.w*s + it.h*c)/2 + m};
 }
 const byLayer = (a, b) => ((KINDS[a.kind]||KINDS.text).layer - (KINDS[b.kind]||KINDS.text).layer);
@@ -842,7 +851,7 @@ function edDelete(){ const it = edSel(); if(!it) return; edPush(); ED.zones[ED.z
 function edDuplicate(){ const it = edSel(); if(!it) return; edPush();
   const cp = {...it, id:tmpId(), x:it.x + 40, y:it.y + 40, label: isTable(it) ? nextLabel(it.kind) : it.label};
   edItems().push(cp); ED.sel = String(cp.id); edChanged(); edPanel(); ED.plan.draw(); }
-function edRotate(d){ const it = edSel(); if(!it) return; edPush(); it.r = (((+it.r||0) + d) % 360 + 360) % 360; edChanged(); ED.plan.draw(); }
+function edRotate(d){ const it = edSel(); if(!it) return; edPush(); it.r = (((+it.r||0) + d) % 360 + 360) % 360; edChanged(); ED.plan.draw(); if(it.kind !== 'table_round' && isTable(it)) edPanel(); }
 function edSeats(d){ const it = edSel(); if(!it) return; edPush(); it.seats = clamp((it.seats|0) + d, 0, 30); edChanged(); ED.plan.draw(); const b = document.getElementById('pSeats'); if(b) b.textContent = it.seats; }
 function edTop(){
   if(!ED) return; const u = document.getElementById('edUndo'), r = document.getElementById('edRedo'), s = document.getElementById('edSave'), st = document.getElementById('edState');
@@ -873,10 +882,26 @@ function edPanel(){
   el.innerHTML = `<h4><span>${esc(K.n)}</span><button id="pDone">Готово</button></h4><div class="props">
     ${named || K.table ? `<div class="row">${named ? `<div class="f"><label>${K.table ? 'Номер / название' : 'Подпись'}</label><input data-p="label" value="${esc(it.label||'')}" maxlength="40"></div>` : ''}
       ${K.table ? `<div><label>Мест</label><div class="seats"><button class="mini" data-seat="-1">${ICON.minus}</button><b id="pSeats">${it.seats|0}</b><button class="mini" data-seat="1">${ICON.plus}</button></div></div>` : ''}</div>` : ''}
+    ${K.table && it.kind !== 'booth' ? chairRow(it) : ''}
     <div class="row">${sizeRow}</div>
     <div class="row"><button class="mini" data-rot="-90" aria-label="Повернуть влево">${ICON.rotL}</button><span class="deg" id="pDeg">${Math.round(it.r||0)}°</span><button class="mini" data-rot="90" aria-label="Повернуть вправо">${ICON.rotR}</button><button class="act" id="pDup">Копия</button><button class="act del" id="pDel">Удалить</button></div>
   </div>`;
 }
+function chairRow(it){
+  const al = it.chairs == null ? 'trbl' : String(it.chairs), round = it.kind === 'table_round';
+  let pick = '';
+  if(!round){
+    const k = Math.min(30/it.w, 30/it.h), tw = it.w*k, th = it.h*k, x0 = 30 - tw/2, y0 = 30 - th/2, bar = (sd, x, y, w, h) =>
+      `<g data-side="${sd}"><rect x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" fill="transparent"/><rect class="${al.includes(sd)?'on':'off'}" x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5"/></g>`;
+    pick = `<svg class="chp mini" viewBox="0 0 60 60" style="padding:0;cursor:pointer"><g transform="rotate(${+it.r||0} 30 30)"><rect class="tbm" x="${x0}" y="${y0}" width="${tw}" height="${th}" rx="3"/>`
+      + bar('t', x0+3, y0-10, tw-6, 6) + bar('b', x0+3, y0+th+4, tw-6, 6) + bar('l', x0-10, y0+3, 6, th-6) + bar('r', x0+tw+4, y0+3, 6, th-6) + `</g></svg>`;
+  }
+  return `<div><label>Стулья${round ? '' : ' — нажмите на сторону'}</label><div class="row">${pick}<button class="act ${al==='trbl'?'sel':''}" data-ch="all">Со всех сторон</button><button class="act ${al===''?'sel':''}" data-ch="none">Без стульев</button></div></div>`;
+}
+function edChairs(v){ const it = edSel(); if(!it) return; edPush();
+  if(v === 'all') it.chairs = null; else if(v === 'none') it.chairs = '';
+  else { let al = it.chairs == null ? 'trbl' : String(it.chairs); al = al.includes(v) ? al.replace(v, '') : al + v; it.chairs = 'trbl'.split('').filter(c => al.includes(c)).join(''); if(it.chairs === 'trbl') it.chairs = null; }
+  edChanged(); edPanel(); ED.plan.draw(); haptic(); }
 function edSyncProps(){
   const it = edSel(); if(!it) return;
   const set = (p, v) => { const i = document.querySelector(`#edPanel [data-p="${p}"]`); if(i && document.activeElement !== i) i.value = v; };
@@ -928,7 +953,7 @@ async function closeEditor(){
 async function edSave(){
   const num0 = v => Math.round(+v || 0);
   const payload = ED.zones.map(z => ({id: typeof z.id === 'number' ? z.id : null, name: z.name,
-    items: z.items.map(i => ({id: typeof i.id === 'number' ? i.id : null, kind:i.kind, label: i.label || null, seats: isTable(i) ? (i.seats|0) : null,
+    items: z.items.map(i => ({id: typeof i.id === 'number' ? i.id : null, kind:i.kind, label: i.label || null, seats: isTable(i) ? (i.seats|0) : null, chairs: isTable(i) && i.kind !== 'booth' && i.chairs != null ? String(i.chairs) : null,
       x:num0(i.x), y:num0(i.y), w:Math.max(10, num0(i.w)), h:Math.max(10, num0(i.h)), r:num0(i.r)}))}));
   try{
     FLOOR = await rpc('save_floor', {p_pin:PIN, p_zones:payload});
@@ -970,6 +995,8 @@ function edClick(e){
   if(t.closest('#pDone')){ ED.sel = null; edPanel(); ED.plan.draw(); return; }
   const st = t.closest('[data-seat]'); if(st) return edSeats(+st.dataset.seat);
   const ro = t.closest('[data-rot]'); if(ro) return edRotate(+ro.dataset.rot);
+  const cs = t.closest('[data-side]'); if(cs) return edChairs(cs.dataset.side);
+  const ca = t.closest('[data-ch]'); if(ca) return edChairs(ca.dataset.ch);
   if(t.closest('#pDup')) return edDuplicate();
   if(t.closest('#pDel')) return edDelete();
 }
