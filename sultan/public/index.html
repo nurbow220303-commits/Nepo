@@ -253,7 +253,10 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 .fpx .arc{fill:none;stroke:#a3a39e;stroke-width:1.2px;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .fpx text{font-family:Manrope,-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;fill:#111;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .fpx text.w{fill:#fff}
-.fpx text.z{fill:#9b9b97;text-anchor:start;font-weight:700;dominant-baseline:hanging}
+.fpx text.z{fill:#a8a8a3;font-weight:700}
+.fpx .cush{stroke:rgba(255,255,255,.14);stroke-width:1px;vector-effect:non-scaling-stroke}
+.fp-card.fp-view{height:calc(100vh - 320px);height:calc(100dvh - 320px);min-height:320px}
+.fp-card.fp-view.zs{height:calc(100vh - 370px);height:calc(100dvh - 370px)}
 .fpx .selo{fill:none;stroke:#0d99ff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .fpx .hd{fill:#fff;stroke:#0d99ff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .fp-card{position:relative;height:calc(100vh - 430px);height:calc(100dvh - 430px);min-height:280px;background:#fbfbfa;border-radius:var(--r-xl);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
@@ -692,11 +695,14 @@ function chairsSVG(it){
   cnt.forEach((c, side) => { if(!allow.includes('trbl'[side])) return; for(let k=0;k<c;k++) out += place(side, k, c); });
   return out;
 }
-function itemSVG(it){
+function itemSVG(it, ctx){
   const K = KINDS[it.kind] || KINDS.text, w = +it.w, h = +it.h, r = +it.r || 0;
-  const up = (x, y) => `transform="rotate(${-r} ${x} ${y})"`;
+  const gr = (ctx && ctx.gr) || 0, sv0 = (ctx && ctx.s) || 0, view = !!(ctx && ctx.view);
+  const px = v => sv0 ? v/sv0 : 0;                                    // screen pixels → centimetres
+  const fit = (base, minPx, maxW) => Math.max(base, Math.min(px(minPx), maxW)); // readable on screen, never larger than the shape
+  const up = (x, y) => `transform="rotate(${-(r + gr)} ${x} ${y})"`;   // labels always stay upright
   const label = (txt, x, y, fs, cls) => txt ? `<text${cls?` class="${cls}"`:''} x="${x}" y="${y}" font-size="${fs.toFixed(1)}" ${up(x,y)}>${esc(txt)}</text>` : '';
-  const tfs = clamp(Math.min(w, h)*0.34, 16, 40);
+  const tfs = fit(clamp(Math.min(w, h)*0.34, 16, 40), 13, Math.min(w, h)*0.62);
   const white = it.color === 'white', tc = white ? 'tbw' : 'tb', tl = white ? '' : 'w', sc = it.color === 'grey' ? ' grey' : '';
   const grain = (x, y, ww, hh) => { if(white) return ''; const out = []; if(ww >= hh){ for(let k=1;k<3;k++) out.push(`<line class="grain" x1="${x+8}" y1="${y+hh*k/3}" x2="${x+ww-8}" y2="${y+hh*k/3}"/>`); } else { for(let k=1;k<3;k++) out.push(`<line class="grain" x1="${x+ww*k/3}" y1="${y+8}" x2="${x+ww*k/3}" y2="${y+hh-8}"/>`); } return out.join(''); };
   let b = '';
@@ -707,27 +713,32 @@ function itemSVG(it){
       const bk = Math.min(12, t/3);
       b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="10"/><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="10"/><rect class="sofa${sc}" x="${w/2-t}" y="${-h/2}" width="${t}" height="${h}" rx="10"/></g>`
         + `<rect class="sofa2${sc}" x="${-w/2+4}" y="${-h/2+4}" width="${w-8}" height="${bk}" rx="5"/><rect class="sofa2${sc}" x="${-w/2+4}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/><rect class="sofa2${sc}" x="${w/2-4-bk}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/>`
-        + `<rect class="tb" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8"/>` + grain(tx, ty, tw, th) + label(it.label, tx+tw/2, ty+th/2, clamp(Math.min(tw,th)*0.38, 16, 38), 'w'); break; }
-    case 'sofa': { const bk = Math.min(22, h/3); b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2${sc}" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="9"/></g>` + label(it.label, 0, bk/2+2, clamp(h*0.26, 12, 26), 'w'); break; }
+        + `<rect class="tb" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8"/>` + grain(tx, ty, tw, th) + label(it.label, tx+tw/2, ty+th/2, fit(clamp(Math.min(tw,th)*0.38, 16, 38), 13, Math.min(tw,th)*0.62), 'w'); break; }
+    case 'sofa': { // seat faces the table side (local top), backrest on the far side (local bottom)
+      const bk = Math.min(24, h/3), by = h/2 - 5 - bk, st = -h/2 + 6, n = Math.max(1, Math.round(w/100));
+      let cu = ''; for(let k=1;k<n;k++){ const x = -w/2 + k*w/n; cu += `<line class="cush" x1="${x.toFixed(1)}" y1="${st}" x2="${x.toFixed(1)}" y2="${by-4}"/>`; }
+      b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2${sc}" x="${-w/2+5}" y="${by}" width="${w-10}" height="${bk}" rx="9"/></g>${cu}`
+        + label(it.label, 0, (st + by)/2, fit(clamp(h*0.26, 12, 26), 11, h*0.4), 'w'); break; }
     case 'sofa_corner': { const t = Math.min(70, w/2.4, h/2.4), bk = Math.min(20, t/3);
       b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="14"/><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="14"/></g>`
         + `<rect class="sofa2${sc}" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="8"/><rect class="sofa2${sc}" x="${-w/2+5}" y="${-h/2+5}" width="${bk}" height="${h-10}" rx="8"/>`; break; }
-    case 'bar': b = `<rect class="bar" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" filter="url(#fpS)"/>` + label(it.label, 0, 0, clamp(h*0.42, 14, 36), 'w'); break;
+    case 'bar': b = `<rect class="bar" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" filter="url(#fpS)"/>` + label(it.label, 0, 0, fit(clamp(h*0.42, 14, 36), 13, h*0.7), 'w'); break;
     case 'stool': b = `<circle class="st" r="${w/2}" filter="url(#fpS)"/><circle class="ch" r="${w/4}"/>`; break;
-    case 'wall': b = `<rect class="wall" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2"/>`; break;
-    case 'window': b = `<rect class="win" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/><line class="win" x1="${-w/2}" y1="0" x2="${w/2}" y2="0"/>`; break;
+    case 'wall': { const hh = Math.max(h, px(2.6)); b = `<rect class="wall" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" rx="${Math.min(2, hh/2)}"/>`; break; }
+    case 'window': { const hh = Math.max(h, px(4)); b = `<rect class="win" x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}"/><line class="win" x1="${-w/2}" y1="0" x2="${w/2}" y2="0"/>`; break; }
     case 'door': b = `<line class="door" x1="${-w/2}" y1="${h/2}" x2="${-w/2}" y2="${h/2-w}"/><path class="arc" d="M${-w/2} ${h/2-w} A${w} ${w} 0 0 1 ${w/2} ${h/2}"/><line class="arc" x1="${-w/2}" y1="${h/2}" x2="${w/2}" y2="${h/2}"/>`; break;
     case 'stairs': { const n = Math.max(3, Math.round(h/28)), a = Math.min(14, w/6), top = -h/2 + Math.min(16, h/8);
       let st = ''; for(let k=1;k<n;k++){ const y = -h/2 + k*h/n; st += `<line class="stl" x1="${-w/2}" y1="${y.toFixed(1)}" x2="${w/2}" y2="${y.toFixed(1)}"/>`; }
       b = `<rect class="str" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="3"/>${st}`
         + `<path class="sta" d="M0 ${h/2 - Math.min(14, h/8)} L0 ${top} M${-a} ${top + a*1.2} L0 ${top} L${a} ${top + a*1.2}"/>`
-        + label(it.label, 0, h/2 + 22, clamp(w*0.16, 12, 24)); break; }
+        + label(it.label, 0, h/2 + Math.max(22, px(14)), fit(clamp(w*0.16, 12, 24), 11, 400)); break; }
     case 'column': b = `<rect class="col" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4"/>`; break;
     case 'plant': b = `<circle class="pl1" r="${w/2}"/><circle class="pl2" r="${w/4}" cx="${-w/8}" cy="${-w/10}"/><circle class="pl2" r="${w/5}" cx="${w/6}" cy="${w/8}"/>`; break;
-    case 'zone': b = `<rect class="zone" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="16"/>` + (it.label?`<text class="z" x="${-w/2+16}" y="${-h/2+14}" font-size="${clamp(Math.min(w,h)*0.08, 14, 30).toFixed(1)}">${esc(it.label)}</text>`:''); break;
-    default: b = label(it.label || 'Текст', 0, 0, clamp(h*0.55, 12, 60));
+    case 'zone': b = `<rect class="zone" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="16"/>` + label(it.label, 0, 0, fit(clamp(Math.min(w,h)*0.1, 16, 44), 12, Math.min(w,h)*0.3), 'z'); break;
+    default: b = label(it.label || 'Текст', 0, 0, fit(clamp(h*0.55, 12, 60), 12, 400), 'z');
   }
-  return `<g data-id="${esc(it.id)}" transform="translate(${(+it.x).toFixed(1)} ${(+it.y).toFixed(1)}) rotate(${r})"><rect x="${-w/2-6}" y="${-h/2-6}" width="${w+12}" height="${h+12}" fill="transparent"/>${b}</g>`;
+  const tap = view && isTable(it), hw = tap ? Math.max(w + 12, px(40)) : w + 12, hh = tap ? Math.max(h + 12, px(40)) : h + 12;
+  return `<g data-id="${esc(it.id)}"${view && !tap ? ' style="pointer-events:none"' : ''} transform="translate(${(+it.x).toFixed(1)} ${(+it.y).toFixed(1)}) rotate(${r})"><rect x="${-hw/2}" y="${-hh/2}" width="${hw}" height="${hh}" fill="transparent"/>${b}</g>`;
 }
 function selSVG(it, s){
   if(!it) return '';
@@ -743,31 +754,44 @@ function extent(it){
 }
 const byLayer = (a, b) => ((KINDS[a.kind]||KINDS.text).layer - (KINDS[b.kind]||KINDS.text).layer);
 
-// Canvas: pan, pinch-zoom, wheel; in edit mode also select / move / resize / rotate.
+// Canvas: pan, pinch-zoom, wheel, optional 90° view rotation; in edit mode also select / move / resize / rotate.
 function Plan(svg, o){
-  const P = {svg, o, v:{s:.35, tx:0, ty:0}, ptrs:new Map(), mode:null};
+  const P = {svg, o, v:{s:.35, tx:0, ty:0}, rot:0, ptrs:new Map(), mode:null};
   svg.innerHTML = `<defs>${FP_DEFS}</defs><g class="world"></g>`;
   const g = svg.querySelector('.world');
+  const trig = () => { const a = P.rot*Math.PI/180; return [Math.cos(a), Math.sin(a)]; };
+  const R  = (x, y) => { const [c, s] = trig(); return {x: x*c - y*s, y: x*s + y*c}; };   // world → view frame
+  const Ri = (x, y) => { const [c, s] = trig(); return {x: x*c + y*s, y: -x*s + y*c}; };  // view frame → world
   P.size = () => { const r = svg.getBoundingClientRect(); return {w:r.width, h:r.height, l:r.left, t:r.top}; };
-  P.toW = (cx, cy) => { const z = P.size(); return {x:(cx - z.l - P.v.tx)/P.v.s, y:(cy - z.t - P.v.ty)/P.v.s}; };
-  P.center = () => { const z = P.size(); return {x:(z.w/2 - P.v.tx)/P.v.s, y:(z.h/2 - P.v.ty)/P.v.s}; };
-  P.zoomAt = (f, px, py) => { const s = clamp(P.v.s*f, .05, 4); P.v.tx = px - (px - P.v.tx)*s/P.v.s; P.v.ty = py - (py - P.v.ty)*s/P.v.s; P.v.s = s; P.raf(); };
+  P.toW = (cx, cy) => { const z = P.size(); return Ri((cx - z.l - P.v.tx)/P.v.s, (cy - z.t - P.v.ty)/P.v.s); };
+  P.center = () => { const z = P.size(); return Ri((z.w/2 - P.v.tx)/P.v.s, (z.h/2 - P.v.ty)/P.v.s); };
+  P.zoomAt = (f, px, py) => { const s = clamp(P.v.s*f, .02, 4); P.v.tx = px - (px - P.v.tx)*s/P.v.s; P.v.ty = py - (py - P.v.ty)*s/P.v.s; P.v.s = s; P.raf(); };
   P.zoom = f => { const z = P.size(); P.zoomAt(f, z.w/2, z.h/2); };
-  P.fit = () => {
-    const items = o.items(), z = P.size();
-    if(!items.length){ P.v.s = clamp(z.w/1200, .05, 4); P.v.tx = z.w/2; P.v.ty = z.h/2; return P.draw(); }
+  const box = () => {
     let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;
-    items.forEach(i => { const e = extent(i); x0 = Math.min(x0, i.x-e.hw); x1 = Math.max(x1, i.x+e.hw); y0 = Math.min(y0, i.y-e.hh); y1 = Math.max(y1, i.y+e.hh); });
-    const pad = 36, s = clamp(Math.min((z.w-pad*2)/Math.max(1, x1-x0), (z.h-pad*2)/Math.max(1, y1-y0)), .05, 1.6);
-    P.v.s = s; P.v.tx = z.w/2 - (x0+x1)/2*s; P.v.ty = z.h/2 - (y0+y1)/2*s; P.draw();
+    o.items().forEach(i => { const e = extent(i); x0 = Math.min(x0, i.x-e.hw); x1 = Math.max(x1, i.x+e.hw); y0 = Math.min(y0, i.y-e.hh); y1 = Math.max(y1, i.y+e.hh); });
+    const cs = [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([x, y]) => R(x, y));
+    return {x0:Math.min(...cs.map(p => p.x)), x1:Math.max(...cs.map(p => p.x)), y0:Math.min(...cs.map(p => p.y)), y1:Math.max(...cs.map(p => p.y))};
+  };
+  const pad = 28;
+  P.scaleFor = rot => { const keep = P.rot; P.rot = rot; const b = box(), z = P.size(); P.rot = keep;
+    return Math.min((z.w-pad*2)/Math.max(1, b.x1-b.x0), (z.h-pad*2)/Math.max(1, b.y1-b.y0)); };
+  P.bestRot = () => o.items().length && P.scaleFor(90) > P.scaleFor(0)*1.2 ? 90 : 0;
+  P.fit = () => {
+    const z = P.size();
+    if(!o.items().length){ P.v.s = clamp(z.w/1200, .02, 4); P.v.tx = z.w/2; P.v.ty = z.h/2; return P.draw(); }
+    const b = box(), s = clamp(Math.min((z.w-pad*2)/Math.max(1, b.x1-b.x0), (z.h-pad*2)/Math.max(1, b.y1-b.y0)), .02, 1.6);
+    P.v.s = s; P.v.tx = z.w/2 - (b.x0+b.x1)/2*s; P.v.ty = z.h/2 - (b.y0+b.y1)/2*s; P.draw();
   };
   P.draw = () => {
     const {s, tx, ty} = P.v, z = P.size();
-    g.setAttribute('transform', `translate(${tx} ${ty}) scale(${s})`);
+    g.setAttribute('transform', `translate(${tx} ${ty}) scale(${s}) rotate(${P.rot})`);
     const step = 50*s >= 9 ? 50 : 100*s >= 9 ? 100 : 500;
+    const cs = [[0,0],[z.w,0],[0,z.h],[z.w,z.h]].map(([x, y]) => Ri((x - tx)/s, (y - ty)/s));
+    const gx0 = Math.min(...cs.map(p => p.x)), gx1 = Math.max(...cs.map(p => p.x)), gy0 = Math.min(...cs.map(p => p.y)), gy1 = Math.max(...cs.map(p => p.y));
     g.innerHTML = `<pattern id="${o.gid}" x="${-step/2}" y="${-step/2}" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step/2}" cy="${step/2}" r="${1.3/s}" fill="#d2d2cd"/></pattern>`
-      + `<rect x="${-tx/s}" y="${-ty/s}" width="${z.w/s}" height="${z.h/s}" fill="url(#${o.gid})"/>`
-      + o.items().slice().sort(byLayer).map(itemSVG).join('') + (o.sel ? selSVG(o.sel(), s) : '');
+      + `<rect x="${gx0}" y="${gy0}" width="${gx1-gx0}" height="${gy1-gy0}" fill="url(#${o.gid})"/>`
+      + o.items().slice().sort(byLayer).map(i => itemSVG(i, {gr:P.rot, s, view:!o.edit})).join('') + (o.sel ? selSVG(o.sel(), s) : '');
     o.after && o.after(P);
   };
   P.raf = () => { if(P._r) return; P._r = requestAnimationFrame(() => { P._r = 0; P.draw(); }); };
@@ -791,8 +815,8 @@ function Plan(svg, o){
     P.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if(P.mode === 'pinch'){
       if(P.ptrs.size !== 2) return;
-      const [a, b] = [...P.ptrs.values()], z = P.size(), s = clamp(P.pz.s*Math.hypot(a.x-b.x, a.y-b.y)/P.pz.d, .05, 4);
-      P.v.s = s; P.v.tx = (a.x+b.x)/2 - z.l - P.pz.w.x*s; P.v.ty = (a.y+b.y)/2 - z.t - P.pz.w.y*s; P.raf(); return;
+      const [a, b] = [...P.ptrs.values()], z = P.size(), s = clamp(P.pz.s*Math.hypot(a.x-b.x, a.y-b.y)/P.pz.d, .02, 4), rw = R(P.pz.w.x, P.pz.w.y);
+      P.v.s = s; P.v.tx = (a.x+b.x)/2 - z.l - rw.x*s; P.v.ty = (a.y+b.y)/2 - z.t - rw.y*s; P.raf(); return;
     }
     if(!P.mode || P.mode === 'none') return;
     const dx = e.clientX - P.start.x, dy = e.clientY - P.start.y;
@@ -828,6 +852,7 @@ function Plan(svg, o){
 }
 
 /* view mode */
+const FLOOR_EDITOR = false; // the plan editor is hidden; switch on again to draw the second floor
 let FLOOR = null, ED = null, VP = null, VZ = 0;
 async function vFloor(anim){
   if(!FLOOR){ try{ FLOOR = await rpc('get_floor', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
@@ -836,21 +861,22 @@ async function vFloor(anim){
   const tabs = zs.flatMap(x => x.items).filter(isTable), seats = tabs.reduce((a, i) => a + (+i.seats || 0), 0);
   setView(`<h1 class="h1">Зал</h1>
     ${zs.length > 1 ? `<div class="seg">${zs.map((x, i) => `<button class="pill ${i===VZ?'on':''}" data-vz="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
-    <div class="pmeta">${tabs.length ? `${plural(tabs.length,'стол','стола','столов')}<span class="dot"></span>${plural(seats,'место','места','мест')}` : 'План зала ещё не нарисован'}</div>
-    ${its.length ? `<div class="fp-card"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
-      : `<div class="fp-card fp-empty"><div><div class="ico" style="margin:0 auto 14px;width:58px;height:58px;border-radius:18px">${ICON.floor}</div><b>Нарисуйте план зала</b><p class="muted">Столы, кабинки, бар, стены — как в редакторе</p></div></div>`}
-    <button class="cta" id="editFloor">${its.length ? 'Редактировать план' : 'Открыть редактор'}<span class="ic">${ICON.edit}</span></button>`, anim);
+    <div class="pmeta">${tabs.length ? `${plural(tabs.length,'стол','стола','столов')}<span class="dot"></span>${plural(seats,'место','места','мест')}<span class="dot"></span>нажмите на стол` : 'План зала пока не добавлен'}</div>
+    ${its.length ? `<div class="fp-card fp-view${zs.length > 1 ? ' zs' : ''}"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vRot" aria-label="Повернуть план">${ICON.rotR}</button><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
+      : `<div class="fp-card fp-empty"><div><div class="ico" style="margin:0 auto 14px;width:58px;height:58px;border-radius:18px">${ICON.floor}</div><b>План зала пока не добавлен</b></div></div>`}
+    ${FLOOR_EDITOR ? `<button class="cta" id="editFloor">${its.length ? 'Редактировать план' : 'Открыть редактор'}<span class="ic">${ICON.edit}</span></button>` : ''}`, anim);
   VP = null;
   if(its.length){
     VP = Plan($('#vSvg'), {edit:false, gid:'gV', items:() => its,
-      tap: id => { const it = its.find(i => String(i.id) === String(id)); if(it && isTable(it)) tableSheet(it, z.name); }});
-    requestAnimationFrame(() => VP && VP.fit());
+      tap: id => { const it = its.find(i => String(i.id) === String(id)); if(it && isTable(it)){ haptic(); tableSheet(it, z.name); } }});
+    requestAnimationFrame(() => { if(!VP) return; const pref = store.get('sultan_floor_rot'); VP.rot = pref === '0' ? 0 : pref === '90' ? 90 : VP.bestRot(); VP.fit(); });
   }
 }
 function tableSheet(it, zname){
-  openSheet(`<div style="text-align:center"><div class="qbig">${esc(it.label || '—')}</div><span class="qpill">${esc(KINDS[it.kind].n)}</span></div>
-    <div class="row2" style="margin-top:20px"><div class="stat"><b>${it.seats || '—'}</b><span>мест</span></div><div class="stat"><b style="font-size:18px">${esc(zname)}</b><span>зал</span></div></div>
-    <p class="muted" style="text-align:center;margin-top:16px">Следующий шаг — заказы и статус стола</p>`);
+  const near = (FLOOR.zones.find(z => z.name === zname) || {items:[]}).items.filter(x => ['sofa','sofa_corner'].includes(x.kind) && Math.hypot(x.x - it.x, x.y - it.y) < Math.max(it.w, it.h) + 120).length;
+  const kind = it.kind === 'booth' ? 'Кабинка' : near ? (near > 1 ? 'Стол между диванами' : 'Стол у дивана') : KINDS[it.kind].n;
+  openSheet(`<div style="text-align:center"><p class="m" style="margin:2px 0 0">Стол</p><div class="qbig" style="margin-top:4px">${esc(it.label || '—')}</div><span class="qpill">${esc(kind)}</span></div>
+    <div class="row2" style="margin-top:22px"><div class="stat"><b>${it.seats || '—'}</b><span>мест</span></div><div class="stat"><b style="font-size:18px">${esc(zname)}</b><span>зал</span></div></div>`);
 }
 
 /* editor */
@@ -1213,6 +1239,7 @@ $('#view').addEventListener('click',async e=>{
   const vz=t.closest('[data-vz]'); if(vz){ VZ=+vz.dataset.vz; haptic(); render(false); return; }
   if(t.closest('#editFloor')){ openEditor(); return; }
   if(t.closest('#vFit')){ VP && VP.fit(); return; }
+  if(t.closest('#vRot')){ if(VP){ VP.rot = VP.rot ? 0 : 90; store.set('sultan_floor_rot', String(VP.rot)); VP.fit(); haptic(); } return; }
   const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
   if(t.closest('#mUp')||t.closest('#mUp2')){ history.back(); return; }
   const st=t.closest('.step button');
