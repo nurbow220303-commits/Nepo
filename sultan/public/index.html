@@ -528,6 +528,25 @@ body.desk .fp-card.fp-view{height:calc(100vh - 250px)}
 body.desk .fp-card.fp-view.wr{height:calc(100vh - 330px)}
 @media (max-width:1320px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* пранк: скример */
+#scream{position:fixed;inset:0;z-index:100000;background:#000;overflow:hidden;touch-action:none}
+#scream .sf{position:absolute;inset:0;animation:scrIn .22s cubic-bezier(.2,1.6,.4,1) both, scrShake .09s linear .22s 30}
+#scream .sv{width:100%;height:100%;display:block}
+#scream.end .sf{animation:none;transition:opacity .6s,transform .6s;opacity:0;transform:scale(1.25)}
+#scream .sx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;opacity:0;pointer-events:none;transition:opacity .5s .3s;text-align:center;padding:30px}
+#scream.end .sx{opacity:1;pointer-events:auto}
+#scream .sx b{font-size:34px;font-weight:800;letter-spacing:-.03em}
+#scream .sx small{font-size:15px;font-weight:600;color:rgba(255,255,255,.55)}
+#scream .sx button{margin-top:26px;padding:15px 34px;border-radius:999px;background:#fff;color:#111;font-weight:800;font-size:15px}
+#scream.out{opacity:0;transition:opacity .35s}
+@keyframes scrIn{0%{transform:scale(.25)}100%{transform:scale(1.06)}}
+@keyframes scrShake{0%{transform:scale(1.06) translate(0,0)}25%{transform:scale(1.08) translate(-9px,6px)}50%{transform:scale(1.06) translate(8px,-7px)}75%{transform:scale(1.09) translate(-6px,-5px)}100%{transform:scale(1.06) translate(0,0)}}
+.prk{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:14px 16px;border-radius:18px;background:var(--hover);text-align:left}
+.prk .t{flex:1;min-width:0}.prk .t b{display:block;font-size:15px;font-weight:700}.prk .t small{display:block;color:var(--mut);font-size:12.5px;font-weight:600;margin-top:3px}
+.prk .tg{width:46px;height:28px;border-radius:999px;background:var(--mut2);position:relative;flex:none;transition:background .25s}
+.prk .tg i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s var(--spring)}
+.prk.on .tg{background:var(--red)}.prk.on .tg i{transform:translateX(18px)}
 </style>
 </head>
 <body>
@@ -1126,11 +1145,11 @@ function setRole(w){
   const b = document.querySelector('.hello .t b'), av = document.getElementById('acc');
   if(b) b.textContent = 'Салем, ' + (isWaiter() ? ME : 'Nepo');
   if(av) av.textContent = isWaiter() ? (ME.trim()[0] || 'О').toUpperCase() : 'S';
-  applyDesk();
+  applyDesk(); prArm(w.prank);
 }
 function logout(){
   ['sultan_pin','sultan_role','sultan_name'].forEach(k => store.del(k));
-  PIN = ''; ROLE = null; ME = ''; HALL = null; MENU = null; stopPoll(); hideRest();
+  PIN = ''; ROLE = null; ME = ''; HALL = null; MENU = null; stopPoll(); hideRest(); prStop();
   document.body.classList.remove('waiter'); applyDesk();
   showPin('login');
 }
@@ -1147,6 +1166,7 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden && PIN
 async function refreshHall(){ try{ applyHall(await rpc('hall_state', {p_code:PIN}, true)); }catch(e){ const m = String(e.message); if(m.includes('bad_pin')) logout(); else if(m === 'closed') showRest(e.details || ME); } }
 function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.table_id] = o; }); }
 function applyHall(h){
+  if(h.me) prArm(h.me.prank);
   HALL = h; FLOOR = {zones:h.zones}; buildStatus(); rqSignal();
   if(OPEN_T && sigOf(OPEN_T.id) !== OPEN_T.sig){ OPEN_T.sig = sigOf(OPEN_T.id); OPEN_T.refresh(); }
   updateSide();
@@ -1496,7 +1516,7 @@ async function staffSheet(){
   let list; try{ list = await rpc('staff_list', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; }
   const d = openSheet('');
   const draw = l => {
-    sheetSet(d, `<h2>Официанты</h2><p class="m">У каждого свой код из 4 цифр. Официант видит только зал и заказы, удалить позицию может только с вашим кодом. Работает с ${esc(hoursOf().open)} до ${esc(hoursOf().close)}.</p>
+    sheetSet(d, `<h2>Официанты</h2><p class="m">У каждого свой код из 4 цифр. Официант видит только зал и заказы, удалить позицию может только с вашего разрешения. Работает с ${esc(hoursOf().open)} до ${esc(hoursOf().close)}.</p>
       ${l.length ? `<div class="nl" style="margin-top:14px">${l.map(s => `<button class="nr" data-sf="${s.id}"><span class="ava" style="width:40px;height:40px;font-size:16px">${esc((s.name.trim()[0]||'О').toUpperCase())}</span><div class="t"><b>${esc(s.name)}</b><small>Добавлен ${new Date(s.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</small></div><span class="chev">${ICON.chev}</span></button>`).join('')}</div>` : '<div class="empty" style="padding:26px 10px">Официантов пока нет</div>'}
       <button class="cta" id="sfAdd" style="margin-top:6px">Добавить официанта<span class="ic">${ICON.plus}</span></button>`);
     d.querySelector('#sfAdd').onclick = () => staffEdit(null, draw);
@@ -1508,6 +1528,7 @@ function staffEdit(s, redraw){
   const d = openSheet(`<h2>${s ? esc(s.name) : 'Новый <span>официант</span>'}</h2>
     <label>Имя</label><input id="sfN" value="${esc(s ? s.name : '')}" maxlength="40" placeholder="Например: Айбек">
     <label>${s ? 'Новый код (оставьте пустым, чтобы не менять)' : 'Код для входа — 4 цифры'}</label><input id="sfC" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    ${s ? `<button class="prk${s.prank ? ' on' : ''}" id="sfPr" type="button"><span class="t"><b>Скример при входе</b><small>${s.prank ? 'Включён: сработает один раз' : 'Один раз, через 10 секунд после входа'}</small></span><span class="tg"><i></i></span></button>` : ''}
     <div style="margin-top:20px"><button class="cta" id="sfOk">Сохранить<span class="ic">${ICON.check}</span></button></div>
     ${s ? '<button class="btn2 ghost danger" id="sfDel" style="margin-top:8px">Удалить официанта</button>' : ''}`);
   d.querySelector('#sfOk').onclick = async () => {
@@ -1516,9 +1537,96 @@ function staffEdit(s, redraw){
     if((!s || code) && !/^\d{4}$/.test(code)){ toast('Код — ровно 4 цифры'); return; }
     try{ const l = await rpc('staff_save', {p_pin:PIN, p_id:s ? s.id : null, p_name:name, p_code:code || null}); d.close(); toast('Сохранено ✓'); redraw(l); }catch(e){ toast(errText(e)); }
   };
+  const pr = d.querySelector('#sfPr');
+  if(pr) pr.onclick = async () => { const on = !pr.classList.contains('on'), lab = v => pr.querySelector('small').textContent = v ? 'Включён: сработает один раз' : 'Один раз, через 10 секунд после входа';
+    pr.classList.toggle('on', on); lab(on); haptic();
+    try{ await rpc('staff_prank', {p_pin:PIN, p_id:s.id, p_on:on}); s.prank = on; toast(on ? 'Пранк включён' : 'Пранк выключен'); }catch(e){ pr.classList.toggle('on', !on); lab(!on); toast(errText(e)); } };
   const del = d.querySelector('#sfDel');
   if(del) del.onclick = async () => { d.close(); const ok = await confirmSheet('Удалить <span>официанта?</span>', `${s.name} больше не сможет войти. Его заказы останутся в истории.`, false, 'Удалить'); if(!ok) return;
     try{ redraw(await rpc('staff_delete', {p_pin:PIN, p_id:s.id})); toast('Удалено'); }catch(e){ toast(errText(e)); } };
+}
+
+/* ----- Пранк: скример (включает админ в карточке официанта, срабатывает 1 раз) ----- */
+const PR = {ctx:null, t:null, wait:false, fired:false};
+function prArm(on){
+  if(!on || !isWaiter() || PR.fired || PR.t || PR.wait) return;
+  ['touchend','click','pointerup','keydown'].forEach(ev => document.addEventListener(ev, prTap, true));
+  PR.t = setTimeout(prFire, 10000);
+}
+function prStop(){ if(PR.t) clearTimeout(PR.t); PR.t = null; PR.wait = false;
+  ['touchend','click','pointerup','keydown'].forEach(ev => document.removeEventListener(ev, prTap, true)); }
+function prUnlock(){
+  try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+  try{ if(!PR.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; PR.ctx = new AC(); }
+    if(PR.ctx.state !== 'running') PR.ctx.resume();
+    const s = PR.ctx.createBufferSource(); s.buffer = PR.ctx.createBuffer(1, 1, 22050); s.connect(PR.ctx.destination); s.start(0);
+  }catch(e){}
+}
+function prTap(){ prUnlock(); if(PR.wait) prGo(); }
+function prFire(){ PR.t = null;
+  if(document.hidden || !PR.ctx || PR.ctx.state !== 'running'){ PR.wait = true; return; }
+  prGo();
+}
+function prSound(){
+  const c = PR.ctx; if(!c) return;
+  const sr = c.sampleRate, dur = 2.9, n = Math.floor(sr * dur), buf = c.createBuffer(2, n, sr), L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const V = [1, 1.013, .987, 1.51, 2.03, .5], ph = V.map(() => Math.random()), W = [.55, .45, .45, .3, .22, .35];
+  let seed = 7, lp = 0, lp2 = 0;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
+  for(let i = 0; i < n; i++){
+    const t = i / sr;
+    const f = 430 + 560 * Math.min(1, t / .16) + 70 * Math.sin(6.2832 * 7.3 * t) + 35 * Math.sin(6.2832 * 12.7 * t) - 170 * Math.max(0, t - 1.9);
+    let s = 0;
+    for(let k = 0; k < V.length; k++){ ph[k] += f * V[k] / sr; ph[k] -= Math.floor(ph[k]); s += (ph[k] * 2 - 1) * W[k]; }
+    s *= 1 + .55 * Math.sin(6.2832 * 71 * t);
+    const z = rnd(); lp += (z - lp) * .3; lp2 += (lp - lp2) * .3; s += (z - lp2) * .22;
+    const boom = Math.sin(6.2832 * (48 + 70 * Math.exp(-t * 18)) * t) * Math.exp(-t * 3.5) * 2.2;
+    const env = Math.min(1, t / .004) * (t > dur - .4 ? Math.max(0, (dur - t) / .4) : 1);
+    const y = Math.tanh((s * 1.1 + boom) * 1.6) * .98 * env;
+    L[i] = y; R[i] = t < .5 ? y : Math.tanh((s * 1.13 + boom) * 1.6) * .98 * env;
+  }
+  const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination); src.start(0);
+}
+function prGo(){
+  prStop(); if(PR.fired) return; PR.fired = true;
+  rpc('prank_done', {p_code:PIN}, true).catch(() => {});
+  try{ prSound(); }catch(e){}
+  try{ navigator.vibrate && navigator.vibrate([500, 80, 500, 80, 900]); }catch(e){}
+  document.querySelectorAll('dialog[open]').forEach(d => { try{ d.close(); }catch(e){} });
+  const el = document.createElement('div'); el.id = 'scream';
+  el.innerHTML = `<div class="sf"><svg class="sv" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+<defs>
+<radialGradient id="sk" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#ecebe0"/><stop offset=".42" stop-color="#bdb9a6"/><stop offset=".78" stop-color="#5f5c4d"/><stop offset="1" stop-color="#161510"/></radialGradient>
+<radialGradient id="so" cx="50%" cy="55%" r="55%"><stop offset=".55" stop-color="#000"/><stop offset=".82" stop-color="#1c0c0a"/><stop offset="1" stop-color="#3a2a22" stop-opacity="0"/></radialGradient>
+<radialGradient id="mo" cx="50%" cy="45%" r="60%"><stop offset=".6" stop-color="#000"/><stop offset="1" stop-color="#3b0606"/></radialGradient>
+<radialGradient id="vg" cx="50%" cy="45%" r="70%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></radialGradient>
+<filter id="wp" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="turbulence" baseFrequency=".011" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="30" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.1"/></filter>
+</defs>
+<rect width="400" height="600" fill="#0a0000"/>
+<g filter="url(#wp)">
+<path d="M200 34C304 34 350 128 344 240C340 330 322 402 292 472C266 532 230 580 200 583C170 580 134 532 108 472C78 402 60 330 56 240C50 128 96 34 200 34Z" fill="url(#sk)"/>
+<g fill="none" stroke="#1d1813" stroke-width="2.2" stroke-linecap="round" opacity=".75"><path d="M200 46L193 92L207 124L196 168L204 196"/><path d="M118 112L141 146L131 186L146 214"/><path d="M286 120L270 150L282 178"/><path d="M90 300L110 330L102 362"/><path d="M316 296L296 334L306 370"/></g>
+<path d="M88 205C110 168 170 170 190 210L210 210C230 170 290 168 312 205C290 190 240 192 214 222L186 222C160 192 110 190 88 205Z" fill="#1a1612" opacity=".55"/>
+<ellipse cx="146" cy="252" rx="50" ry="64" transform="rotate(-14 146 252)" fill="url(#so)"/>
+<ellipse cx="254" cy="252" rx="50" ry="64" transform="rotate(14 254 252)" fill="url(#so)"/>
+<g stroke="#7a0b0b" stroke-width="1.4" fill="none" opacity=".8"><path d="M98 232L84 222M100 266L82 272M190 238L204 230M110 300L98 316"/><path d="M302 232L316 222M300 266L318 272M210 238L196 230M290 300L302 316"/></g>
+<path d="M141 306C139 336 147 362 141 404C138 424 146 446 142 470" stroke="#5c0000" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
+<path d="M259 306C262 330 254 360 260 392C263 410 256 430 259 446" stroke="#5c0000" stroke-width="4.5" fill="none" stroke-linecap="round" opacity=".9"/>
+<path d="M200 300L183 350Q200 360 217 350Z" fill="#120f0c"/>
+<path d="M128 392C146 366 254 366 272 392C294 452 258 552 200 560C142 552 106 452 128 392Z" fill="url(#mo)"/>
+<g fill="#d9d4bf" stroke="#3a342a" stroke-width="1.2" stroke-linejoin="round"><path d="M140.0 390.3 L152.0 386.6 L146.9 415.6 Z"/><path d="M151.0 386.8 L165.4 383.4 L156.7 409.1 Z"/><path d="M164.4 383.6 L176.0 381.6 L168.9 415.9 Z"/><path d="M175.0 381.8 L186.5 380.5 L180.9 408.0 Z"/><path d="M185.5 380.6 L197.7 380.0 L191.3 419.5 Z"/><path d="M196.7 380.0 L210.2 380.3 L201.0 410.4 Z"/><path d="M209.2 380.2 L220.7 381.2 L216.8 418.2 Z"/><path d="M219.7 381.1 L234.0 383.3 L228.5 416.2 Z"/><path d="M233.0 383.1 L247.8 386.5 L241.8 409.4 Z"/><path d="M246.8 386.2 L261.2 390.7 L253.9 416.7 Z"/><path d="M152.0 516.0 L164.7 532.5 L158.1 506.5 Z"/><path d="M163.7 531.4 L176.0 543.0 L169.1 519.7 Z"/><path d="M175.0 542.2 L188.4 549.9 L182.9 518.0 Z"/><path d="M187.4 549.5 L200.5 552.0 L194.2 522.3 Z"/><path d="M199.5 552.0 L210.9 550.1 L205.9 526.2 Z"/><path d="M209.9 550.5 L221.4 544.8 L214.5 524.3 Z"/><path d="M220.4 545.5 L232.2 535.8 L226.2 518.0 Z"/><path d="M231.2 536.8 L243.4 522.6 L235.8 511.9 Z"/><path d="M242.4 523.9 L254.1 506.3 L247.2 501.7 Z"/></g>
+</g>
+<circle cx="152" cy="262" r="6.5" fill="#ff2412" filter="url(#gl)"/><circle cx="248" cy="262" r="6.5" fill="#ff2412" filter="url(#gl)"/>
+<circle cx="150" cy="260" r="1.8" fill="#fff"/><circle cx="246" cy="260" r="1.8" fill="#fff"/>
+<rect width="400" height="600" fill="url(#vg)"/>
+<rect width="400" height="600" filter="url(#gr)" opacity=".22"/>
+</svg></div>
+    <div class="sx"><b>Попался, ${esc(ME)}!</b><small>Привет от Nepo</small><button id="scrOk">Закрыть</button></div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add('end'), 2900);
+  el.querySelector('#scrOk').onclick = () => { el.classList.add('out'); setTimeout(() => el.remove(), 400); };
 }
 
 /* ----- Панель администратора для большого экрана (MacBook) ----- */
