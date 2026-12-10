@@ -445,6 +445,88 @@ nav button.dotted::after{content:"";position:absolute;top:9px;right:9px;width:10
 .room .rb{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#f5a524;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 2px #fff}
 .fp-card.fp-view.wr{height:calc(100vh - 400px);height:calc(100dvh - 400px)}
 body.waiter .fp-card.fp-view.wr{height:calc(100vh - 340px);height:calc(100dvh - 340px)}
+/* ---------- desktop admin panel ---------- */
+#side{display:none}
+body.desk{padding:0 0 40px 264px}
+body.desk .top,body.desk nav,body.desk #saveBar{display:none!important}
+body.desk main{max-width:1480px;margin:0;padding:0 36px 40px}
+body.desk[data-tab=stock] main,body.desk[data-tab=count] main,body.desk[data-tab=history] main,body.desk[data-tab=menu] main{max-width:920px}
+body.desk[data-tab=stock] main>.h1,body.desk[data-tab=count] main>.h1,body.desk[data-tab=history] main>.h1,body.desk[data-tab=menu] main>.h1,body.desk[data-tab=floor] .hall-top{padding-top:22px}
+body.desk #side{display:flex;position:fixed;left:0;top:0;bottom:0;width:248px;background:#fbfbfa;border-right:1px solid var(--line);padding:22px 14px 18px;flex-direction:column;z-index:7}
+#side .brand{display:flex;align-items:center;gap:12px;padding:2px 8px 24px}
+#side .brand .ava{width:42px;height:42px;font-size:18px}
+#side .brand b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
+#side .brand small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+#side .snav{display:grid;gap:3px}
+#side .sn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:13px;font-weight:700;font-size:14.5px;color:var(--ink2);transition:background .2s,color .2s}
+#side .sn:hover{background:#efefec}
+#side .sn.on{background:var(--ink);color:#fff}
+#side .sn svg{width:19px;height:19px;flex:none}
+#side .sn .bd{margin-left:auto;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;padding:0 6px}
+#side .sp{flex:1}
+#side .me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:#fff;box-shadow:var(--sh)}
+#side .me .t{flex:1;min-width:0}#side .me b{display:block;font-size:14px}#side .me small{color:var(--mut);font-size:12px;font-weight:600}
+#side .mi{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+#side .mi:hover{background:var(--bg)}#side .mi svg{width:17px;height:17px}
+.dtop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 20px}
+.dtop h1{font-size:32px;font-weight:800;letter-spacing:-.035em;line-height:1}
+.dtop .meta{color:var(--mut);font-weight:600;font-size:13.5px;display:flex;gap:14px;align-items:center;margin-top:10px;text-transform:none}
+.dtop .meta span:last-child::first-letter{text-transform:uppercase}
+.live{display:inline-flex;align-items:center;gap:7px;color:var(--green)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,163,107,.45)}70%{box-shadow:0 0 0 8px rgba(47,163,107,0)}100%{box-shadow:0 0 0 0 rgba(47,163,107,0)}}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:18px 20px;min-width:0}
+.kpi span{display:block;color:var(--mut);font-size:13px;font-weight:700}
+.kpi b{display:block;font-size:30px;font-weight:800;letter-spacing:-.04em;margin-top:10px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b em{font-style:normal;color:var(--mut2);font-size:22px}
+.kpi small{display:block;color:var(--mut);font-size:12.5px;font-weight:600;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.dark{background:var(--ink);color:#fff}.kpi.dark span,.kpi.dark small{color:#8d8d89}
+.dgrid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(340px,1fr);gap:16px;margin-bottom:16px}
+.dgrid3{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr);gap:16px;margin-bottom:16px}
+.dgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.dcard{background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:20px 20px 18px;min-width:0}
+.dcard h3{font-size:15.5px;font-weight:800;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.dcard h3 small{color:var(--mut);font-weight:600;font-size:12.5px}
+.legend.sm{margin:0;font-size:12px;gap:4px 12px}
+.dplan{height:min(60vh,600px);min-height:420px;position:relative;border-radius:18px;overflow:hidden;background:#fbfbfa}
+.dscroll{max-height:calc(min(60vh,600px) + 70px);overflow:auto;margin:0 -8px;padding:0 8px}
+.nl.flat{box-shadow:none;background:transparent;border-radius:0}
+.nl.flat .nr{padding-left:4px;padding-right:4px}
+.dempty{color:var(--mut);font-weight:600;font-size:14px;text-align:center;padding:36px 10px}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:#efefec;stroke-width:1}.chart .base{stroke:#d8d8d4;stroke-width:1}
+.chart .ax{fill:#9b9b97;font:600 11px Manrope,-apple-system,sans-serif}
+.chart .bar{fill:#2b2b29}.chart .bar.hi{fill:#111}
+.chart .bar:not(.hi){fill:#3a3a37}
+.chart .hit{fill:transparent;cursor:default}.chart .hit:hover{fill:rgba(17,17,17,.04)}
+.hbs{display:grid;gap:14px}
+.hb .hbt{display:flex;justify-content:space-between;gap:10px;font-size:14px}.hb .hbt b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hb .hbt span{font-weight:800;white-space:nowrap}
+.hb small{display:block;color:var(--mut);font-size:12px;font-weight:600;margin-top:1px}
+.hb i{display:block;height:6px;border-radius:4px;background:#111;margin-top:7px;transition:width .6s var(--ease)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;color:var(--mut);font-weight:700;font-size:12.5px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:13px 14px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr{cursor:pointer;transition:background .15s}.tbl tbody tr:hover{background:#f8f8f6}
+.tbl .r{text-align:right}.tbl .mut{color:var(--mut)}
+.tbl .chip{margin:0}
+.chip.warnc{background:rgba(245,165,36,.16);color:#9a6200}
+.tl{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mut);font-size:13px;font-weight:600;margin:-4px 0 14px}.tl b{color:var(--ink)}
+.tip{position:fixed;z-index:40;pointer-events:none;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;padding:8px 11px;border-radius:10px;opacity:0;transition:opacity .15s;white-space:nowrap;box-shadow:var(--sh-lg)}
+.tip.on{opacity:1}
+body.desk .sheet{align-items:center}
+body.desk .sheet .box{border-radius:28px;max-height:88vh;animation:dpop .35s var(--ease)}
+body.desk .sheet .box.tall{min-height:0}
+body.desk .sheet.closing .box{animation:dpop .2s reverse forwards}
+body.desk .sheet .grab{display:none}
+@keyframes dpop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+body.desk .ed.ord{inset:4vh auto 4vh 50%;width:680px;margin-left:-340px;border-radius:28px;box-shadow:0 30px 90px rgba(0,0,0,.25);overflow:hidden}
+body.desk .ed.ord .o-bar{border-radius:0 0 28px 28px}
+body.desk .warn{margin:0 0 14px}
+body.desk .fp-card.fp-view{height:calc(100vh - 250px)}
+body.desk .fp-card.fp-view.wr{height:calc(100vh - 330px)}
+@media (max-width:1320px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dgrid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -656,10 +738,12 @@ function setView(html, anim){
 }
 function render(anim){
   if(isWaiter()) tab = 'floor';
+  if(!isDesk() && DESK_TABS.includes(tab)) tab = 'stock';
+  updateSide();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   $('#saveBar').classList.toggle('off', tab!=='count');
   $('#sub').textContent = isWaiter() ? 'Официант · Sultan Cafe' : tab === 'floor' ? 'Зал · Sultan Cafe' : S.last_session ? 'Пересчёт · ' + new Date(S.last_session.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) : 'Sultan Cafe · склад';
-  ({stock:vStock, count:vCount, history:vHistory, menu:vMenu, floor:vFloor})[tab](anim);
+  ({stock:vStock, count:vCount, history:vHistory, menu:vMenu, floor:vFloor, dash:vOverview, orders:vOrders, staff:vStaff})[tab](anim);
 }
 function keepFocus(fn){ const a=document.activeElement; const id=a&&a.id; const pos=a&&a.selectionStart; fn(); if(id){ const n=document.getElementById(id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos);}catch(e){} } } }
 function searchHTML(){
@@ -1042,15 +1126,17 @@ function setRole(w){
   const b = document.querySelector('.hello .t b'), av = document.getElementById('acc');
   if(b) b.textContent = 'Салем, ' + (isWaiter() ? ME : 'Nepo');
   if(av) av.textContent = isWaiter() ? (ME.trim()[0] || 'О').toUpperCase() : 'S';
+  applyDesk();
 }
 function logout(){
   ['sultan_pin','sultan_role','sultan_name'].forEach(k => store.del(k));
   PIN = ''; ROLE = null; ME = ''; HALL = null; MENU = null; stopPoll(); hideRest();
-  document.body.classList.remove('waiter');
+  document.body.classList.remove('waiter'); applyDesk();
   showPin('login');
 }
 function enter(){
   if(isWaiter()){ if(!openNow()){ showRest(ME); return; } tab = 'floor'; render('enter'); startPoll(); return; }
+  if(isDesk() && !DESK_TABS.includes(tab) && !enter.done){ tab = 'dash'; } enter.done = true;
   startPoll(); return load();
 }
 function startPoll(){ stopPoll(); POLL = setInterval(() => {
@@ -1063,6 +1149,9 @@ function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.t
 function applyHall(h){
   HALL = h; FLOOR = {zones:h.zones}; buildStatus(); rqSignal();
   if(OPEN_T && sigOf(OPEN_T.id) !== OPEN_T.sig){ OPEN_T.sig = sigOf(OPEN_T.id); OPEN_T.refresh(); }
+  updateSide();
+  if(tab === 'dash'){ if(VP) VP.draw(); ['hallLegend','dActive','dKpis'].forEach(id => { const el = document.getElementById(id); if(el) el.innerHTML = id === 'hallLegend' ? legendHTML() : id === 'dActive' ? activeHTML() : kpiHTML(); });
+    const hm = document.getElementById('hallRooms'); if(hm) hm.outerHTML = roomsHTML(); const hr = document.getElementById('hallRemoval'); if(hr) hr.outerHTML = removalHTML(); const hu = document.getElementById('hallUnpaid'); if(hu) hu.outerHTML = unpaidHTML(); return; }
   if(tab !== 'floor') return;
   if(VP) VP.draw();
   const lg = document.getElementById('hallLegend'); if(lg) lg.innerHTML = legendHTML();
@@ -1431,6 +1520,200 @@ function staffEdit(s, redraw){
   if(del) del.onclick = async () => { d.close(); const ok = await confirmSheet('Удалить <span>официанта?</span>', `${s.name} больше не сможет войти. Его заказы останутся в истории.`, false, 'Удалить'); if(!ok) return;
     try{ redraw(await rpc('staff_delete', {p_pin:PIN, p_id:s.id})); toast('Удалено'); }catch(e){ toast(errText(e)); } };
 }
+
+/* ----- Панель администратора для большого экрана (MacBook) ----- */
+const DESK_Q = window.matchMedia('(min-width: 1100px)');
+const isDesk = () => ROLE === 'admin' && DESK_Q.matches;
+const DESK_TABS = ['dash', 'orders', 'staff'];
+let DASH = null, DPOLL = null, OFILTER = 'all';
+const SIDE = [
+  ['dash', 'Обзор', sv('<rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/>')],
+  ['floor', 'Зал', sv('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 10.5h7v10M14 3.5V10h6.5"/>')],
+  ['orders', 'Заказы', sv('<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6"/>')],
+  ['menu', 'Меню', sv('<path d="M4 5.5C4 4.7 4.7 4 5.5 4H10a2 2 0 012 2v14a2 2 0 00-2-2H4z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H14a2 2 0 00-2 2v14a2 2 0 012-2h6z"/>')],
+  ['stock', 'Склад', sv('<path d="M4 8.5l8-4.5 8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5l8 4.5 8-4.5M12 13v7"/>')],
+  ['count', 'Пересчёт', sv('<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>')],
+  ['history', 'История', sv('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')],
+  ['staff', 'Официанты', sv('<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.6c2.3.1 4 1.5 4.5 4.4"/>')]
+];
+function applyDesk(){
+  const on = isDesk();
+  document.body.classList.toggle('desk', on);
+  if(on){ ensureSide(); startDPoll(); } else { stopDPoll(); if(DESK_TABS.includes(tab)) tab = 'stock'; }
+  updateSide();
+}
+DESK_Q.addEventListener('change', () => { if(!PIN || ROLE !== 'admin') return; const was = document.body.classList.contains('desk'); applyDesk(); if(!was && isDesk()) tab = 'dash'; render(false); });
+function ensureSide(){
+  if(document.getElementById('side')) return;
+  const d = document.createElement('aside'); d.id = 'side';
+  d.innerHTML = `<div class="brand"><div class="ava">S</div><div><b>Sultan Cafe</b><small>Панель администратора</small></div></div>
+    <div class="snav">${SIDE.map(([k, n, ic]) => `<button class="sn" data-side="${k}">${ic}<span>${n}</span><i class="bd hidden" data-bd="${k}"></i></button>`).join('')}</div>
+    <div class="sp"></div>
+    <div class="me"><div class="ava" style="width:38px;height:38px;font-size:16px">S</div><div class="t"><b>Nepo</b><small>Админ</small></div>
+      <button class="mi" id="sRef" title="Обновить">${sv('<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>')}</button><button class="mi" id="sAcc" title="Аккаунт">${sv('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>')}</button></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => {
+    const b = e.target.closest('[data-side]'); if(b){ go(b.dataset.side); return; }
+    if(e.target.closest('#sRef')){ MENU = null; HALL = null; DASH = null; load(); toast('Обновлено'); return; }
+    if(e.target.closest('#sAcc')) accountSheet();
+  });
+}
+function updateSide(){
+  document.body.dataset.tab = tab;
+  document.querySelectorAll('#side [data-side]').forEach(b => b.classList.toggle('on', b.dataset.side === tab));
+  const n = HALL && HALL.stats ? (+HALL.stats.removal_pending || 0) + (+HALL.stats.unpaid_check || 0) : 0;
+  document.querySelectorAll('#side [data-bd="floor"], #side [data-bd="dash"]').forEach(x => { x.textContent = n; x.classList.toggle('hidden', !n); });
+}
+function startDPoll(){ if(DPOLL) return; DPOLL = setInterval(async () => {
+  if(!isDesk() || document.hidden || !['dash', 'orders'].includes(tab)) return;
+  try{ DASH = await rpc('admin_dashboard', {p_pin:PIN}, true); refreshDashParts(); }catch(e){} }, 10000); }
+function stopDPoll(){ if(DPOLL) clearInterval(DPOLL); DPOLL = null; }
+const almNow = () => new Date().toLocaleString('ru-RU', {weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Almaty'});
+function dtopHTML(title, extra){ return `<div class="dtop"><div><h1>${title}</h1><div class="meta"><span class="live"><i></i>онлайн</span><span>${esc(almNow())}</span></div></div><div class="dact">${extra || ''}</div></div>`; }
+
+/* --- KPI и графики --- */
+function kpiHTML(){
+  const k = DASH ? DASH.kpi : {}, t = allTables(), busy = t.filter(i => ST[i.id]).length, unpaidN = t.filter(i => tStatus(i.id) === 'open').length;
+  const avg = +k.paid_count ? Math.round(k.paid_total / k.paid_count) : 0;
+  return `<div class="kpi dark"><span>Выручка сегодня</span><b>${tg(k.paid_total || 0)}</b><small>${plural(+k.paid_count || 0, 'оплата', 'оплаты', 'оплат')} · 15% = ${tg(k.service_total || 0)}</small></div>
+    <div class="kpi"><span>Ждут оплаты</span><b style="color:${+k.open_total ? 'var(--red)' : 'inherit'}">${tg(k.open_total || 0)}</b><small>${plural(unpaidN, 'стол', 'стола', 'столов')} не оплачено</small></div>
+    <div class="kpi"><span>Заняты сейчас</span><b>${busy}<em> / ${t.length}</em></b><small>свободно ${t.length - busy}</small></div>
+    <div class="kpi"><span>Заказов сегодня</span><b>${+k.orders_count || 0}</b><small>${+k.void_count ? 'списано ' + k.void_count : 'без списаний'}</small></div>
+    <div class="kpi"><span>Средний чек</span><b>${avg ? tg(avg) : '—'}</b><small>по оплаченным</small></div>`;
+}
+const niceMax = v => { if(v <= 0) return 1000; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; };
+const kfmt = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString('ru-RU') + 'k' : String(v);
+// single-series bars, rounded data end, recessive grid, hover tooltip per bar
+function barsSVG(points, opts){
+  const W = opts.W || 560, H = opts.H || 210, L = 46, R = 8, T = 12, B = 28, iw = W - L - R, ih = H - T - B;
+  const max = niceMax(Math.max(0, ...points.map(p => p.v))), n = points.length, slot = iw / n, bw = Math.min(30, slot * 0.62);
+  let g = '';
+  for(let k = 0; k <= 4; k++){ const y = T + ih - ih * k / 4, v = max * k / 4; g += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text class="ax" x="${L - 8}" y="${y + 4}" text-anchor="end">${kfmt(Math.round(v))}</text>`; }
+  points.forEach((p, i) => {
+    const x = L + slot * i + (slot - bw) / 2, h = p.v > 0 ? Math.max(3, ih * p.v / max) : 0, y = T + ih - h, r = Math.min(4, bw / 2, h);
+    if(h) g += `<path class="bar${p.hi ? ' hi' : ''}" d="M${x} ${T + ih} V${y + r} Q${x} ${y} ${x + r} ${y} H${x + bw - r} Q${x + bw} ${y} ${x + bw} ${y + r} V${T + ih} Z"/>`;
+    g += `<rect class="hit" x="${L + slot * i}" y="${T}" width="${slot}" height="${ih}" data-tip="${esc(p.tip)}"/>`;
+    if(p.lab) g += `<text class="ax" x="${L + slot * i + slot / 2}" y="${H - 8}" text-anchor="middle">${esc(p.lab)}</text>`;
+  });
+  g += `<line class="base" x1="${L}" x2="${W - R}" y1="${T + ih}" y2="${T + ih}"/>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label)}">${g}</svg>`;
+}
+function hourChart(){
+  const hrs = [11,12,13,14,15,16,17,18,19,20,21,22,23,0], m = {}; (DASH ? DASH.hourly : []).forEach(x => { m[x.h] = x; });
+  const pts = hrs.map(h => ({v:+(m[h] || {}).total || 0, lab: h % 2 ? '' : String(h).padStart(2, '0'), tip:`${String(h).padStart(2,'0')}:00–${String((h + 1) % 24).padStart(2,'0')}:00 · ${tg(+(m[h] || {}).total || 0)} · ${plural(+(m[h] || {}).n || 0, 'оплата', 'оплаты', 'оплат')}`}));
+  return pts.some(p => p.v) ? barsSVG(pts, {label:'Выручка по часам'}) : '<div class="dempty">Оплат сегодня ещё не было</div>';
+}
+function weekChart(){
+  const m = {}; (DASH ? DASH.week : []).forEach(x => { m[x.d] = x; });
+  const pts = []; const base = new Date(new Date(DASH ? DASH.day_start : Date.now()).getTime() + 3600e3);
+  for(let k = 6; k >= 0; k--){ const d = new Date(base.getTime() - k*86400e3), key = d.toLocaleDateString('sv-SE', {timeZone:'Asia/Almaty'}), x = m[key] || {};
+    pts.push({v:+x.total || 0, hi:k === 0, lab:d.toLocaleDateString('ru-RU', {weekday:'short', timeZone:'Asia/Almaty'}), tip:`${d.toLocaleDateString('ru-RU', {day:'numeric', month:'long', timeZone:'Asia/Almaty'})} · ${tg(+x.total || 0)} · ${plural(+x.n || 0, 'заказ', 'заказа', 'заказов')}`}); }
+  return pts.some(p => p.v) ? barsSVG(pts, {label:'Выручка за 7 дней', W:400, H:200}) : '<div class="dempty">Данные появятся после первых оплат</div>';
+}
+function hbars(rows){ // [{name, sub, v, val}]
+  if(!rows.length) return '<div class="dempty">Пока пусто</div>';
+  const max = Math.max(...rows.map(r => r.v), 1);
+  return `<div class="hbs">${rows.map(r => `<div class="hb"><div class="hbt"><b>${esc(r.name)}</b><span>${r.val}</span></div>${r.sub ? `<small>${r.sub}</small>` : ''}<i style="width:${Math.max(2, r.v / max * 100)}%"></i></div>`).join('')}</div>`;
+}
+const PM = {cash:'Наличные', kaspi:'Kaspi', card:'Карта', other:'Не указано'};
+function methodsHTML(){ const l = DASH ? DASH.methods : [], sum = l.reduce((a, x) => a + (+x.total), 0);
+  return hbars(l.map(x => ({name:PM[x.m] || x.m, v:+x.total, val:tg(x.total), sub:`${plural(+x.n, 'оплата', 'оплаты', 'оплат')} · ${sum ? Math.round(x.total / sum * 100) : 0}%`}))); }
+function topHTML(){ return hbars((DASH ? DASH.top : []).map(x => ({name:x.name, v:+x.qty, val:`${x.qty} шт`, sub:tg(x.sum)}))); }
+function waitersHTML(){ return hbars((DASH ? DASH.waiters : []).map(x => ({name:x.name, v:+x.total, val:tg(x.total), sub:plural(+x.orders, 'заказ', 'заказа', 'заказов')}))); }
+function activeHTML(){
+  const l = (HALL ? HALL.orders : []).slice().sort((a, b) => new Date(a.opened_at) - new Date(b.opened_at)), t = allTables();
+  if(!l.length) return '<div class="dempty">Все столы свободны</div>';
+  return `<div class="nl flat">${l.map(o => { const it = t.find(i => i.id === o.table_id) || {label:'?'}; return `<button class="nr" data-tbl="${o.table_id}"><span class="tno st-${o.status}">${tbadgeHTML(it)}</span><div class="t"><b>${esc(tname(it.label))}${+o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}${+o.removals ? ' · <span style="color:var(--red)">запрос на удаление</span>' : ''}</small></div><span class="q" style="color:${o.status === 'open' ? 'var(--red)' : 'var(--green)'}">${tg(o.total)}</span></button>`; }).join('')}</div>`;
+}
+function refreshDashParts(){
+  const set = (id, html) => { const el = document.getElementById(id); if(el) el.innerHTML = html; };
+  if(tab === 'dash'){ set('dKpis', kpiHTML()); set('dHour', hourChart()); set('dWeek', weekChart()); set('dPay', methodsHTML()); set('dTop', topHTML()); set('dWait', waitersHTML()); set('dActive', activeHTML());
+    const ac = document.getElementById('dActN'); if(ac) ac.textContent = plural((HALL ? HALL.orders.length : 0), 'активный', 'активных', 'активных'); }
+  if(tab === 'orders') set('oBody', ordersRows());
+}
+
+/* --- Обзор --- */
+async function vOverview(anim){
+  try{
+    const [d, h] = await Promise.all([rpc('admin_dashboard', {p_pin:PIN}, !!DASH), rpc('hall_state', {p_code:PIN}, !!HALL)]);
+    DASH = d; HALL = h; FLOOR = {zones:h.zones}; buildStatus(); updateSide();
+  }catch(e){ toast(errText(e)); if(String(e.message).includes('bad_pin')) logout(); return; }
+  const z = planZones()[0];
+  setView(`${dtopHTML('Обзор')}
+    <div class="kpis" id="dKpis">${kpiHTML()}</div>
+    ${removalHTML()}${unpaidHTML()}
+    <div class="dgrid">
+      <div class="dcard"><h3>Зал сейчас <span class="legend sm" id="hallLegend">${legendHTML()}</span></h3>${roomsHTML()}<div class="dplan">${z ? '<svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vFit" aria-label="Весь план">' + ICON.fit + '</button></div>' : '<div class="dempty">План зала не добавлен</div>'}</div></div>
+      <div class="dcard"><h3>За столами <small id="dActN">${plural((HALL.orders || []).length, 'активный', 'активных', 'активных')}</small></h3><div id="dActive" class="dscroll">${activeHTML()}</div></div>
+    </div>
+    <div class="dgrid3">
+      <div class="dcard"><h3>Выручка по часам <small>сегодня, по времени оплаты</small></h3><div id="dHour">${hourChart()}</div></div>
+      <div class="dcard"><h3>Оплата <small>сегодня</small></h3><div id="dPay">${methodsHTML()}</div></div>
+      <div class="dcard"><h3>7 дней <small>выручка</small></h3><div id="dWeek">${weekChart()}</div></div>
+    </div>
+    <div class="dgrid2">
+      <div class="dcard"><h3>Топ блюд <small>сегодня, по количеству</small></h3><div id="dTop">${topHTML()}</div></div>
+      <div class="dcard"><h3>Официанты <small>сегодня, оплачено</small></h3><div id="dWait">${waitersHTML()}</div></div>
+    </div>`, anim);
+  VP = null;
+  if(z){
+    VP = Plan($('#vSvg'), {edit:false, gid:'gV', items:() => (planZones()[0] || {items:[]}).items,
+      overlay: (s, rot) => hallOverlay((planZones()[0] || {items:[]}).items, s, rot),
+      tap: id => { const it = allTables().find(i => String(i.id) === String(id)); if(it){ openTable(it); } }});
+    requestAnimationFrame(() => { if(VP){ VP.rot = 0; VP.fit(); } });
+  }
+}
+
+/* --- Заказы --- */
+const OST = {open:['Не оплачен', 'open'], paid:['Оплачен', 'paid'], closed:['Закрыт', 'free'], void:['Списан', 'free'], unpaid:['Без оплаты', 'warnc']};
+const OFILTERS = [['all', 'Все'], ['active', 'Активные'], ['closed', 'Оплачены'], ['unpaid', 'Без оплаты'], ['void', 'Списаны']];
+function ordersRows(){
+  const l = (DASH ? DASH.orders : []).filter(o => OFILTER === 'all' || (OFILTER === 'active' ? ['open', 'paid'].includes(o.status) : OFILTER === 'closed' ? o.status === 'closed' : o.status === OFILTER));
+  if(!l.length) return `<tr><td colspan="8" class="dempty">Заказов нет</td></tr>`;
+  return l.map(o => { const s = OST[o.status] || [o.status, 'free'];
+    return `<tr data-ord="${o.id}"><td class="mut">#${o.id}</td><td><b>${esc(tname(o.table_label))}</b></td><td>${esc(o.waiter_name || '—')}</td><td>${hhmm(o.opened_at)}<span class="mut"> · ${since(o.opened_at)}</span></td><td>${o.items}</td><td>${o.pay_method ? PM[o.pay_method] : '<span class="mut">—</span>'}</td><td><span class="chip ${s[1]}">${s[0]}</span></td><td class="r"><b>${tg(o.total)}</b></td></tr>`; }).join('');
+}
+async function vOrders(anim){
+  try{ DASH = await rpc('admin_dashboard', {p_pin:PIN}, !!DASH); }catch(e){ toast(errText(e)); return; }
+  const sum = (DASH.orders || []).filter(o => ['paid', 'closed'].includes(o.status)).reduce((a, o) => a + (+o.total), 0);
+  setView(`${dtopHTML('Заказы', `<span class="muted">Сегодня оплачено <b style="color:var(--ink)">${tg(sum)}</b></span>`)}
+    <div class="seg" style="margin:0 0 14px;padding:2px 0 6px">${OFILTERS.map(([k, n]) => `<button class="pill ${OFILTER === k ? 'on' : ''}" data-of="${k}">${n}</button>`).join('')}</div>
+    <div class="dcard" style="padding:6px 8px"><table class="tbl"><thead><tr><th>№</th><th>Стол</th><th>Официант</th><th>Открыт</th><th>Позиций</th><th>Оплата</th><th>Статус</th><th class="r">Сумма</th></tr></thead><tbody id="oBody">${ordersRows()}</tbody></table></div>
+    <p class="muted" style="margin:12px 4px">Показаны заказы текущего рабочего дня (с 01:00) и все незакрытые. Нажмите на строку, чтобы открыть детали.</p>`, anim);
+}
+async function orderDetail(id){
+  let o; try{ o = await rpc('admin_order', {p_pin:PIN, p_id:id}); }catch(e){ toast(errText(e)); return; }
+  if(!o) return;
+  const s = OST[o.status] || [o.status, 'free'], it = allTables().find(i => i.id === o.table_id);
+  const d = openSheet(`<div class="tsh"><span class="tno tno-big st-${['open','paid'].includes(o.status) ? o.status : 'free'}">${it ? tbadgeHTML(it) : esc(o.table_label || '?')}</span><div><h2>${esc(tname(o.table_label))} <span>· №${o.id}</span></h2><span class="chip ${s[1]}">${s[0]}${o.pay_method ? ' · ' + PM[o.pay_method] : ''}</span></div></div>
+    <div class="tl"><span>Открыт <b>${hhmm(o.opened_at)}</b></span>${o.paid_at ? `<span>Оплачен <b>${hhmm(o.paid_at)}</b></span>` : ''}${o.closed_at ? `<span>Закрыт <b>${hhmm(o.closed_at)}</b></span>` : ''}${o.waiter_name ? `<span>Официант <b>${esc(o.waiter_name)}</b></span>` : ''}</div>
+    <div class="nl">${o.items.map(i => `<div class="nr"><div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)} · ${esc(i.added_by || '')} ${hhmm(i.added_at)}${i.served_at ? ' · подано ' + hhmm(i.served_at) : ' · готовится'}</small></div><span class="q">${tg(i.qty*i.price)}</span></div>`).join('') || '<div class="dempty">Позиций нет</div>'}</div>
+    ${o.removed && o.removed.length ? `<div class="grp-h"><span>Удалено · ${o.removed.length}</span></div><div class="nl">${o.removed.map(i => `<div class="nr"><div class="t"><b style="text-decoration:line-through;color:var(--mut)">${esc(i.name)} × ${i.qty}</b><small>${i.reason ? '«' + esc(i.reason) + '» · ' : ''}${i.removed_at ? hhmm(i.removed_at) : ''}</small></div><span class="q" style="color:var(--mut)">${tg(i.qty*i.price)}</span></div>`).join('')}</div>` : ''}
+    <div class="bill"><div class="r"><span>Подытог</span><span>${tg(o.subtotal)}</span></div><div class="r"><span>Обслуживание ${fmt(o.service_pct)}%</span><span>${tg(o.service)}</span></div><div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>
+    ${['open','paid'].includes(o.status) && it ? `<button class="cta" id="odOpen">Открыть стол<span class="ic">${ICON.arrow}</span></button>` : o.status === 'unpaid' ? `<button class="cta" id="odUnpaid">Проверить без оплаты<span class="ic">${ICON.arrow}</span></button>` : ''}`);
+  const a = d.querySelector('#odOpen'); if(a) a.onclick = () => { d.close(); setTimeout(() => openTable(it), 200); };
+  const u = d.querySelector('#odUnpaid'); if(u) u.onclick = () => { d.close(); setTimeout(unpaidSheet, 200); };
+}
+
+/* --- Официанты --- */
+async function vStaff(anim){
+  let l; try{ l = await rpc('staff_list', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; }
+  const w = (DASH ? DASH.waiters : []);
+  setView(`${dtopHTML('Официанты', `<button class="btn2 press" id="stAddD" style="width:auto;padding:12px 20px">+ Добавить официанта</button>`)}
+    <div class="dcard" style="padding:6px 8px"><table class="tbl"><thead><tr><th>Имя</th><th>Добавлен</th><th>Заказов сегодня</th><th class="r">Оплачено сегодня</th><th></th></tr></thead><tbody>
+      ${l.length ? l.map(s => { const x = w.find(v => v.name === s.name) || {}; return `<tr data-stf="${s.id}"><td><span class="ava" style="width:32px;height:32px;font-size:14px;display:inline-flex;vertical-align:middle;margin-right:10px">${esc((s.name.trim()[0] || 'О').toUpperCase())}</span><b>${esc(s.name)}</b></td><td>${new Date(s.created_at).toLocaleDateString('ru-RU', {day:'numeric', month:'long'})}</td><td>${+x.orders || 0}</td><td class="r"><b>${tg(+x.total || 0)}</b></td><td class="r mut">Изменить ›</td></tr>`; }).join('') : '<tr><td colspan="5" class="dempty">Официантов пока нет</td></tr>'}
+    </tbody></table></div>
+    <p class="muted" style="margin:12px 4px">Официанты входят по своему коду из 4 цифр и видят только зал. Работают с ${esc(hoursOf().open)} до ${esc(hoursOf().close)}; удалить позицию могут только с вашего разрешения.</p>`, anim);
+  const redraw = () => render(false);
+  const add = document.getElementById('stAddD'); if(add) add.onclick = () => staffEdit(null, redraw);
+  document.querySelectorAll('[data-stf]').forEach(r => r.onclick = () => staffEdit(l.find(s => String(s.id) === r.dataset.stf), redraw));
+}
+
+/* tooltip for chart bars */
+(() => { const tip = document.createElement('div'); tip.className = 'tip'; document.body.appendChild(tip);
+  document.addEventListener('mousemove', e => { const h = e.target.closest && e.target.closest('[data-tip]');
+    if(!h){ tip.classList.remove('on'); return; } tip.textContent = h.dataset.tip; tip.classList.add('on');
+    const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 12, e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 40) + 'px'; }); })();
 
 /* editor */
 let tmpN = 0;
@@ -1803,6 +2086,8 @@ $('#view').addEventListener('click',async e=>{
   if(t.closest('#vFit')){ VP && VP.fit(); return; }
   if(t.closest('#hallUnpaid')){ unpaidSheet(); return; }
   if(t.closest('#hallRemoval')){ removalSheet(); return; }
+  const of=t.closest('[data-of]'); if(of){ OFILTER=of.dataset.of; render(false); return; }
+  const orw=t.closest('[data-ord]'); if(orw){ orderDetail(+orw.dataset.ord); return; }
   const rmb=t.closest('[data-room]'); if(rmb){ const it=allTables().find(i=>String(i.id)===rmb.dataset.room); if(it){ haptic(); openTable(it); } return; }
   if(t.closest('#vRot')){ if(VP){ VP.rot = VP.rot ? 0 : 90; store.set('sultan_floor_rot', String(VP.rot)); VP.fit(); haptic(); } return; }
   const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
