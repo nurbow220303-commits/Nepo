@@ -258,6 +258,7 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
   <button data-tab="stock" class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 3.4a2 2 0 012.8 0l7 6.6c.4.4.6.9.6 1.4V19a2 2 0 01-2 2h-4v-5a1 1 0 00-1-1h-2a1 1 0 00-1 1v5H5a2 2 0 01-2-2v-7.6c0-.5.2-1 .6-1.4l7-6.6z"/></svg><span>Склад</span></button>
   <button data-tab="count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>Пересчёт</span></button>
   <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>История</span></button>
+  <button data-tab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10a2 2 0 012 2v14a2 2 0 00-2-2H4z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H14a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></svg><span>Меню</span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -288,6 +289,22 @@ const CAT_ICON = {
   'Снеки': sv('<path d="M6 4h12l-1 16H7z"/><path d="M6.5 9h11"/>'),
   _: sv('<path d="M4 8.5l8-4.5 8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5l8 4.5 8-4.5M12 13v7"/>')
 };
+const MENU_ICON = {
+  'Бірінші тағамдар': sv('<path d="M3.5 11h17a8.5 8.5 0 01-17 0z"/><path d="M9 4.5c-.8 1 .8 2-.1 3M12.5 4.5c-.8 1 .8 2-.1 3M16 4.5c-.8 1 .8 2-.1 3"/>'),
+  'Екінші тағамдар': sv('<path d="M4 16a8 8 0 0116 0z"/><path d="M2.5 19h19M12 8V6.5"/>'),
+  'Гарнирлер': sv('<path d="M6 10h12l-1.5 10h-9z"/><path d="M8 10l-1-6M11 10l-.3-6.5M13.5 10l.5-6M16 10l1.3-5"/>'),
+  'Сеттер': sv('<ellipse cx="12" cy="14" rx="9.5" ry="5"/><circle cx="9" cy="13" r="1.8"/><circle cx="14.5" cy="12.5" r="1.4"/><path d="M12 15.5h3"/>'),
+  'Лагмандар': sv('<path d="M3.5 12h17a8.5 8.5 0 01-17 0z"/><path d="M14 3l-3 9M18.5 4L13 12"/>'),
+  'Нан ассортименті': sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 5.5v1M12 17.5v1M5.5 12h1M17.5 12h1"/>'),
+  'Пиццалар': sv('<path d="M12 21L3.5 6a14 14 0 0117 0z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="11.5" r="1"/><circle cx="12" cy="15" r="1"/>'),
+  'Салаттар': sv('<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l8-8"/>'),
+  'Кәуаптар': sv('<path d="M4 20L20 4"/><rect x="7.5" y="10.5" width="4" height="4" rx="1" transform="rotate(-45 9.5 12.5)"/><rect x="11.5" y="6.5" width="4" height="4" rx="1" transform="rotate(-45 13.5 8.5)"/>'),
+  'Балықтар': sv('<path d="M3 12c3-4.5 9-6 14-2l4-3v10l-4-3c-5 4-11 2.5-14-2z"/><circle cx="8" cy="11" r=".8"/>'),
+  'Десерттер': sv('<path d="M4 20h16v-7H4z"/><path d="M4 16c2 1.5 4-1 6 0s4-1 6 0 3-.8 4 0"/><path d="M12 13V9M12 7.5c-.7-.8 0-1.8.4-2.5"/>'),
+  'Сусындар': sv('<path d="M10 3h4v3l2 3v10a2 2 0 01-2 2h-4a2 2 0 01-2-2V9l2-3z"/><path d="M8 12h8"/>'),
+  'Шәйлар': sv('<path d="M4 9h12v5a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 010 5H16M3 21h14"/>'),
+  'Лимонадтар': sv('<path d="M6 4h12l-1.5 16h-9z"/><circle cx="15" cy="7" r="2.5"/><path d="M7 10h10"/>')
+};
 // Brand logos — Wikimedia Commons (public sources). Brands not listed show their name.
 const W = 'https://upload.wikimedia.org/wikipedia/commons/';
 const LOGO = {
@@ -307,7 +324,7 @@ const store = {
 let PIN = store.get('sultan_pin') || '';
 let S = { locations:[], categories:[], products:[], last_session:null };
 let tab = 'stock', loc = 'all', query = '', path = [], showLocs = false;
-let draft = null;
+let draft = null, MENU = null, menuSec = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = v => v == null || v === '' ? null : Number(v);
@@ -413,7 +430,7 @@ function render(anim){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   $('#saveBar').classList.toggle('off', tab!=='count');
   $('#sub').textContent = S.last_session ? 'Пересчёт · ' + new Date(S.last_session.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) : 'Sultan Cafe · склад';
-  ({stock:vStock, count:vCount, history:vHistory})[tab](anim);
+  ({stock:vStock, count:vCount, history:vHistory, menu:vMenu})[tab](anim);
 }
 function keepFocus(fn){ const a=document.activeElement; const id=a&&a.id; const pos=a&&a.selectionStart; fn(); if(id){ const n=document.getElementById(id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos);}catch(e){} } } }
 function searchHTML(){
@@ -482,9 +499,40 @@ function vSearch(anim){
 function goPath(p){ path=p; try{ history.pushState({path:p},''); }catch(e){} haptic(); window.scrollTo(0,0); vStock('push'); }
 window.addEventListener('popstate', e=>{
   const p=(e.state&&e.state.path)||[];
+  if(tab==='menu'){ const ns=(e.state&&e.state.menuSec)||null; const dir=ns?'push':'pop'; menuSec=ns; window.scrollTo(0,0); vMenu(dir); return; }
   const dir=p.length<path.length?'pop':'push'; path=p;
   if(tab==='stock'){ window.scrollTo(0,0); vStock(dir); }
 });
+
+/* ----- Меню ----- */
+const tg = v => fmt(v) + ' ₸';
+function priceText(i){ if(i.price==null) return '—'; if(i.price_max!=null) return `${fmt(i.price)}–${fmt(i.price_max)} ₸`; if(i.price_from) return `от ${tg(i.price)}`; return tg(i.price); }
+const mIcon = name => MENU_ICON[name] || CAT_ICON._;
+async function vMenu(anim){
+  if(!MENU){ try{ MENU = await rpc('get_menu',{p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
+  const secs = MENU.sections.filter(x=>x.items.length), all = secs.flatMap(x=>x.items.map(i=>({...i, sec:x.name})));
+  const sc = MENU.service_charge;
+  if(query){
+    const q=query.toLowerCase().replace(/ё/g,'е').split(/\s+/);
+    const list=all.filter(i=>{ const t=(i.name+' '+i.sec).toLowerCase().replace(/ё/g,'е'); return q.every(w=>t.includes(w)); });
+    return setView(`<h1 class="h1">Меню</h1>${menuSearch()}
+      <div class="pmeta">${list.length?`Найдено: ${pos(list.length)}`:'Ничего не найдено'}</div>
+      ${list.length?`<div class="nl stag">${list.map((i,k)=>`<div class="nr" style="--i:${Math.min(k,16)}"><span class="ico">${mIcon(i.sec)}</span><div class="t"><b>${esc(i.name)}</b><small>${esc(i.sec)}</small></div><span class="q">${priceText(i)}</span></div>`).join('')}</div>`:''}`, anim);
+  }
+  const sec = menuSec!=null ? secs.find(x=>x.id===menuSec) : null;
+  if(sec){
+    const ps=sec.items.map(i=>Number(i.price)).filter(v=>!isNaN(v));
+    return setView(`<div class="phead"><button class="circ press" id="mUp" aria-label="Назад">${ICON.back}</button><div class="crumbs"><button id="mUp2">Меню</button><i>/</i><b>${esc(sec.name)}</b></div></div>
+      <div><h1 class="ptitle">${esc(sec.name)}</h1><div class="pmeta">${pos(sec.items.length)}${ps.length?`<span class="dot"></span>от ${tg(Math.min(...ps))}`:''}</div>
+      <div class="nl stag">${sec.items.map((i,k)=>`<div class="nr" style="--i:${Math.min(k,16)}"><div class="t"><b>${esc(i.name)}</b></div><span class="q">${priceText(i)}</span></div>`).join('')}</div>
+      ${sc?`<p class="muted" style="text-align:center;margin-top:6px">Қызмет көрсету — ${esc(sc)}%</p>`:''}</div>`, anim);
+  }
+  setView(`<h1 class="h1">Меню</h1>${menuSearch()}
+    <div class="pmeta">${pos(all.length)}<span class="dot"></span>${plural(secs.length,'раздел','раздела','разделов')}${sc?`<span class="dot"></span>обслуживание ${esc(sc)}%`:''}</div>
+    <div class="nl stag">${secs.map((x,k)=>{ const ps=x.items.map(i=>Number(i.price)).filter(v=>!isNaN(v)); const mx=Math.max(...x.items.map(i=>Number(i.price_max??i.price)));
+      return `<button class="nr" data-msec="${x.id}" style="--i:${Math.min(k,16)}"><span class="ico">${mIcon(x.name)}</span><div class="t"><b>${esc(x.name)}</b><small>${pos(x.items.length)}</small></div><span class="muted" style="white-space:nowrap">${Math.min(...ps)===mx?(x.items.some(i=>i.price_from)?'от '+tg(mx):tg(mx)):`${fmt(Math.min(...ps))}–${tg(mx)}`}</span><span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>`, anim);
+}
+function menuSearch(){ return `<div class="searchrow"><div class="inp">${ICON.search}<input id="q" type="search" placeholder="Поиск" value="${esc(query)}" autocomplete="off"></div></div>`; }
 
 /* ----- Пересчёт ----- */
 function loadDraft(){ if(draft) return; try{ draft=JSON.parse(store.get('sultan_draft')||'null'); }catch(e){ draft=null; } if(!draft) draft={}; }
@@ -613,13 +661,13 @@ function pinSheet(){
 
 /* ---------- events ---------- */
 function go(t){
-  if(t===tab){ if(t==='stock' && path.length){ history.go(-path.length); } else window.scrollTo({top:0,behavior:'smooth'}); return; }
-  tab=t; haptic();
+  if(t===tab){ if(t==='stock' && path.length){ history.go(-path.length); } else if(t==='menu' && menuSec!=null){ history.back(); } else window.scrollTo({top:0,behavior:'smooth'}); return; }
+  tab=t; haptic(); query=''; if(t!=='menu') menuSec=null;
   const run=()=>{ window.scrollTo(0,0); render('enter'); };
   if(document.startViewTransition) document.startViewTransition(run); else run();
 }
 $('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.tab); });
-$('#refresh').onclick=async()=>{ haptic(); await load(); toast('Обновлено'); };
+$('#refresh').onclick=async()=>{ haptic(); MENU=null; await load(); toast('Обновлено'); };
 $('#acc').onclick=()=>{ haptic(); accountSheet(); };
 $('#saveBtn').onclick=saveCount;
 $('#view').addEventListener('input',e=>{ if(e.target.id==='q'){ query=e.target.value.trim(); keepFocus(()=>render(false)); } });
@@ -632,6 +680,8 @@ $('#view').addEventListener('click',async e=>{
   const br=t.closest('[data-brand]'); if(br){ goPath([path[0], path[1], br.dataset.brand]); return; }
   const cr=t.closest('[data-crumb]'); if(cr){ history.go(Number(cr.dataset.crumb)-path.length); return; }
   if(t.closest('#up')){ history.back(); return; }
+  const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
+  if(t.closest('#mUp')||t.closest('#mUp2')){ history.back(); return; }
   const st=t.closest('.step button');
   if(st){ const pid=t.closest('[data-pid]').dataset.pid; const p=S.products.find(x=>String(x.id)===pid);
     const cur=draft[pid]!==undefined?draft[pid]:qty(p); setDraft(pid,cur+Number(st.dataset.d)); haptic(); updateRow(pid); return; }
