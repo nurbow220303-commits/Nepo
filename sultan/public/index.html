@@ -547,6 +547,17 @@ body.desk .fp-card.fp-view.wr{height:calc(100vh - 330px)}
 .prk .tg{width:46px;height:28px;border-radius:999px;background:var(--mut2);position:relative;flex:none;transition:background .25s}
 .prk .tg i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .3s var(--spring)}
 .prk.on .tg{background:var(--red)}.prk.on .tg i{transform:translateX(18px)}
+/* с собой */
+.rooms.r4{grid-template-columns:repeat(4,1fr);gap:8px}.rooms.r4 .room{padding:12px 9px}.rooms.r4 .room b{font-size:14.5px;white-space:nowrap}.rooms.r4 .room small{font-size:12px}
+.room.togo:not(.rm-open):not(.rm-paid){background:var(--ink)}.room.togo:not(.rm-open):not(.rm-paid) b{color:#fff}.room.togo:not(.rm-open):not(.rm-paid) small{color:rgba(255,255,255,.6)}
+.tgt{display:inline-block;background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:800;margin-right:6px;letter-spacing:.01em;vertical-align:1px}
+.vt.omode button{padding:8px 12px}
+.otg{margin:0 14px 8px;padding:10px 14px;border-radius:14px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}.otg b{font-weight:800}
+.ed.ord.togo .o-row.on{box-shadow:inset 3px 0 0 var(--ink)}
+.ltr{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--hover);border-radius:24px;padding:12px;margin:16px 0 12px}
+.ltr button{width:56px;height:56px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center}.ltr button svg{width:22px;height:22px}
+.ltr div{text-align:center}.ltr b{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em}.ltr small{display:block;font-size:15px;font-weight:700;color:var(--mut);margin-top:2px}
+.lch{display:flex;flex-wrap:wrap;gap:8px}.lch .pill{padding:10px 14px}
 </style>
 </head>
 <body>
@@ -838,7 +849,7 @@ window.addEventListener('popstate', e=>{
 
 /* ----- Меню ----- */
 const tg = v => fmt(v) + ' ₸';
-function priceText(i){ if(i.price==null) return '—'; if(i.price_max!=null) return `${fmt(i.price)}–${fmt(i.price_max)} ₸`; if(i.price_from) return `от ${tg(i.price)}`; return tg(i.price); }
+function priceText(i){ if(i.price==null) return '—'; if(i.per_liter) return `${tg(i.price)} за 1 л`; if(i.price_max!=null) return `${fmt(i.price)}–${fmt(i.price_max)} ₸`; if(i.price_from) return `от ${tg(i.price)}`; return tg(i.price); }
 const mIcon = name => MENU_ICON[name] || CAT_ICON._;
 async function vMenu(anim){
   if(!MENU){ try{ MENU = await rpc('get_menu',{p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
@@ -1164,7 +1175,7 @@ function startPoll(){ stopPoll(); POLL = setInterval(() => {
 function stopPoll(){ if(POLL) clearInterval(POLL); POLL = null; }
 document.addEventListener('visibilitychange', () => { if(!document.hidden && PIN && tab === 'floor' && !document.getElementById('rest')) refreshHall(); });
 async function refreshHall(){ try{ applyHall(await rpc('hall_state', {p_code:PIN}, true)); }catch(e){ const m = String(e.message); if(m.includes('bad_pin')) logout(); else if(m === 'closed') showRest(e.details || ME); } }
-function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.table_id] = o; }); }
+function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.takeaway ? 'to' + o.id : o.table_id] = o; }); }
 function applyHall(h){
   if(h.me) prArm(h.me.prank);
   HALL = h; FLOOR = {zones:h.zones}; buildStatus(); rqSignal();
@@ -1207,13 +1218,34 @@ const tStatus = id => ST[id] ? ST[id].status : 'free';
 const isRoom = it => it && it.kind === 'room';
 const tname = l => /^\d+$/.test(String(l || '')) ? 'Стол ' + l : String(l || '');
 const roomIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:46%;height:46%"><path d="M5 21V4.5A1.5 1.5 0 016.5 3h11A1.5 1.5 0 0119 4.5V21"/><path d="M3 21h18"/><circle cx="15" cy="12.5" r="1" fill="currentColor"/></svg>';
-const tbadgeHTML = it => isRoom(it) ? roomIcon : esc(it.label || '—');
+const isTogo = it => it && it.kind === 'togo';
+const bagIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:46%;height:46%"><path d="M5 8h14l-1 12.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 016 20.5z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>';
+const tbadgeHTML = it => isTogo(it) ? bagIcon : isRoom(it) ? roomIcon : esc(it.label || '—');
+const togoOrders = () => (HALL ? HALL.orders : []).filter(o => o.takeaway);
+const togoIt = o => ({id:'to' + o.id, kind:'togo', label:o.table_label || 'С собой', order_id:o.id, zone:'С собой'});
+const newTogo = () => ({id:'to-new', kind:'togo', label:'С собой', order_id:null, zone:'С собой'});
+const fmtL = x => String(+x).replace('.', ',');
 const planZones = () => (HALL ? HALL.zones : []).filter(z => z.items.some(i => i.kind !== 'room'));
 const roomItems = () => (HALL ? HALL.zones : []).flatMap(z => z.items.filter(isRoom).map(i => ({...i, zone:z.name})));
 function roomsHTML(){
-  const r = roomItems(); if(!r.length) return '<span id="hallRooms"></span>';
-  return `<div class="rooms" id="hallRooms">${r.map(i => { const st = tStatus(i.id), o = ST[i.id];
-    return `<button class="room rm-${st} press" data-room="${i.id}"><b>${esc(i.label)}</b><small>${st === 'free' ? 'свободен' : st === 'open' ? tg(o.total) : 'оплачен ✓'}</small>${o && +o.pending ? `<i class="rb">${o.pending}</i>` : ''}</button>`; }).join('')}</div>`;
+  const r = roomItems(), tl = togoOrders(), open = tl.filter(o => o.status === 'open').length, cook = tl.reduce((a, o) => a + (+o.pending || 0), 0);
+  const togo = `<button class="room togo${tl.length ? (open ? ' rm-open' : ' rm-paid') : ''} press" data-togo><b>С собой</b><small>${tl.length ? plural(tl.length, 'заказ', 'заказа', 'заказов') : 'без 15%'}</small>${cook ? `<i class="rb">${cook}</i>` : ''}</button>`;
+  return `<div class="rooms${r.length >= 3 ? ' r4' : ''}" id="hallRooms">${r.map(i => { const st = tStatus(i.id), o = ST[i.id];
+    return `<button class="room rm-${st} press" data-room="${i.id}"><b>${esc(i.label)}</b><small>${st === 'free' ? 'свободен' : st === 'open' ? tg(o.total) : 'оплачен ✓'}</small>${o && +o.pending ? `<i class="rb">${o.pending}</i>` : ''}</button>`; }).join('')}${togo}</div>`;
+}
+function togoRowHTML(o){
+  return `<button class="nr" data-to="${o.id}"><span class="tno st-${o.status}" style="font-size:14px">№${o.togo_no || ''}</span><div class="t"><b>${esc(o.table_label || 'С собой')}${+o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${ST_TEXT[o.status]} · ${plural(+o.items, 'позиция', 'позиции', 'позиций')} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</small></div><span class="q" style="color:${o.status === 'open' ? 'var(--red)' : 'var(--green)'}">${tg(o.total)}</span><span class="chev">${ICON.chev}</span></button>`;
+}
+function togoSheet(){
+  const d = openSheet('');
+  const draw = () => { const l = togoOrders();
+    sheetSet(d, `<div class="tsh"><span class="tno tno-big st-free">${bagIcon}</span><div><h2>С собой</h2><p class="m" style="margin:6px 0 0">Без обслуживания 15% · у каждого заказа свой номер</p></div></div>
+      ${l.length ? `<div class="nl" style="margin-top:4px">${l.map(togoRowHTML).join('')}</div>` : '<div class="empty" style="padding:22px 10px">Сейчас заказов с собой нет</div>'}
+      <button class="cta" id="toNew" style="margin-top:8px">Новый заказ с собой<span class="ic">${ICON.plus}</span></button>`);
+    d.querySelector('#toNew').onclick = () => { d.close(); setTimeout(() => openOrder(newTogo(), null), 180); };
+    d.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const o = togoOrders().find(x => String(x.id) === b.dataset.to); if(!o) return; d.close(); setTimeout(() => openTable(togoIt(o)), 180); });
+  };
+  draw();
 }
 const ST_TEXT = {free:'Свободен', open:'Не оплачен', paid:'Оплачен'};
 const since = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime())/60000)); return m < 60 ? m + ' мин' : Math.floor(m/60) + ' ч ' + (m%60) + ' мин'; };
@@ -1246,7 +1278,9 @@ function listHTML(){
   const t = allTables();
   if(!t.length) return '<div class="empty">Столов пока нет</div>';
   return `<div class="nl">${t.map((i, k) => { const st = tStatus(i.id), o = ST[i.id];
-    return `<button class="nr" data-tbl="${i.id}" style="--i:${Math.min(k,16)}"><span class="tno st-${st}">${tbadgeHTML(i)}</span><div class="t"><b>${esc(tname(i.label))}${o && +o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${o ? `${ST_TEXT[st]} · ${plural(+o.items,'позиция','позиции','позиций')} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}` : `Свободен · ${isRoom(i) ? 'отдельный зал' : plural(+i.seats||0,'место','места','мест')}`}</small></div>${o ? `<span class="q" style="color:${st==='open'?'var(--red)':'var(--green)'}">${tg(o.total)}</span>` : ''}<span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>`;
+    return `<button class="nr" data-tbl="${i.id}" style="--i:${Math.min(k,16)}"><span class="tno st-${st}">${tbadgeHTML(i)}</span><div class="t"><b>${esc(tname(i.label))}${o && +o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${o ? `${ST_TEXT[st]} · ${plural(+o.items,'позиция','позиции','позиций')} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}` : `Свободен · ${isRoom(i) ? 'отдельный зал' : plural(+i.seats||0,'место','места','мест')}`}</small></div>${o ? `<span class="q" style="color:${st==='open'?'var(--red)':'var(--green)'}">${tg(o.total)}</span>` : ''}<span class="chev">${ICON.chev}</span></button>`; }).join('')}
+    ${togoOrders().map(togoRowHTML).join('')}
+    <button class="nr" data-togo><span class="tno st-free">${bagIcon}</span><div class="t"><b>С собой</b><small>Новый заказ · без 15%</small></div><span class="chev">${ICON.chev}</span></button></div>`;
 }
 // coloured status glass over each table + label pill + amber badge "dishes still cooking"
 function hallOverlay(items, s, rot){
@@ -1272,7 +1306,7 @@ function hallOverlay(items, s, rot){
 async function vFloor(anim){
   if(!HALL){ try{ HALL = await rpc('hall_state', {p_code:PIN}); FLOOR = {zones:HALL.zones}; buildStatus(); }catch(e){ const m = String(e.message); if(m === 'closed'){ showRest(e.details || ME); return; } toast(errText(e)); if(m.includes('bad_pin')) logout(); return; } }
   const zs = planZones(); if(VZ >= zs.length) VZ = 0;
-  const z = zs[VZ], its = z ? z.items : [], hasRooms = roomItems().length > 0;
+  const z = zs[VZ], its = z ? z.items : [], hasRooms = true;
   setView(`<div class="hall-top"><h1 class="h1">Зал</h1><div class="vt"><button data-vm="plan" class="${VIEWMODE==='plan'?'on':''}">План</button><button data-vm="list" class="${VIEWMODE==='list'?'on':''}">Список</button></div></div>
     ${zs.length > 1 ? `<div class="seg">${zs.map((x, i) => `<button class="pill ${i===VZ?'on':''}" data-vz="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     <div class="legend" id="hallLegend">${legendHTML()}</div>
@@ -1294,34 +1328,51 @@ async function vFloor(anim){
 /* ----- Стол: свободен → заказ → подано → оплата → свободен ----- */
 function sheetSet(d, html){ const b = d.querySelector('.box'); b.innerHTML = '<div class="grab"></div>' + html; }
 async function openTable(it){
+  if(isTogo(it)){
+    if(!it.order_id) return tableSheet(it, null);
+    let ord; try{ ord = await rpc('order_get_id', {p_code:PIN, p_order_id:it.order_id}); }catch(e){ if(String(e.message) === 'closed') return showRest(e.details || ME); toast(errText(e)); return; }
+    if(!ord){ await refreshHall(); toast('Этот заказ уже закрыт'); return; }
+    return tableSheet(it, ord);
+  }
   if(!ST[it.id]) return tableSheet(it, null);
   let ord; try{ ord = await rpc('order_get', {p_code:PIN, p_table_id:it.id}); }catch(e){ if(String(e.message) === 'closed') return showRest(e.details || ME); toast(errText(e)); return; }
   if(!ord){ await refreshHall(); }
   tableSheet(it, ord);
 }
 const mugIcon = sv('<path d="M5 7h10v11a3 3 0 01-3 3H8a3 3 0 01-3-3z"/><path d="M15 10h2a2.5 2.5 0 010 5h-2"/><path d="M5 7c0-1.7 1.3-3 3-3 .5-1 1.5-1.5 2.5-1.5S12.6 3 13 4c1.2 0 2 .9 2 2v1"/>');
-function quickHTML(o){
+function quickHTML(o, it){
+  if(isTogo(it)){ const b = HALL && HALL.togo_beer; if(!b) return '';
+    return `<div class="quick" id="quick"><span class="qic">${mugIcon}</span><div class="t"><b>${esc(b.name)}</b><small>${tg(b.price)} за 1 л · выбрать литры</small></div><button class="qplus" id="qPlus" aria-label="Добавить пиво с собой">${ICON.plus}</button></div>`; }
   const q = HALL && HALL.quick; if(!q) return '';
   const have = o ? o.items.filter(i => +i.menu_item_id === +q.id).reduce((a, i) => a + i.qty, 0) : 0;
   return `<div class="quick" id="quick"><span class="qic">${mugIcon}</span><div class="t"><b>${esc(q.name.replace(/\s*\(.*\)/, ''))}</b><small>кружка · ${tg(q.price)}${have ? ` · за столом <b>${have}</b>` : ''}</small></div><button class="qplus" id="qPlus" aria-label="Добавить кружку">${ICON.plus}</button></div>`;
 }
 const repIcon = sv('<path d="M4 12a8 8 0 0113.7-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 01-13.7 5.7L4 15.5"/><path d="M4 20v-4.5h4.5"/>');
-function itemRow(i, pending){
+function itemRow(i, pending, tag){
   return `<div class="nr oi-row${pending ? '' : ' served'}${i.removal === 'pending' ? ' rq' : ''}">${pending ? `<button class="srv" data-srv="${i.id}" aria-label="Отметить: подано"></button>` : `<span class="srv on">${ICON.check}</span>`}
-    <div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)}${pending ? '' : ' · ' + hhmm(i.served_at)}</small></div><span class="q">${tg(i.qty*i.price)}</span>
+    <div class="t"><b>${esc(i.name).replace(/ (л)$/, '&nbsp;$1')}</b><small>${tag && i.togo ? '<span class="tgt">с собой</span>' : ''}${i.qty} × ${tg(i.price)}${pending ? '' : ' · ' + hhmm(i.served_at)}</small></div><span class="q">${tg(i.qty*i.price)}</span>
     <button class="ib" data-rp="${i.id}" aria-label="Повторить">${repIcon}</button>${i.removal === 'pending' ? '<span class="waitrm">ждёт<br>разрешения</span>' : `<button class="ib rm" data-rm="${i.id}" aria-label="Удалить позицию">${ICON.x}</button>`}</div>`;
 }
 function tableHTML(it, o){
   const st = o ? o.status : 'free';
   const head = `<div class="tsh"><span class="tno tno-big st-${st}">${tbadgeHTML(it)}</span><div><h2>${esc(tname(it.label))}</h2><span class="chip ${st}">${ST_TEXT[st]}${st==='paid' && o.pay_method ? ' · ' + ({cash:'наличные', kaspi:'Kaspi', card:'карта'}[o.pay_method]||'') : ''}</span>
-      ${o ? `<p class="m" style="margin:6px 0 0">Открыт в ${hhmm(o.opened_at)} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</p>` : `<p class="m" style="margin:6px 0 0">${isRoom(it) ? 'Отдельный зал' : plural(+it.seats||0,'место','места','мест') + ' · ' + esc(it.zone || '')}</p>`}</div></div>`;
-  if(!o) return head + quickHTML(null) + `<div id="pend"></div><div style="margin-top:12px"><button class="cta" id="tOrder">Принять заказ<span class="ic">${ICON.plus}</span></button></div>`;
+      ${o ? `<p class="m" style="margin:6px 0 0">${isTogo(it) ? 'С собой · без 15% · ' : ''}Открыт в ${hhmm(o.opened_at)} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</p>` : `<p class="m" style="margin:6px 0 0">${isTogo(it) ? 'Новый заказ · без обслуживания 15%' : isRoom(it) ? 'Отдельный зал' : plural(+it.seats||0,'место','места','мест') + ' · ' + esc(it.zone || '')}</p>`}</div></div>`;
+  if(!o) return head + quickHTML(null, it) + `<div id="pend"></div><div style="margin-top:12px"><button class="cta" id="tOrder">${isTogo(it) ? 'Выбрать из меню' : 'Принять заказ'}<span class="ic">${ICON.plus}</span></button></div>`;
   const cook = o.items.filter(i => !i.served_at), done = o.items.filter(i => i.served_at);
-  return head + quickHTML(o) + `<div id="pend"></div>
-    ${cook.length ? `<div class="grp-h"><span>Готовится · ${cook.reduce((a, i) => a + i.qty, 0)}</span><button id="srvAll">Всё подано ✓</button></div><div class="nl oi">${cook.map(i => itemRow(i, true)).join('')}</div>` : `<div class="allok">${ICON.check}<span>Всё подано — новых блюд нет</span></div>`}
-    ${done.length ? `<div class="grp-h"><span>Подано · ${done.reduce((a, i) => a + i.qty, 0)}</span></div><div class="nl oi">${done.map(i => itemRow(i, false)).join('')}</div>` : ''}
-    <div class="bill"><div class="r"><span>Подытог</span><span>${tg(o.subtotal)}</span></div><div class="r"><span>Обслуживание ${fmt(o.service_pct)}%</span><span>${tg(o.service)}</span></div><div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>
-    <div class="acts2"><button class="btn2 press" id="oMore">+ Меню</button>${st === 'open' ? `<button class="cta" id="oPay">Оплачено<span class="ic">${ICON.check}</span></button>` : `<button class="cta" id="oFree">Освободить<span class="ic">${ICON.check}</span></button>`}</div>`;
+  const tag = !o.takeaway;
+  return head + quickHTML(o, it) + `<div id="pend"></div>
+    ${cook.length ? `<div class="grp-h"><span>Готовится · ${cook.reduce((a, i) => a + i.qty, 0)}</span><button id="srvAll">${isTogo(it) ? 'Всё готово ✓' : 'Всё подано ✓'}</button></div><div class="nl oi">${cook.map(i => itemRow(i, true, tag)).join('')}</div>` : `<div class="allok">${ICON.check}<span>${isTogo(it) ? 'Всё готово — можно отдавать' : 'Всё подано — новых блюд нет'}</span></div>`}
+    ${done.length ? `<div class="grp-h"><span>${isTogo(it) ? 'Готово' : 'Подано'} · ${done.reduce((a, i) => a + i.qty, 0)}</span></div><div class="nl oi">${done.map(i => itemRow(i, false, tag)).join('')}</div>` : ''}
+    ${billHTML(o)}
+    <div class="acts2"><button class="btn2 press" id="oMore">+ Меню</button>${st === 'open' ? `<button class="cta" id="oPay">Оплачено<span class="ic">${ICON.check}</span></button>` : `<button class="cta" id="oFree">${isTogo(it) ? 'Отдали, закрыть' : 'Освободить'}<span class="ic">${ICON.check}</span></button>`}</div>`;
+}
+// bill: dine-in subtotal + 15% service, then takeaway items added on top without service
+function billHTML(o){
+  const r = (a, b) => `<div class="r"><span>${a}</span><span>${tg(b)}</span></div>`, tgs = +o.togo_sum || 0;
+  let h = '';
+  if(!o.takeaway && (+o.subtotal || !tgs)) h += r(tgs ? 'В зале' : 'Подытог', o.subtotal) + r(`Обслуживание ${fmt(o.service_pct)}%`, o.service);
+  if(tgs) h += r('С собой · без 15%', tgs);
+  return `<div class="bill">${h}<div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>`;
 }
 let OPEN_T = null;
 const sigOf = tid => { const o = ST[tid]; return o ? [o.id, o.status, o.total, o.items, o.pending, o.removals].join('|') : 'free'; };
@@ -1332,8 +1383,11 @@ function tableSheet(it, o){
   const close0 = d.close; d.close = () => { if(OPEN_T && OPEN_T.d === d) OPEN_T = null; close0(); };
   OPEN_T = {d, id:it.id, sig:sigOf(it.id), refresh: async () => {
     if(pend.length || !document.body.contains(d) || d.classList.contains('closing')) return;
-    try{ ord = await rpc('order_get', {p_code:PIN, p_table_id:it.id}, true); draw(); }catch(e){}
+    try{ ord = isTogo(it) ? (it.order_id ? await rpc('order_get_id', {p_code:PIN, p_order_id:it.order_id}, true) : null) : await rpc('order_get', {p_code:PIN, p_table_id:it.id}, true);
+      if(isTogo(it) && !ord){ d.close(); return; } draw(); }catch(e){}
   }};
+  // a new takeaway order gets its number on the first add — the sheet follows it
+  const adopt = res => { if(!isTogo(it) || !res) return; it.order_id = res.id; it.id = 'to' + res.id; it.label = res.table_label || it.label; if(OPEN_T && OPEN_T.d === d) OPEN_T.id = it.id; };
   const pendBar = () => {
     const el = d.querySelector('#pend'); if(!el) return;
     if(!pend.length){ el.innerHTML = ''; return; }
@@ -1342,33 +1396,36 @@ function tableSheet(it, o){
     d.querySelector('#pendUndo').onclick = () => { clearTimeout(timer); pend = []; pendBar(); toast('Отменено'); };
   };
   // taps are collected for a moment so a mis-tap can be cancelled before it reaches the order
-  const queue = (mi, name, qty, price) => {
-    const k = mi + ':' + (price || ''); const ex = pend.find(p => p.k === k);
-    if(ex) ex.qty += qty; else pend.push({k, menu_item_id:mi, name, qty, ...(price ? {price} : {})});
+  const queue = (mi, name, qty, price, ex2) => {
+    const x = ex2 || {}, k = mi + ':' + (price || '') + ':' + (x.togo ? 1 : 0) + ':' + (x.liters || ''); const ex = pend.find(p => p.k === k);
+    if(ex) ex.qty += qty; else pend.push({k, menu_item_id:mi, name, qty, ...(price ? {price} : {}), ...(x.togo ? {togo:true} : {}), ...(x.liters ? {liters:+x.liters} : {})});
     haptic(); pendBar(); clearTimeout(timer); timer = setTimeout(flush, 1800);
   };
   const flush = async () => {
-    if(!pend.length) return; const items = pend.map(p => ({menu_item_id:p.menu_item_id, qty:p.qty, ...(p.price ? {price:p.price} : {})})); pend = []; pendBar();
-    try{ const res = await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}, true); toast(ord ? 'Добавлено ✓' : 'Заказ открыт ✓'); ord = res; draw(); refreshHall(); }
+    if(!pend.length) return; const items = pend.map(p => ({menu_item_id:p.menu_item_id, qty:p.qty, ...(p.price ? {price:p.price} : {}), ...(p.togo ? {togo:true} : {}), ...(p.liters ? {liters:p.liters} : {})})); pend = []; pendBar();
+    try{ const res = isTogo(it) ? await rpc('togo_add', {p_code:PIN, p_order_id:it.order_id || null, p_items:items}, true) : await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}, true);
+      adopt(res); toast(ord ? 'Добавлено ✓' : isTogo(it) ? `${res.table_label} открыт ✓` : 'Заказ открыт ✓'); ord = res; draw(); refreshHall(); }
     catch(e){ toast(String(e.message) === 'closed' ? 'Кафе закрыто' : errText(e)); }
   };
   const draw = () => {
     sheetSet(d, tableHTML(it, ord)); pendBar();
-    const qp = d.querySelector('#qPlus'); if(qp) qp.onclick = () => { qp.classList.remove('bump'); void qp.offsetWidth; qp.classList.add('bump'); queue(HALL.quick.id, HALL.quick.name, 1); };
+    const qp = d.querySelector('#qPlus'); if(qp) qp.onclick = () => { qp.classList.remove('bump'); void qp.offsetWidth; qp.classList.add('bump');
+      if(isTogo(it)){ const b = HALL.togo_beer; litersSheet(b, l => queue(b.id, `${b.name} · ${fmtL(l)} л`, 1, null, {liters:l})); return; }
+      queue(HALL.quick.id, HALL.quick.name, 1); };
     const to = d.querySelector('#tOrder'); if(to) to.onclick = () => { d.close(); setTimeout(() => openOrder(it, null), 180); };
     if(!ord) return;
     d.querySelector('#oMore').onclick = () => { d.close(); setTimeout(() => openOrder(it, ord), 180); };
     const pay = d.querySelector('#oPay'); if(pay) pay.onclick = () => { if(pend.length){ toast('Подождите, добавляем…'); return; }
       if(ord.items.some(i => i.removal === 'pending')){ toast('Сначала дождитесь решения администратора по удалению'); return; } paySheet(ord, async res => { ord = res; await refreshHall(); draw(); }); };
     const fr = d.querySelector('#oFree'); if(fr) fr.onclick = async () => {
-      try{ await rpc('order_close', {p_code:PIN, p_order_id:ord.id}); d.close(); toast(`${tname(it.label)} — свободен`); haptic(); await refreshHall(); }catch(e){ toast(errText(e)); } };
+      try{ await rpc('order_close', {p_code:PIN, p_order_id:ord.id}); d.close(); toast(isTogo(it) ? `${it.label} — закрыт` : `${tname(it.label)} — свободен`); haptic(); await refreshHall(); }catch(e){ toast(errText(e)); } };
     const sa = d.querySelector('#srvAll'); if(sa) sa.onclick = async () => { try{ ord = await rpc('order_serve', {p_code:PIN, p_order_id:ord.id, p_item_ids:null}, true); haptic(); draw(); refreshHall(); }catch(e){ toast(errText(e)); } };
     d.querySelectorAll('[data-srv]').forEach(b => b.onclick = async () => { b.classList.add('on'); try{ ord = await rpc('order_serve', {p_code:PIN, p_order_id:ord.id, p_item_ids:[+b.dataset.srv]}, true); haptic(); draw(); refreshHall(); }catch(e){ toast(errText(e)); } });
     d.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { const i = ord.items.find(x => String(x.id) === b.dataset.rp); if(!i || !i.menu_item_id) return;
-      const custom = MENU_PRICE_FIXED(i) ? null : +i.price; queue(i.menu_item_id, i.name, i.qty, custom); });
+      const custom = MENU_PRICE_FIXED(i) || i.liters ? null : +i.price; queue(i.menu_item_id, i.name, i.qty, custom, {togo:i.togo, liters:i.liters}); });
     d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
       const item = ord.items.find(x => String(x.id) === b.dataset.rm);
-      removeItemSheet(item, async res => { await refreshHall(); if(res){ ord = res; draw(); } else { d.close(); toast(`Заказ пуст — ${tname(it.label)} свободен`); } });
+      removeItemSheet(item, async res => { await refreshHall(); if(res){ ord = res; draw(); } else { d.close(); toast(isTogo(it) ? `Заказ пуст — ${it.label} закрыт` : `Заказ пуст — ${tname(it.label)} свободен`); } });
     });
   };
   draw();
@@ -1376,7 +1433,7 @@ function tableSheet(it, o){
 // repeat keeps a custom price only for range items (sets / fish); everything else is re-priced from the menu
 const MENU_PRICE_FIXED = i => { if(!MENU) return true; for(const s of MENU.sections){ const m = s.items.find(x => +x.id === +i.menu_item_id); if(m) return !(m.price_from || m.price_max != null); } return true; };
 function paySheet(o, done){
-  const d = openSheet(`<h2>Оплата <span>${esc(tname(o.table_label).toLowerCase())}</span></h2><p class="m">К оплате с обслуживанием ${fmt(o.service_pct)}%</p>
+  const d = openSheet(`<h2>Оплата <span>${esc(tname(o.table_label).toLowerCase())}</span></h2><p class="m">${o.takeaway ? 'С собой — без обслуживания' : +o.togo_sum ? `С обслуживанием ${fmt(o.service_pct)}% · с собой ${tg(o.togo_sum)} без 15%` : `К оплате с обслуживанием ${fmt(o.service_pct)}%`}</p>
     <div class="qbig" style="text-align:center;margin:16px 0 18px">${tg(o.total)}</div>
     <div style="display:grid;gap:10px"><button class="cta" data-pm="cash">Наличные<span class="ic">${ICON.check}</span></button><button class="btn2 press" data-pm="kaspi">Kaspi</button><button class="btn2 press" data-pm="card">Карта</button></div>`);
   d.querySelectorAll('[data-pm]').forEach(b => b.onclick = async () => {
@@ -1424,13 +1481,18 @@ async function removalSheet(){
 async function openOrder(it, existing){
   if(!MENU || !MENU.hits){ try{ MENU = await rpc('get_menu', {p_pin:PIN}); }catch(e){ if(String(e.message) === 'closed') return showRest(e.details || ME); toast(errText(e)); return; } }
   CART = {table:it, lines:new Map()};
+  const TOGO_ONLY = isTogo(it); let togoMode = TOGO_ONLY;
   const secs = MENU.sections.filter(s => s.items.some(i => i.price != null));
+  const tsi = secs.findIndex(s => s.items.length && s.items.every(i => i.togo_only));
+  if(TOGO_ONLY && tsi > 0) secs.unshift(secs.splice(tsi, 1)[0]);
   const byId = {}; secs.forEach(s => s.items.forEach(i => { byId[i.id] = {...i, sec:s.name}; }));
   const hits = (MENU.hits || []).map(id => byId[id]).filter(Boolean);
   const row = (i, sec) => `<div class="o-row" data-mi="${i.id}" data-q="${esc(i.name + ' ' + sec)}"><div class="t"><b>${esc(i.name)}</b><small>${priceText(i)}</small></div><div class="o-ctl">${ctlHTML(0)}</div></div>`;
   const d = document.createElement('div'); d.className = 'ed ord'; d.id = 'ord';
   d.innerHTML = `<div class="ed-top"><button class="circ press" id="oClose" aria-label="Закрыть">${ICON.x}</button>
-      <div class="ttl"><b>${esc(tname(it.label))}</b><small>${existing ? 'Добавить в заказ · сейчас ' + tg(existing.total) : 'Новый заказ'}</small></div></div>
+      <div class="ttl"><b>${esc(tname(it.label))}</b><small>${existing ? 'Добавить в заказ · сейчас ' + tg(existing.total) : TOGO_ONLY ? 'Новый заказ · без 15%' : 'Новый заказ'}</small></div>
+      ${TOGO_ONLY ? '' : '<div class="vt omode"><button data-md="0" class="on">В зале</button><button data-md="1">С собой</button></div>'}</div>
+    <div class="otg hidden" id="oTg">Добавляете <b>с собой</b> — без обслуживания 15%</div>
     <div class="o-search"><div class="inp">${ICON.search}<input id="oq" type="search" placeholder="Поиск: плов, шашлык, чай…" autocomplete="off"></div></div>
     <div class="o-secs" id="oSecs">${hits.length ? '<button class="pill on" data-os="hits">★ Хиты</button>' : ''}${secs.map((s, k) => `<button class="pill ${k || hits.length ? '' : 'on'}" data-os="${s.id}">${esc(s.name)}</button>`).join('')}</div>
     <div class="o-list" id="oList">
@@ -1441,20 +1503,37 @@ async function openOrder(it, existing){
   document.body.appendChild(d); document.body.style.overflow = 'hidden';
   const list = d.querySelector('#oList');
   const findItem = id => byId[id];
-  const updRow = id => { const ln = CART.lines.get(String(id));
+  // cart key: item + «с собой» flag; beer to-go is one line per volume
+  const keyOf = id => { const m = findItem(id); return id + ':' + ((m && m.togo_only) || togoMode ? 1 : 0); };
+  const litLines = id => [...CART.lines.values()].filter(l => l.id === +id && l.liters);
+  const updRow = id => { const m = findItem(id);
+    if(m && m.per_liter){ const ls = litLines(id), tot = ls.reduce((a, l) => a + l.liters * l.qty, 0);
+      list.querySelectorAll(`[data-mi="${id}"]`).forEach(r => { r.classList.toggle('on', ls.length > 0); r.querySelector('.o-ctl').innerHTML = ls.length ? ctlHTML(fmtL(tot) + ' л') : ctlHTML(0);
+        r.querySelector('small').textContent = ls.length ? ls.map(l => fmtL(l.liters) + ' л' + (l.qty > 1 ? ' × ' + l.qty : '')).join(' + ') + ' · ' + tg(ls.reduce((a, l) => a + l.price * l.qty, 0)) : priceText(m); });
+      updBar(); return; }
+    const ln = CART.lines.get(keyOf(id));
     list.querySelectorAll(`[data-mi="${id}"]`).forEach(r => { r.classList.toggle('on', !!ln); r.querySelector('.o-ctl').innerHTML = ctlHTML(ln ? ln.qty : 0);
-      r.querySelector('small').textContent = ln && ln.custom ? tg(ln.price) + ' · цена указана' : priceText(findItem(id)); }); updBar(); };
+      r.querySelector('small').textContent = (ln && ln.custom ? tg(ln.price) + ' · цена указана' : priceText(m)) + (ln && ln.togo && !TOGO_ONLY ? ' · с собой' : ''); }); updBar(); };
   const updBar = () => { let n = 0, sum = 0; CART.lines.forEach(l => { n += l.qty; sum += l.qty*l.price; });
     const b = d.querySelector('#oSubmit'); b.disabled = !n; b.firstChild.textContent = n ? `Принять · ${n} поз.` : 'Принять заказ'; d.querySelector('#oSum').textContent = tg(sum); };
-  const setQty = (id, q, price, custom) => { const k = String(id), it0 = findItem(id), ln = CART.lines.get(k);
-    if(q <= 0){ CART.lines.delete(k); } else CART.lines.set(k, {id:+id, name:it0.name, qty:Math.min(99, q), price: price != null ? price : (ln ? ln.price : +it0.price), custom: custom != null ? custom : (ln ? ln.custom : false)});
+  const setQty = (id, q, price, custom) => { const k = keyOf(id), it0 = findItem(id), ln = CART.lines.get(k);
+    if(q <= 0){ CART.lines.delete(k); } else CART.lines.set(k, {id:+id, name:it0.name, qty:Math.min(99, q), togo:k.endsWith(':1'), price: price != null ? price : (ln ? ln.price : +it0.price), custom: custom != null ? custom : (ln ? ln.custom : false)});
     haptic(); updRow(id); };
+  const addLiters = (id, l) => { const it0 = findItem(id), k = id + ':L' + l, ln = CART.lines.get(k);
+    if(ln) ln.qty = Math.min(99, ln.qty + 1); else CART.lines.set(k, {id:+id, name:it0.name, qty:1, togo:true, liters:l, price:+it0.price * l, custom:false, at:Date.now()});
+    haptic(); updRow(id); };
+  const decLiters = id => { const ls = litLines(id).sort((a, b) => a.at - b.at), last = ls[ls.length - 1]; if(!last) return;
+    const k = id + ':L' + last.liters; if(last.qty > 1) last.qty--; else CART.lines.delete(k); haptic(); updRow(id); };
+  const setMode = on => { togoMode = on; d.querySelectorAll('[data-md]').forEach(b => b.classList.toggle('on', (b.dataset.md === '1') === on)); d.querySelector('#oTg').classList.toggle('hidden', !on || TOGO_ONLY); d.classList.toggle('togo', on);
+    Object.keys(byId).forEach(id => updRow(id)); haptic(); };
   d.addEventListener('click', e => {
     const t = e.target;
     if(t.closest('#oClose')){ closeOrder(false); return; }
+    const md = t.closest('[data-md]'); if(md){ setMode(md.dataset.md === '1'); return; }
     const sb = t.closest('[data-os]'); if(sb){ const h = d.querySelector('#os-' + sb.dataset.os); list.scrollTo({top:h.offsetTop - 6, behavior:'smooth'}); d.querySelectorAll('[data-os]').forEach(x => x.classList.toggle('on', x === sb)); return; }
     const rw = t.closest('[data-mi]'); if(!rw) return;
-    const id = rw.dataset.mi, it0 = findItem(id), ln = CART.lines.get(String(id));
+    const id = rw.dataset.mi, it0 = findItem(id), ln = CART.lines.get(keyOf(id));
+    if(it0.per_liter){ if(t.closest('[data-dec]')) return decLiters(id); if(t.closest('[data-inc]') || t.closest('.o-add')) return litersSheet(it0, l => addLiters(id, l)); return; }
     if(t.closest('[data-dec]')) return setQty(id, (ln ? ln.qty : 0) - 1);
     if(t.closest('[data-inc]') || t.closest('.o-add')){
       if(!ln && (it0.price_from || it0.price_max != null)) return askPrice(it0, p => setQty(id, 1, p, p !== +it0.price));
@@ -1471,9 +1550,11 @@ async function openOrder(it, existing){
   list.addEventListener('scroll', () => { let cur = null; list.querySelectorAll('.o-sec:not(.hidden)').forEach(s => { if(s.offsetTop - list.scrollTop < 60) cur = s.dataset.sec; });
     if(cur){ d.querySelectorAll('[data-os]').forEach(x => { const on = x.dataset.os === cur; if(on && !x.classList.contains('on')) x.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'}); x.classList.toggle('on', on); }); } }, {passive:true});
   d.querySelector('#oSubmit').onclick = async () => {
-    const items = [...CART.lines.values()].map(l => ({menu_item_id:l.id, qty:l.qty, ...(l.custom ? {price:l.price} : {})}));
+    const items = [...CART.lines.values()].map(l => ({menu_item_id:l.id, qty:l.qty, ...(l.custom ? {price:l.price} : {}), ...(l.togo ? {togo:true} : {}), ...(l.liters ? {liters:l.liters} : {})}));
     if(!items.length) return;
-    try{ const ord = await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}); closeOrder(true); toast(existing ? 'Добавлено в заказ ✓' : 'Заказ принят ✓'); await refreshHall(); tableSheet(it, ord); }
+    try{ const ord = TOGO_ONLY ? await rpc('togo_add', {p_code:PIN, p_order_id:it.order_id || null, p_items:items}) : await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items});
+      if(TOGO_ONLY){ it.order_id = ord.id; it.id = 'to' + ord.id; it.label = ord.table_label || it.label; }
+      closeOrder(true); toast(existing ? 'Добавлено в заказ ✓' : TOGO_ONLY ? `${ord.table_label} — принят ✓` : 'Заказ принят ✓'); await refreshHall(); tableSheet(it, ord); }
     catch(e){ if(String(e.message) === 'closed'){ closeOrder(true); return showRest(e.details || ME); } toast(errText(e)); }
   };
 }
@@ -1491,6 +1572,19 @@ function askPrice(item, cb){
   const inp = d.querySelector('#pPrice'); setTimeout(() => { inp.focus(); inp.select(); }, 350);
   d.querySelector('#pOk').onclick = () => { const v = parseInt(inp.value.replace(/\D/g,''), 10);
     if(!(v >= lo) || (hi && v > hi)){ toast(hi ? `От ${tg(lo)} до ${tg(hi)}` : `Не меньше ${tg(lo)}`); return; } d.close(); cb(v); };
+}
+
+function litersSheet(item, cb){
+  let v = 1; const price = +item.price;
+  const d = openSheet(`<h2>${esc(item.name)}</h2><p class="m">${tg(price)} за 1 литр — выберите объём</p>
+    <div class="ltr"><button class="press" data-ld="-" aria-label="Меньше">${ICON.minus}</button><div><b id="ltV"></b><small id="ltP"></small></div><button class="press" data-ld="+" aria-label="Больше">${ICON.plus}</button></div>
+    <div class="lch">${[1, 1.5, 2, 3, 5, 10].map(x => `<button class="pill" data-lv="${x}">${fmtL(x)} л</button>`).join('')}</div>
+    <div style="margin-top:18px"><button class="cta" id="ltOk">Добавить<span class="ic">${ICON.plus}</span></button></div>`);
+  const upd = () => { d.querySelector('#ltV').textContent = fmtL(v) + ' л'; d.querySelector('#ltP').textContent = tg(v * price); d.querySelectorAll('[data-lv]').forEach(b => b.classList.toggle('on', +b.dataset.lv === v)); };
+  d.querySelectorAll('[data-ld]').forEach(b => b.onclick = () => { v = Math.min(10, Math.max(1, v + (b.dataset.ld === '+' ? .5 : -.5))); haptic(); upd(); });
+  d.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { v = +b.dataset.lv; haptic(); upd(); });
+  d.querySelector('#ltOk').onclick = () => { d.close(); cb(v); };
+  upd();
 }
 
 /* ----- Админ: заказы, оставшиеся без оплаты после закрытия ----- */
@@ -1592,7 +1686,7 @@ function prGo(){
   rpc('prank_done', {p_code:PIN}, true).catch(() => {});
   try{ prSound(); }catch(e){}
   try{ navigator.vibrate && navigator.vibrate([500, 80, 500, 80, 900]); }catch(e){}
-  document.querySelectorAll('dialog[open]').forEach(d => { try{ d.close(); }catch(e){} });
+  document.querySelectorAll('.sheet').forEach(d => { try{ d.close(); }catch(e){} });
   const el = document.createElement('div'); el.id = 'scream';
   el.innerHTML = `<div class="sf"><svg class="sv" viewBox="0 0 400 600" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
 <defs>
@@ -1731,7 +1825,7 @@ function waitersHTML(){ return hbars((DASH ? DASH.waiters : []).map(x => ({name:
 function activeHTML(){
   const l = (HALL ? HALL.orders : []).slice().sort((a, b) => new Date(a.opened_at) - new Date(b.opened_at)), t = allTables();
   if(!l.length) return '<div class="dempty">Все столы свободны</div>';
-  return `<div class="nl flat">${l.map(o => { const it = t.find(i => i.id === o.table_id) || {label:'?'}; return `<button class="nr" data-tbl="${o.table_id}"><span class="tno st-${o.status}">${tbadgeHTML(it)}</span><div class="t"><b>${esc(tname(it.label))}${+o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}${+o.removals ? ' · <span style="color:var(--red)">запрос на удаление</span>' : ''}</small></div><span class="q" style="color:${o.status === 'open' ? 'var(--red)' : 'var(--green)'}">${tg(o.total)}</span></button>`; }).join('')}</div>`;
+  return `<div class="nl flat">${l.map(o => { const it = o.takeaway ? togoIt(o) : (t.find(i => i.id === o.table_id) || {label:'?'}); return `<button class="nr" ${o.takeaway ? `data-to="${o.id}"` : `data-tbl="${o.table_id}"`}><span class="tno st-${o.status}">${tbadgeHTML(it)}</span><div class="t"><b>${esc(tname(it.label))}${+o.pending ? ` <span class="cook">готовится ${o.pending}</span>` : ''}</b><small>${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}${+o.removals ? ' · <span style="color:var(--red)">запрос на удаление</span>' : ''}</small></div><span class="q" style="color:${o.status === 'open' ? 'var(--red)' : 'var(--green)'}">${tg(o.total)}</span></button>`; }).join('')}</div>`;
 }
 function refreshDashParts(){
   const set = (id, html) => { const el = document.getElementById(id); if(el) el.innerHTML = html; };
@@ -1792,12 +1886,12 @@ async function vOrders(anim){
 async function orderDetail(id){
   let o; try{ o = await rpc('admin_order', {p_pin:PIN, p_id:id}); }catch(e){ toast(errText(e)); return; }
   if(!o) return;
-  const s = OST[o.status] || [o.status, 'free'], it = allTables().find(i => i.id === o.table_id);
+  const s = OST[o.status] || [o.status, 'free'], it = o.takeaway ? togoIt(o) : allTables().find(i => i.id === o.table_id);
   const d = openSheet(`<div class="tsh"><span class="tno tno-big st-${['open','paid'].includes(o.status) ? o.status : 'free'}">${it ? tbadgeHTML(it) : esc(o.table_label || '?')}</span><div><h2>${esc(tname(o.table_label))} <span>· №${o.id}</span></h2><span class="chip ${s[1]}">${s[0]}${o.pay_method ? ' · ' + PM[o.pay_method] : ''}</span></div></div>
     <div class="tl"><span>Открыт <b>${hhmm(o.opened_at)}</b></span>${o.paid_at ? `<span>Оплачен <b>${hhmm(o.paid_at)}</b></span>` : ''}${o.closed_at ? `<span>Закрыт <b>${hhmm(o.closed_at)}</b></span>` : ''}${o.waiter_name ? `<span>Официант <b>${esc(o.waiter_name)}</b></span>` : ''}</div>
     <div class="nl">${o.items.map(i => `<div class="nr"><div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)} · ${esc(i.added_by || '')} ${hhmm(i.added_at)}${i.served_at ? ' · подано ' + hhmm(i.served_at) : ' · готовится'}</small></div><span class="q">${tg(i.qty*i.price)}</span></div>`).join('') || '<div class="dempty">Позиций нет</div>'}</div>
     ${o.removed && o.removed.length ? `<div class="grp-h"><span>Удалено · ${o.removed.length}</span></div><div class="nl">${o.removed.map(i => `<div class="nr"><div class="t"><b style="text-decoration:line-through;color:var(--mut)">${esc(i.name)} × ${i.qty}</b><small>${i.reason ? '«' + esc(i.reason) + '» · ' : ''}${i.removed_at ? hhmm(i.removed_at) : ''}</small></div><span class="q" style="color:var(--mut)">${tg(i.qty*i.price)}</span></div>`).join('')}</div>` : ''}
-    <div class="bill"><div class="r"><span>Подытог</span><span>${tg(o.subtotal)}</span></div><div class="r"><span>Обслуживание ${fmt(o.service_pct)}%</span><span>${tg(o.service)}</span></div><div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>
+    ${billHTML(o)}
     ${['open','paid'].includes(o.status) && it ? `<button class="cta" id="odOpen">Открыть стол<span class="ic">${ICON.arrow}</span></button>` : o.status === 'unpaid' ? `<button class="cta" id="odUnpaid">Проверить без оплаты<span class="ic">${ICON.arrow}</span></button>` : ''}`);
   const a = d.querySelector('#odOpen'); if(a) a.onclick = () => { d.close(); setTimeout(() => openTable(it), 200); };
   const u = d.querySelector('#odUnpaid'); if(u) u.onclick = () => { d.close(); setTimeout(unpaidSheet, 200); };
@@ -2196,6 +2290,8 @@ $('#view').addEventListener('click',async e=>{
   if(t.closest('#hallRemoval')){ removalSheet(); return; }
   const of=t.closest('[data-of]'); if(of){ OFILTER=of.dataset.of; render(false); return; }
   const orw=t.closest('[data-ord]'); if(orw){ orderDetail(+orw.dataset.ord); return; }
+  if(t.closest('[data-togo]')){ haptic(); togoSheet(); return; }
+  const tob=t.closest('[data-to]'); if(tob){ const o=togoOrders().find(x=>String(x.id)===tob.dataset.to); if(o){ haptic(); openTable(togoIt(o)); } return; }
   const rmb=t.closest('[data-room]'); if(rmb){ const it=allTables().find(i=>String(i.id)===rmb.dataset.room); if(it){ haptic(); openTable(it); } return; }
   if(t.closest('#vRot')){ if(VP){ VP.rot = VP.rot ? 0 : 90; store.set('sultan_floor_rot', String(VP.rot)); VP.fit(); haptic(); } return; }
   const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
