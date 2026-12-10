@@ -626,7 +626,9 @@ const KINDS = {
   zone:         {n:'Зона',            w:400, h:300, layer:0, label:'Кухня', named:1},
   text:         {n:'Надпись',         w:200, h:50,  layer:4, label:'Текст', named:1}
 };
-const PALETTE = ['table_round','table_square','table_rect','booth','sofa','sofa_corner','bar','stool','wall','door','window','column','plant','zone','text'];
+const PALETTE_EXTRA = {plain: {kind:'table_square', n:'Стол', preset:{chairs:''}}};
+const palEntry = key => PALETTE_EXTRA[key] || {kind:key, n:(KINDS[key]||{}).n, preset:{}};
+const PALETTE = ['plain','table_round','table_square','table_rect','booth','sofa','sofa_corner','bar','stool','wall','door','window','column','plant','zone','text'];
 const SNAP = 10, ROT_SNAP = 15;
 const FP_DEFS = '<filter id="fpS" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".10"/></filter>';
 Object.assign(ICON, {
@@ -842,9 +844,9 @@ function nextLabel(kind){
   if(kind === 'booth'){ const n = all.filter(i => i.kind === 'booth').map(i => parseInt(String(i.label||'').replace(/\D/g,'')) || 0); return 'К' + (Math.max(0, ...n) + 1); }
   const n = all.filter(i => isTable(i) && i.kind !== 'booth').map(i => parseInt(i.label) || 0); return String(Math.max(0, ...n) + 1);
 }
-function edAdd(kind){
-  const K = KINDS[kind]; edPush(); const c = ED.plan.center();
-  const it = {id:tmpId(), kind, label: K.table ? nextLabel(kind) : (K.label || ''), seats: K.seats || null, x:rnd(c.x, SNAP), y:rnd(c.y, SNAP), w:K.w, h:K.h, r:0};
+function edAdd(key){
+  const E = palEntry(key), kind = E.kind, K = KINDS[kind]; edPush(); const c = ED.plan.center();
+  const it = {id:tmpId(), kind, label: K.table ? nextLabel(kind) : (K.label || ''), seats: K.seats || null, x:rnd(c.x, SNAP), y:rnd(c.y, SNAP), w:K.w, h:K.h, r:0, ...E.preset};
   edItems().push(it); ED.sel = String(it.id); edChanged(); edPanel(); ED.plan.draw(); haptic();
 }
 function edDelete(){ const it = edSel(); if(!it) return; edPush(); ED.zones[ED.zi].items = edItems().filter(i => i !== it); ED.sel = null; edChanged(); edPanel(); ED.plan.draw(); }
@@ -863,8 +865,9 @@ function edZones(){
   const el = document.getElementById('edZones'); if(!el) return;
   el.innerHTML = ED.zones.map((z, i) => `<button class="pill ${i===ED.zi?'on':''}" data-ez="${i}">${esc(z.name)}${i===ED.zi?' ···':''}</button>`).join('') + `<button class="pill" data-ez="new">+ Зал</button>`;
 }
-function tileSVG(kind){
-  const K = KINDS[kind], m = K.table ? 42 : 12, it = {id:'', kind, label: K.table ? (kind==='booth'?'К1':'1') : (K.label||''), seats:K.seats, x:0, y:0, w:K.w, h:K.h, r:0};
+function tileSVG(key){
+  const E = palEntry(key), kind = E.kind, K = KINDS[kind], it = {id:'', kind, label: K.table ? (kind==='booth'?'К1':'1') : (K.label||''), seats:K.seats, x:0, y:0, w:K.w, h:K.h, r:0, ...E.preset};
+  const m = K.table && it.chairs !== '' ? 42 : 12;
   const vw = Math.max(K.w + 2*m, (K.h + 2*m)*1.3), vh = vw/1.3;
   return `<svg class="fpx" viewBox="${-vw/2} ${-vh/2} ${vw} ${vh}">${itemSVG(it)}</svg>`;
 }
@@ -872,7 +875,7 @@ function edPanel(){
   const el = document.getElementById('edPanel'); if(!el) return;
   const it = edSel();
   if(!it){
-    el.innerHTML = `<h4><span>Добавить на план</span><span>${esc(ED.zones[ED.zi].name)}</span></h4><div class="pal">${PALETTE.map(k => `<button data-add="${k}">${tileSVG(k)}${esc(KINDS[k].n)}</button>`).join('')}</div>`;
+    el.innerHTML = `<h4><span>Добавить на план</span><span>${esc(ED.zones[ED.zi].name)}</span></h4><div class="pal">${PALETTE.map(k => `<button data-add="${k}">${tileSVG(k)}${esc(palEntry(k).n)}</button>`).join('')}</div>`;
     return;
   }
   const K = KINDS[it.kind] || KINDS.text, named = K.table || K.named;
