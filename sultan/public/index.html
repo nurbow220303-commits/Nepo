@@ -166,10 +166,10 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 nav{position:fixed;left:50%;bottom:calc(16px + var(--safe-b));transform:translateX(-50%);z-index:6;display:flex;gap:4px;padding:6px;border-radius:999px;
   background:rgba(17,17,17,.86);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
   box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.1)}
-nav button{height:56px;min-width:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:0;color:#bdbdb8;padding:0 16px;transition:background .45s var(--ease),color .3s,padding .45s var(--ease),gap .45s var(--ease)}
+nav button{height:54px;min-width:50px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:0;color:#bdbdb8;padding:0 13px;transition:background .45s var(--ease),color .3s,padding .45s var(--ease),gap .45s var(--ease)}
 nav button svg{width:23px;height:23px;flex:none}
-nav button span{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:15px;transition:max-width .45s var(--ease),opacity .3s;opacity:0}
-nav button.on{background:#fff;color:var(--ink);gap:9px;padding:0 22px 0 18px}
+nav button span{max-width:0;overflow:hidden;white-space:nowrap;font-weight:700;font-size:14.5px;transition:max-width .45s var(--ease),opacity .3s;opacity:0}
+nav button.on{background:#fff;color:var(--ink);gap:8px;padding:0 18px 0 15px}
 nav button.on span{max-width:110px;opacity:1}
 nav button:not(.on){background:rgba(255,255,255,.06)}
 
@@ -228,6 +228,75 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 @keyframes sp{to{transform:rotate(360deg)}}
 .empty{text-align:center;color:var(--mut);padding:50px 10px;font-weight:600}
 .muted{color:var(--mut);font-size:14px;font-weight:600}
+/* ---------- floor plan ---------- */
+.fp{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbfbfa;cursor:default}
+.fpx .tb{fill:#fff;stroke:#d6d6d1;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.fpx .ch{fill:#ecebe6;stroke:#d3d2cc;stroke-width:1px;vector-effect:non-scaling-stroke}
+.fpx .sofa{fill:#e6e1d8}
+.fpx .sofa2{fill:#d6cfc2}
+.fpx .bar{fill:#1d1d1b}
+.fpx .wall{fill:#2a2a28}
+.fpx .win{fill:#dbeaf8;stroke:#8db4da;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.fpx .col{fill:#c9c9c4}
+.fpx .pl1{fill:#dcebdc}
+.fpx .pl2{fill:#8cc29a}
+.fpx .zone{fill:rgba(17,17,17,.025);stroke:#c4c4bf;stroke-width:1.5px;stroke-dasharray:7 6;vector-effect:non-scaling-stroke}
+.fpx .door{fill:none;stroke:#2a2a28;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.fpx .arc{fill:none;stroke:#a3a39e;stroke-width:1.2px;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.fpx text{font-family:Manrope,-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;fill:#111;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fpx text.w{fill:#fff}
+.fpx text.z{fill:#9b9b97;text-anchor:start;font-weight:700;dominant-baseline:hanging}
+.fpx .selo{fill:none;stroke:#0d99ff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.fpx .hd{fill:#fff;stroke:#0d99ff;stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.fp-card{position:relative;height:calc(100vh - 430px);height:calc(100dvh - 430px);min-height:280px;background:#fbfbfa;border-radius:var(--r-xl);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.fp-empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:30px}
+.fp-empty b{display:block;font-size:19px;letter-spacing:-.02em;margin-bottom:6px}
+
+/* editor */
+.ed{position:fixed;inset:0;z-index:12;background:#fbfbfa;display:flex;flex-direction:column;animation:fade .3s var(--ease)}
+.ed-top{display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 14px 8px}
+.ed-top .circ{width:44px;height:44px}
+.ed-top .circ svg{width:19px;height:19px}
+.ed-top .circ:disabled{opacity:.35}
+.ed-top .ttl{flex:1;min-width:0}
+.ed-top .ttl b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.ed-top .ttl small{display:block;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-save{height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;flex:none;transition:transform .25s var(--spring)}
+.ed-save:active{transform:scale(.95)}
+.ed-save.dirty::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-left:8px;vertical-align:1px}
+.ed-zones{display:flex;gap:8px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+.ed-zones::-webkit-scrollbar{display:none}
+.ed-zones .pill{padding:9px 14px;font-size:13.5px}
+.ed-canvas{position:relative;flex:1;min-height:0;border-top:1px solid var(--line)}
+.ed-tools{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:1}
+.ed-tools button{width:42px;height:42px;border-radius:14px;background:#fff;box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;transition:background .25s,color .25s,transform .25s var(--spring)}
+.ed-tools button:active{transform:scale(.9)}
+.ed-tools button svg{width:19px;height:19px}
+.ed-tools button.on{background:var(--ink);color:#fff}
+.ed-ruler{position:absolute;left:14px;bottom:12px;font-size:11px;font-weight:700;color:var(--mut);pointer-events:none}
+.ed-ruler i{display:block;height:6px;border:1.5px solid var(--mut2);border-top:0;margin-top:3px}
+.ed-panel{background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.08);padding:14px 0 calc(14px + var(--safe-b))}
+.ed-panel h4{font-size:13px;color:var(--mut);font-weight:700;margin:0 18px 10px;display:flex;justify-content:space-between;align-items:center}
+.ed-panel h4 button{color:var(--ink);font-weight:800;font-size:14px;padding:4px 2px}
+.pal{display:flex;gap:10px;overflow-x:auto;padding:2px 18px 4px;scrollbar-width:none}
+.pal::-webkit-scrollbar{display:none}
+.pal button{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:var(--ink2);text-align:center;line-height:1.15;transition:transform .25s var(--spring)}
+.pal button:active{transform:scale(.92)}
+.pal svg{width:80px;height:62px;background:var(--bg);border-radius:16px;padding:7px}
+.props{padding:0 18px;display:grid;gap:10px;animation:rise .35s var(--ease) both}
+.props .row{display:flex;gap:8px;align-items:flex-end}
+.props .f{flex:1;min-width:0}
+.props input{height:46px;padding:0 14px;box-shadow:none;background:var(--bg);border-radius:14px}
+.props label{margin:0 0 5px 4px;font-size:12px}
+.props .mini{width:46px;height:46px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .25s var(--spring)}
+.props .mini:active{transform:scale(.88)}
+.props .mini svg{width:18px;height:18px}
+.props .seats{display:flex;align-items:center;gap:6px}
+.props .seats b{min-width:26px;text-align:center;font-size:18px;font-weight:800}
+.props .act{flex:1;height:46px;border-radius:14px;background:var(--bg);font-weight:700;font-size:14px;text-align:center;transition:transform .25s var(--spring)}
+.props .act:active{transform:scale(.95)}
+.props .act.del{color:var(--red)}
+.props .deg{font-weight:800;font-size:14px;min-width:44px;text-align:center;align-self:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -259,6 +328,7 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
   <button data-tab="count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg><span>Пересчёт</span></button>
   <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>История</span></button>
   <button data-tab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H10a2 2 0 012 2v14a2 2 0 00-2-2H4z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H14a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></svg><span>Меню</span></button>
+  <button data-tab="floor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 10.5h7v10M14 3.5V10h6.5"/></svg><span>Зал</span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -430,7 +500,7 @@ function render(anim){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   $('#saveBar').classList.toggle('off', tab!=='count');
   $('#sub').textContent = S.last_session ? 'Пересчёт · ' + new Date(S.last_session.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) : 'Sultan Cafe · склад';
-  ({stock:vStock, count:vCount, history:vHistory, menu:vMenu})[tab](anim);
+  ({stock:vStock, count:vCount, history:vHistory, menu:vMenu, floor:vFloor})[tab](anim);
 }
 function keepFocus(fn){ const a=document.activeElement; const id=a&&a.id; const pos=a&&a.selectionStart; fn(); if(id){ const n=document.getElementById(id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos);}catch(e){} } } }
 function searchHTML(){
@@ -533,6 +603,403 @@ async function vMenu(anim){
       return `<button class="nr" data-msec="${x.id}" style="--i:${Math.min(k,16)}"><span class="ico">${mIcon(x.name)}</span><div class="t"><b>${esc(x.name)}</b><small>${pos(x.items.length)}</small></div><span class="muted" style="white-space:nowrap">${Math.min(...ps)===mx?(x.items.some(i=>i.price_from)?'от '+tg(mx):tg(mx)):`${fmt(Math.min(...ps))}–${tg(mx)}`}</span><span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>`, anim);
 }
 function menuSearch(){ return `<div class="searchrow"><div class="inp">${ICON.search}<input id="q" type="search" placeholder="Поиск" value="${esc(query)}" autocomplete="off"></div></div>`; }
+
+/* ----- Зал: план и редактор ----- */
+// Units: centimetres. x,y = centre of the element; w,h = size; r = rotation in degrees.
+const KINDS = {
+  table_round:  {n:'Круглый стол',    w:90,  h:90,  seats:4, table:1, layer:3, round:1},
+  table_square: {n:'Квадратный стол', w:80,  h:80,  seats:4, table:1, layer:3},
+  table_rect:   {n:'Длинный стол',    w:160, h:80,  seats:6, table:1, layer:3},
+  booth:        {n:'Кабинка',         w:200, h:170, seats:6, table:1, layer:3},
+  bar:          {n:'Бар-стойка',      w:300, h:60,  layer:2, label:'Бар', named:1},
+  stool:        {n:'Барный стул',     w:40,  h:40,  layer:2, round:1},
+  sofa:         {n:'Диван',           w:180, h:70,  layer:2, named:1},
+  wall:         {n:'Стена',           w:300, h:15,  layer:1},
+  door:         {n:'Дверь',           w:90,  h:90,  layer:1},
+  window:       {n:'Окно',            w:150, h:15,  layer:1},
+  column:       {n:'Колонна',         w:40,  h:40,  layer:1},
+  plant:        {n:'Растение',        w:50,  h:50,  layer:2, round:1},
+  zone:         {n:'Зона',            w:400, h:300, layer:0, label:'Кухня', named:1},
+  text:         {n:'Надпись',         w:200, h:50,  layer:4, label:'Текст', named:1}
+};
+const PALETTE = ['table_round','table_square','table_rect','booth','bar','stool','sofa','wall','door','window','column','plant','zone','text'];
+const SNAP = 10, ROT_SNAP = 15;
+const FP_DEFS = '<filter id="fpS" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".10"/></filter>';
+Object.assign(ICON, {
+  floor: sv('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 10.5h7v10M14 3.5V10h6.5"/>'),
+  edit: sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
+  undo: sv('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>'),
+  redo: sv('<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>'),
+  x: sv('<path d="M6 6l12 12M18 6L6 18"/>', 2),
+  fit: sv('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>'),
+  magnet: sv('<path d="M6 4v8a6 6 0 0012 0V4"/><path d="M6 8h4M14 8h4M10 4v8a2 2 0 004 0V4"/>'),
+  rotL: sv('<path d="M4 4v6h6"/><path d="M4.5 10A8 8 0 1112 20"/>'),
+  rotR: sv('<path d="M20 4v6h-6"/><path d="M19.5 10A8 8 0 1012 20"/>')
+});
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (v, step) => Math.round(v / step) * step;
+const isTable = it => !!(KINDS[it.kind] && KINDS[it.kind].table);
+
+// chairs around a table, laid out like a real hall
+function chairsSVG(it){
+  const n = Math.max(0, it.seats|0), w = +it.w, h = +it.h;
+  if(!n || it.kind === 'booth') return '';
+  const ch = 22, gap = 9; let out = '';
+  if(it.kind === 'table_round'){
+    const R = Math.max(w, h)/2 + gap + ch/2, cw = Math.min(34, (2*Math.PI*R)/n - 6);
+    for(let i=0;i<n;i++){ const a = i/n*2*Math.PI - Math.PI/2;
+      out += `<rect class="ch" x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="8" transform="translate(${(R*Math.cos(a)).toFixed(1)} ${(R*Math.sin(a)).toFixed(1)}) rotate(${(a*180/Math.PI+90).toFixed(1)})"/>`; }
+    return out;
+  }
+  // fill the long sides first (in pairs), then the short sides, then overflow round-robin
+  const longH = w >= h, L = longH ? w : h, S = longH ? h : w;
+  const capL = Math.max(1, Math.floor(L/55)), capS = Math.max(1, Math.floor(S/55));
+  const sides = longH ? {l1:0, l2:2, s1:1, s2:3} : {l1:1, l2:3, s1:0, s2:2};
+  const order = [];
+  for(let i=0;i<capL;i++) order.push(sides.l1, sides.l2);
+  for(let i=0;i<capS;i++) order.push(sides.s1, sides.s2);
+  const cnt = [0,0,0,0];
+  for(let i=0;i<n;i++) cnt[order[i % order.length]]++;
+  const place = (side, k, c) => {
+    const len = side%2===0 ? w : h, cw = Math.min(34, len/c - 6), t = -len/2 + (k+.5)*len/c;
+    const [x,y,rot] = side===0 ? [t, -h/2-gap-ch/2, 0] : side===1 ? [w/2+gap+ch/2, t, 90] : side===2 ? [t, h/2+gap+ch/2, 180] : [-w/2-gap-ch/2, t, 270];
+    return `<rect class="ch" x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="8" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"/>`;
+  };
+  cnt.forEach((c, side) => { for(let k=0;k<c;k++) out += place(side, k, c); });
+  return out;
+}
+function itemSVG(it){
+  const K = KINDS[it.kind] || KINDS.text, w = +it.w, h = +it.h, r = +it.r || 0;
+  const up = (x, y) => `transform="rotate(${-r} ${x} ${y})"`;
+  const label = (txt, x, y, fs, cls) => txt ? `<text${cls?` class="${cls}"`:''} x="${x}" y="${y}" font-size="${fs.toFixed(1)}" ${up(x,y)}>${esc(txt)}</text>` : '';
+  const tfs = clamp(Math.min(w, h)*0.34, 16, 40);
+  let b = '';
+  switch(it.kind){
+    case 'table_round': b = chairsSVG(it) + `<circle class="tb" r="${w/2}" filter="url(#fpS)"/>` + label(it.label, 0, 0, tfs); break;
+    case 'table_square': case 'table_rect': b = chairsSVG(it) + `<rect class="tb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" filter="url(#fpS)"/>` + label(it.label, 0, 0, tfs); break;
+    case 'booth': { const t = Math.min(32, w/4, h/3), tx = -w/2+t+10, ty = -h/2+t+10, tw = Math.max(20, w-2*t-20), th = Math.max(20, h-t-36);
+      b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="10"/><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="10"/><rect class="sofa" x="${w/2-t}" y="${-h/2}" width="${t}" height="${h}" rx="10"/></g>`
+        + `<rect class="tb" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8"/>` + label(it.label, tx+tw/2, ty+th/2, clamp(Math.min(tw,th)*0.38, 16, 38)); break; }
+    case 'sofa': b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2" x="${-w/2+6}" y="${-h/2+5}" width="${w-12}" height="${Math.min(20,h/3)}" rx="8"/></g>` + label(it.label, 0, 6, clamp(h*0.28, 12, 26)); break;
+    case 'bar': b = `<rect class="bar" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" filter="url(#fpS)"/>` + label(it.label, 0, 0, clamp(h*0.42, 14, 36), 'w'); break;
+    case 'stool': b = `<circle class="tb" r="${w/2}" filter="url(#fpS)"/><circle class="ch" r="${w/4}"/>`; break;
+    case 'wall': b = `<rect class="wall" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2"/>`; break;
+    case 'window': b = `<rect class="win" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/><line class="win" x1="${-w/2}" y1="0" x2="${w/2}" y2="0"/>`; break;
+    case 'door': b = `<line class="door" x1="${-w/2}" y1="${h/2}" x2="${-w/2}" y2="${h/2-w}"/><path class="arc" d="M${-w/2} ${h/2-w} A${w} ${w} 0 0 1 ${w/2} ${h/2}"/><line class="arc" x1="${-w/2}" y1="${h/2}" x2="${w/2}" y2="${h/2}"/>`; break;
+    case 'column': b = `<rect class="col" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4"/>`; break;
+    case 'plant': b = `<circle class="pl1" r="${w/2}"/><circle class="pl2" r="${w/4}" cx="${-w/8}" cy="${-w/10}"/><circle class="pl2" r="${w/5}" cx="${w/6}" cy="${w/8}"/>`; break;
+    case 'zone': b = `<rect class="zone" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="16"/>` + (it.label?`<text class="z" x="${-w/2+16}" y="${-h/2+14}" font-size="${clamp(Math.min(w,h)*0.08, 14, 30).toFixed(1)}">${esc(it.label)}</text>`:''); break;
+    default: b = label(it.label || 'Текст', 0, 0, clamp(h*0.55, 12, 60));
+  }
+  return `<g data-id="${esc(it.id)}" transform="translate(${(+it.x).toFixed(1)} ${(+it.y).toFixed(1)}) rotate(${r})"><rect x="${-w/2-6}" y="${-h/2-6}" width="${w+12}" height="${h+12}" fill="transparent"/>${b}</g>`;
+}
+function selSVG(it, s){
+  if(!it) return '';
+  const w = +it.w, h = +it.h, hs = 11/s, hit = 22/s, ry = -h/2 - 28/s;
+  const cs = [['tl',-w/2,-h/2],['tr',w/2,-h/2],['bl',-w/2,h/2],['br',w/2,h/2]];
+  return `<g transform="translate(${it.x} ${it.y}) rotate(${+it.r||0})"><rect class="selo" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/><line class="selo" x1="0" y1="${-h/2}" x2="0" y2="${ry}"/>`
+    + `<circle data-h="rot" cx="0" cy="${ry}" r="${hit}" fill="transparent"/><circle class="hd" data-h="rot" cx="0" cy="${ry}" r="${8/s}"/>`
+    + cs.map(([k,x,y]) => `<circle data-h="${k}" cx="${x}" cy="${y}" r="${hit}" fill="transparent"/><rect class="hd" data-h="${k}" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}" rx="${2/s}"/>`).join('') + '</g>';
+}
+function extent(it){
+  const a = (+it.r||0)*Math.PI/180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), m = isTable(it) ? 36 : 0;
+  return {hw: (it.w*c + it.h*s)/2 + m, hh: (it.w*s + it.h*c)/2 + m};
+}
+const byLayer = (a, b) => ((KINDS[a.kind]||KINDS.text).layer - (KINDS[b.kind]||KINDS.text).layer);
+
+// Canvas: pan, pinch-zoom, wheel; in edit mode also select / move / resize / rotate.
+function Plan(svg, o){
+  const P = {svg, o, v:{s:.35, tx:0, ty:0}, ptrs:new Map(), mode:null};
+  svg.innerHTML = `<defs>${FP_DEFS}</defs><g class="world"></g>`;
+  const g = svg.querySelector('.world');
+  P.size = () => { const r = svg.getBoundingClientRect(); return {w:r.width, h:r.height, l:r.left, t:r.top}; };
+  P.toW = (cx, cy) => { const z = P.size(); return {x:(cx - z.l - P.v.tx)/P.v.s, y:(cy - z.t - P.v.ty)/P.v.s}; };
+  P.center = () => { const z = P.size(); return {x:(z.w/2 - P.v.tx)/P.v.s, y:(z.h/2 - P.v.ty)/P.v.s}; };
+  P.zoomAt = (f, px, py) => { const s = clamp(P.v.s*f, .05, 4); P.v.tx = px - (px - P.v.tx)*s/P.v.s; P.v.ty = py - (py - P.v.ty)*s/P.v.s; P.v.s = s; P.raf(); };
+  P.zoom = f => { const z = P.size(); P.zoomAt(f, z.w/2, z.h/2); };
+  P.fit = () => {
+    const items = o.items(), z = P.size();
+    if(!items.length){ P.v.s = clamp(z.w/1200, .05, 4); P.v.tx = z.w/2; P.v.ty = z.h/2; return P.draw(); }
+    let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9;
+    items.forEach(i => { const e = extent(i); x0 = Math.min(x0, i.x-e.hw); x1 = Math.max(x1, i.x+e.hw); y0 = Math.min(y0, i.y-e.hh); y1 = Math.max(y1, i.y+e.hh); });
+    const pad = 36, s = clamp(Math.min((z.w-pad*2)/Math.max(1, x1-x0), (z.h-pad*2)/Math.max(1, y1-y0)), .05, 1.6);
+    P.v.s = s; P.v.tx = z.w/2 - (x0+x1)/2*s; P.v.ty = z.h/2 - (y0+y1)/2*s; P.draw();
+  };
+  P.draw = () => {
+    const {s, tx, ty} = P.v, z = P.size();
+    g.setAttribute('transform', `translate(${tx} ${ty}) scale(${s})`);
+    const step = 50*s >= 9 ? 50 : 100*s >= 9 ? 100 : 500;
+    g.innerHTML = `<pattern id="${o.gid}" x="${-step/2}" y="${-step/2}" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step/2}" cy="${step/2}" r="${1.3/s}" fill="#d2d2cd"/></pattern>`
+      + `<rect x="${-tx/s}" y="${-ty/s}" width="${z.w/s}" height="${z.h/s}" fill="url(#${o.gid})"/>`
+      + o.items().slice().sort(byLayer).map(itemSVG).join('') + (o.sel ? selSVG(o.sel(), s) : '');
+    o.after && o.after(P);
+  };
+  P.raf = () => { if(P._r) return; P._r = requestAnimationFrame(() => { P._r = 0; P.draw(); }); };
+  svg.addEventListener('pointerdown', e => {
+    try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+    P.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(P.ptrs.size === 2){
+      if(P.moved && P.mode && P.mode !== 'pan') o.end && o.end();
+      const [a, b] = [...P.ptrs.values()]; P.mode = 'pinch';
+      P.pz = {d:Math.hypot(a.x-b.x, a.y-b.y) || 1, s:P.v.s, w:P.toW((a.x+b.x)/2, (a.y+b.y)/2)}; return;
+    }
+    if(P.ptrs.size > 2) return;
+    const h = e.target.closest('[data-h]'), el = e.target.closest('[data-id]');
+    P.start = {x:e.clientX, y:e.clientY, w:P.toW(e.clientX, e.clientY), tx:P.v.tx, ty:P.v.ty}; P.moved = false; P.tapId = null;
+    if(o.edit && h && o.sel && o.sel()){ P.mode = h.dataset.h === 'rot' ? 'rot' : 'rs'; P.hk = h.dataset.h; P.orig = {...o.sel()}; }
+    else if(o.edit && el){ const id = el.dataset.id; if(!o.sel() || String(o.sel().id) !== id) o.select(id); P.mode = 'move'; P.orig = {...o.sel()}; }
+    else { P.mode = 'pan'; P.tapId = el ? el.dataset.id : null; }
+  });
+  svg.addEventListener('pointermove', e => {
+    if(!P.ptrs.has(e.pointerId)) return;
+    P.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(P.mode === 'pinch'){
+      if(P.ptrs.size !== 2) return;
+      const [a, b] = [...P.ptrs.values()], z = P.size(), s = clamp(P.pz.s*Math.hypot(a.x-b.x, a.y-b.y)/P.pz.d, .05, 4);
+      P.v.s = s; P.v.tx = (a.x+b.x)/2 - z.l - P.pz.w.x*s; P.v.ty = (a.y+b.y)/2 - z.t - P.pz.w.y*s; P.raf(); return;
+    }
+    if(!P.mode || P.mode === 'none') return;
+    const dx = e.clientX - P.start.x, dy = e.clientY - P.start.y;
+    if(!P.moved){ if(Math.hypot(dx, dy) < 4) return; P.moved = true; if(P.mode !== 'pan') o.begin && o.begin(); }
+    if(P.mode === 'pan'){ P.v.tx = P.start.tx + dx; P.v.ty = P.start.ty + dy; P.raf(); return; }
+    const it = o.sel(); if(!it) return;
+    const w = P.toW(e.clientX, e.clientY), sn = o.snap() ? SNAP : 1, O = P.orig;
+    if(P.mode === 'move'){ it.x = rnd(O.x + w.x - P.start.w.x, sn); it.y = rnd(O.y + w.y - P.start.w.y, sn); }
+    else if(P.mode === 'rot'){ let a = Math.atan2(w.y - it.y, w.x - it.x)*180/Math.PI + 90; a = o.snap() ? Math.round(a/ROT_SNAP)*ROT_SNAP : Math.round(a); it.r = ((a % 360) + 360) % 360; }
+    else if(P.mode === 'rs'){
+      const sx = P.hk.includes('r') ? 1 : -1, sy = P.hk.includes('b') ? 1 : -1, rad = (+O.r||0)*Math.PI/180, c = Math.cos(rad), s = Math.sin(rad);
+      const ax = O.x + (-sx*O.w/2)*c - (-sy*O.h/2)*s, ay = O.y + (-sx*O.w/2)*s + (-sy*O.h/2)*c;
+      const px = w.x - ax, py = w.y - ay, lx = px*c + py*s, ly = -px*s + py*c;
+      let nw = Math.max(10, rnd(sx*lx, sn)), nh = Math.max(10, rnd(sy*ly, sn));
+      if((KINDS[it.kind]||{}).round){ nw = nh = Math.max(nw, nh); }
+      it.w = nw; it.h = nh; it.x = ax + (sx*nw/2)*c - (sy*nh/2)*s; it.y = ay + (sx*nw/2)*s + (sy*nh/2)*c;
+    }
+    o.changing && o.changing(); P.raf();
+  });
+  const up = e => {
+    if(!P.ptrs.has(e.pointerId)) return;
+    P.ptrs.delete(e.pointerId);
+    if(P.mode === 'pinch' || P.mode === 'none'){ P.mode = P.ptrs.size ? 'none' : null; return; }
+    if(!P.moved){ if(P.mode === 'pan'){ if(P.tapId && o.tap) o.tap(P.tapId); else if(o.edit && !P.tapId) o.select(null); } }
+    else if(P.mode !== 'pan') o.end && o.end();
+    P.mode = null;
+  };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('wheel', e => { e.preventDefault(); const z = P.size();
+    if(e.ctrlKey || e.metaKey) P.zoomAt(Math.exp(-e.deltaY*0.01), e.clientX - z.l, e.clientY - z.t);
+    else { P.v.tx -= e.deltaX; P.v.ty -= e.deltaY; P.raf(); } }, {passive:false});
+  return P;
+}
+
+/* view mode */
+let FLOOR = null, ED = null, VP = null, VZ = 0;
+async function vFloor(anim){
+  if(!FLOOR){ try{ FLOOR = await rpc('get_floor', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
+  const zs = FLOOR.zones; if(VZ >= zs.length) VZ = 0;
+  const z = zs[VZ], its = z ? z.items : [];
+  const tabs = zs.flatMap(x => x.items).filter(isTable), seats = tabs.reduce((a, i) => a + (+i.seats || 0), 0);
+  setView(`<h1 class="h1">Зал</h1>
+    ${zs.length > 1 ? `<div class="seg">${zs.map((x, i) => `<button class="pill ${i===VZ?'on':''}" data-vz="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+    <div class="pmeta">${tabs.length ? `${plural(tabs.length,'стол','стола','столов')}<span class="dot"></span>${plural(seats,'место','места','мест')}` : 'План зала ещё не нарисован'}</div>
+    ${its.length ? `<div class="fp-card"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
+      : `<div class="fp-card fp-empty"><div><div class="ico" style="margin:0 auto 14px;width:58px;height:58px;border-radius:18px">${ICON.floor}</div><b>Нарисуйте план зала</b><p class="muted">Столы, кабинки, бар, стены — как в редакторе</p></div></div>`}
+    <button class="cta" id="editFloor">${its.length ? 'Редактировать план' : 'Открыть редактор'}<span class="ic">${ICON.edit}</span></button>`, anim);
+  VP = null;
+  if(its.length){
+    VP = Plan($('#vSvg'), {edit:false, gid:'gV', items:() => its,
+      tap: id => { const it = its.find(i => String(i.id) === String(id)); if(it && isTable(it)) tableSheet(it, z.name); }});
+    requestAnimationFrame(() => VP && VP.fit());
+  }
+}
+function tableSheet(it, zname){
+  openSheet(`<div style="text-align:center"><div class="qbig">${esc(it.label || '—')}</div><span class="qpill">${esc(KINDS[it.kind].n)}</span></div>
+    <div class="row2" style="margin-top:20px"><div class="stat"><b>${it.seats || '—'}</b><span>мест</span></div><div class="stat"><b style="font-size:18px">${esc(zname)}</b><span>зал</span></div></div>
+    <p class="muted" style="text-align:center;margin-top:16px">Следующий шаг — заказы и статус стола</p>`);
+}
+
+/* editor */
+let tmpN = 0;
+const tmpId = () => 'n' + (++tmpN) + Date.now().toString(36);
+const edItems = () => ED.zones[ED.zi].items;
+const edSel = () => ED.sel == null ? null : edItems().find(i => String(i.id) === ED.sel) || null;
+function edSnap(){ return JSON.stringify({zones:ED.zones, zi:ED.zi}); }
+function edPush(){ ED.undo.push(edSnap()); if(ED.undo.length > 120) ED.undo.shift(); ED.redo = []; edTop(); }
+function edChanged(){ ED.dirty = true; store.set('sultan_floor_draft', JSON.stringify({zones:ED.zones})); edTop(); edSyncProps(); }
+function edRestore(json){ const st = JSON.parse(json); ED.zones = st.zones; ED.zi = Math.min(st.zi, ED.zones.length-1); if(!edSel()) ED.sel = null; ED.dirty = true; store.set('sultan_floor_draft', JSON.stringify({zones:ED.zones})); edZones(); edPanel(); edTop(); ED.plan.draw(); }
+function edUndo(){ if(!ED.undo.length) return; ED.redo.push(edSnap()); edRestore(ED.undo.pop()); }
+function edRedo(){ if(!ED.redo.length) return; ED.undo.push(edSnap()); edRestore(ED.redo.pop()); }
+function nextLabel(kind){
+  const all = ED.zones.flatMap(z => z.items);
+  if(kind === 'booth'){ const n = all.filter(i => i.kind === 'booth').map(i => parseInt(String(i.label||'').replace(/\D/g,'')) || 0); return 'К' + (Math.max(0, ...n) + 1); }
+  const n = all.filter(i => isTable(i) && i.kind !== 'booth').map(i => parseInt(i.label) || 0); return String(Math.max(0, ...n) + 1);
+}
+function edAdd(kind){
+  const K = KINDS[kind]; edPush(); const c = ED.plan.center();
+  const it = {id:tmpId(), kind, label: K.table ? nextLabel(kind) : (K.label || ''), seats: K.seats || null, x:rnd(c.x, SNAP), y:rnd(c.y, SNAP), w:K.w, h:K.h, r:0};
+  edItems().push(it); ED.sel = String(it.id); edChanged(); edPanel(); ED.plan.draw(); haptic();
+}
+function edDelete(){ const it = edSel(); if(!it) return; edPush(); ED.zones[ED.zi].items = edItems().filter(i => i !== it); ED.sel = null; edChanged(); edPanel(); ED.plan.draw(); }
+function edDuplicate(){ const it = edSel(); if(!it) return; edPush();
+  const cp = {...it, id:tmpId(), x:it.x + 40, y:it.y + 40, label: isTable(it) ? nextLabel(it.kind) : it.label};
+  edItems().push(cp); ED.sel = String(cp.id); edChanged(); edPanel(); ED.plan.draw(); }
+function edRotate(d){ const it = edSel(); if(!it) return; edPush(); it.r = (((+it.r||0) + d) % 360 + 360) % 360; edChanged(); ED.plan.draw(); }
+function edSeats(d){ const it = edSel(); if(!it) return; edPush(); it.seats = clamp((it.seats|0) + d, 0, 30); edChanged(); ED.plan.draw(); const b = document.getElementById('pSeats'); if(b) b.textContent = it.seats; }
+function edTop(){
+  if(!ED) return; const u = document.getElementById('edUndo'), r = document.getElementById('edRedo'), s = document.getElementById('edSave'), st = document.getElementById('edState');
+  if(u) u.disabled = !ED.undo.length; if(r) r.disabled = !ED.redo.length;
+  if(s) s.classList.toggle('dirty', ED.dirty);
+  if(st){ const its = ED.zones.flatMap(z => z.items), t = its.filter(isTable); st.textContent = ED.dirty ? 'Не сохранено' : plural(t.length,'стол','стола','столов'); }
+}
+function edZones(){
+  const el = document.getElementById('edZones'); if(!el) return;
+  el.innerHTML = ED.zones.map((z, i) => `<button class="pill ${i===ED.zi?'on':''}" data-ez="${i}">${esc(z.name)}${i===ED.zi?' ···':''}</button>`).join('') + `<button class="pill" data-ez="new">+ Зал</button>`;
+}
+function tileSVG(kind){
+  const K = KINDS[kind], m = K.table ? 42 : 12, it = {id:'', kind, label: K.table ? (kind==='booth'?'К1':'1') : (K.label||''), seats:K.seats, x:0, y:0, w:K.w, h:K.h, r:0};
+  const vw = Math.max(K.w + 2*m, (K.h + 2*m)*1.3), vh = vw/1.3;
+  return `<svg class="fpx" viewBox="${-vw/2} ${-vh/2} ${vw} ${vh}">${itemSVG(it)}</svg>`;
+}
+function edPanel(){
+  const el = document.getElementById('edPanel'); if(!el) return;
+  const it = edSel();
+  if(!it){
+    el.innerHTML = `<h4><span>Добавить на план</span><span>${esc(ED.zones[ED.zi].name)}</span></h4><div class="pal">${PALETTE.map(k => `<button data-add="${k}">${tileSVG(k)}${esc(KINDS[k].n)}</button>`).join('')}</div>`;
+    return;
+  }
+  const K = KINDS[it.kind] || KINDS.text, named = K.table || K.named;
+  const sizeRow = K.round
+    ? `<div class="f"><label>Диаметр, см</label><input data-p="d" inputmode="numeric" value="${Math.round(it.w)}"></div>`
+    : `<div class="f"><label>${it.kind==='wall'||it.kind==='window'?'Длина':'Ширина'}, см</label><input data-p="w" inputmode="numeric" value="${Math.round(it.w)}"></div><div class="f"><label>${it.kind==='wall'||it.kind==='window'?'Толщина':'Глубина'}, см</label><input data-p="h" inputmode="numeric" value="${Math.round(it.h)}"></div>`;
+  el.innerHTML = `<h4><span>${esc(K.n)}</span><button id="pDone">Готово</button></h4><div class="props">
+    ${named || K.table ? `<div class="row">${named ? `<div class="f"><label>${K.table ? 'Номер / название' : 'Подпись'}</label><input data-p="label" value="${esc(it.label||'')}" maxlength="40"></div>` : ''}
+      ${K.table ? `<div><label>Мест</label><div class="seats"><button class="mini" data-seat="-1">${ICON.minus}</button><b id="pSeats">${it.seats|0}</b><button class="mini" data-seat="1">${ICON.plus}</button></div></div>` : ''}</div>` : ''}
+    <div class="row">${sizeRow}</div>
+    <div class="row"><button class="mini" data-rot="-90" aria-label="Повернуть влево">${ICON.rotL}</button><span class="deg" id="pDeg">${Math.round(it.r||0)}°</span><button class="mini" data-rot="90" aria-label="Повернуть вправо">${ICON.rotR}</button><button class="act" id="pDup">Копия</button><button class="act del" id="pDel">Удалить</button></div>
+  </div>`;
+}
+function edSyncProps(){
+  const it = edSel(); if(!it) return;
+  const set = (p, v) => { const i = document.querySelector(`#edPanel [data-p="${p}"]`); if(i && document.activeElement !== i) i.value = v; };
+  set('w', Math.round(it.w)); set('h', Math.round(it.h)); set('d', Math.round(it.w));
+  const d = document.getElementById('pDeg'); if(d) d.textContent = Math.round(it.r||0) + '°';
+}
+function edRuler(P){
+  const el = document.getElementById('edRuler'); if(!el) return;
+  const steps = [50, 100, 200, 500, 1000]; let m = steps.find(x => x*P.v.s >= 50) || 1000;
+  el.innerHTML = `${m >= 100 ? (m/100) + ' м' : m + ' см'}<i style="width:${(m*P.v.s).toFixed(0)}px"></i>`;
+}
+async function openEditor(){
+  if(!FLOOR){ try{ FLOOR = await rpc('get_floor', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
+  let zones = JSON.parse(JSON.stringify(FLOOR.zones)), restored = false;
+  const dr = store.get('sultan_floor_draft');
+  if(dr){
+    const ok = await confirmSheet('Есть <span>черновик</span>', 'В прошлый раз план не был сохранён. Продолжить с черновика?', false, 'Продолжить');
+    if(ok){ try{ zones = JSON.parse(dr).zones; restored = true; }catch(e){} } else store.del('sultan_floor_draft');
+  }
+  if(!zones.length) zones = [{id:tmpId(), name:'Основной зал', items:[]}];
+  ED = {zones, zi:Math.min(VZ, zones.length-1), sel:null, undo:[], redo:[], dirty:restored, snap:true, field:null};
+  const d = document.createElement('div'); d.className = 'ed'; d.id = 'ed';
+  d.innerHTML = `<div class="ed-top"><button class="circ press" id="edClose" aria-label="Закрыть">${ICON.x}</button>
+      <div class="ttl"><b>План</b><small id="edState"></small></div>
+      <button class="circ press" id="edUndo" aria-label="Отменить">${ICON.undo}</button><button class="circ press" id="edRedo" aria-label="Вернуть">${ICON.redo}</button>
+      <button class="ed-save" id="edSave">Сохранить</button></div>
+    <div class="ed-zones" id="edZones"></div>
+    <div class="ed-canvas"><svg class="fp fpx" id="edSvg"></svg>
+      <div class="ed-tools"><button id="edZin" aria-label="Приблизить">${ICON.plus}</button><button id="edZout" aria-label="Отдалить">${ICON.minus}</button><button id="edFit" aria-label="Весь план">${ICON.fit}</button><button id="edSnapB" class="on" aria-label="Привязка к сетке">${ICON.magnet}</button></div>
+      <div class="ed-ruler" id="edRuler"></div></div>
+    <div class="ed-panel" id="edPanel"></div>`;
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  ED.plan = Plan(d.querySelector('#edSvg'), {edit:true, gid:'gE', items:() => edItems(), sel:() => edSel(),
+    select: id => { ED.sel = id == null ? null : String(id); ED.field = null; edPanel(); ED.plan.draw(); },
+    begin: edPush, end: edChanged, changing: edSyncProps, snap: () => ED.snap, after: edRuler});
+  edZones(); edPanel(); edTop();
+  requestAnimationFrame(() => ED && ED.plan.fit());
+  d.addEventListener('click', edClick);
+  d.addEventListener('input', edInput);
+  d.addEventListener('focusout', e => { if(e.target.matches('[data-p]')) ED.field = null; });
+  document.addEventListener('keydown', edKey);
+}
+async function closeEditor(){
+  if(ED.dirty){ const ok = await confirmSheet('Выйти <span>без сохранения?</span>', 'Изменения останутся черновиком на этом устройстве.', false, 'Выйти'); if(!ok) return; }
+  const d = document.getElementById('ed'); d.style.transition = 'opacity .25s'; d.style.opacity = '0';
+  document.removeEventListener('keydown', edKey); ED = null;
+  setTimeout(() => { d.remove(); document.body.style.overflow = ''; render(false); }, 220);
+}
+async function edSave(){
+  const num0 = v => Math.round(+v || 0);
+  const payload = ED.zones.map(z => ({id: typeof z.id === 'number' ? z.id : null, name: z.name,
+    items: z.items.map(i => ({id: typeof i.id === 'number' ? i.id : null, kind:i.kind, label: i.label || null, seats: isTable(i) ? (i.seats|0) : null,
+      x:num0(i.x), y:num0(i.y), w:Math.max(10, num0(i.w)), h:Math.max(10, num0(i.h)), r:num0(i.r)}))}));
+  try{
+    FLOOR = await rpc('save_floor', {p_pin:PIN, p_zones:payload});
+    ED.zones = JSON.parse(JSON.stringify(FLOOR.zones)); ED.zi = Math.min(ED.zi, ED.zones.length-1);
+    ED.sel = null; ED.dirty = false; ED.undo = []; ED.redo = []; store.del('sultan_floor_draft');
+    edZones(); edPanel(); edTop(); ED.plan.draw(); toast('План сохранён ✓'); haptic();
+  }catch(e){ toast(errText(e)); }
+}
+function zoneSheet(idx){
+  const z = idx == null ? null : ED.zones[idx];
+  const d = openSheet(`<h2>${z ? 'Зал' : 'Новый <span>зал</span>'}</h2><label>Название</label><input id="zN" value="${esc(z ? z.name : '')}" placeholder="Например: Терраса, VIP, Второй этаж" maxlength="40">
+    <div style="margin-top:20px"><button class="cta" id="zOk">${z ? 'Сохранить' : 'Добавить'}<span class="ic">${ICON.check}</span></button></div>
+    ${z && ED.zones.length > 1 ? '<button class="btn2 ghost danger" id="zDel" style="margin-top:8px">Удалить зал</button>' : ''}`);
+  d.querySelector('#zOk').onclick = () => {
+    const name = d.querySelector('#zN').value.trim(); if(!name){ toast('Введите название'); return; }
+    edPush();
+    if(z) z.name = name; else { ED.zones.push({id:tmpId(), name, items:[]}); ED.zi = ED.zones.length-1; ED.sel = null; }
+    edChanged(); edZones(); edPanel(); d.close(); if(!z) ED.plan.fit();
+  };
+  const del = d.querySelector('#zDel');
+  if(del) del.onclick = async () => {
+    d.close();
+    if(z.items.length){ const ok = await confirmSheet('Удалить <span>зал?</span>', `«${z.name}» и всё, что на нём нарисовано, удалится после сохранения.`, false, 'Удалить'); if(!ok) return; }
+    edPush(); ED.zones.splice(idx, 1); ED.zi = 0; ED.sel = null; edChanged(); edZones(); edPanel(); ED.plan.fit();
+  };
+}
+function edClick(e){
+  const t = e.target;
+  if(t.closest('#edClose')) return closeEditor();
+  if(t.closest('#edSave')) return edSave();
+  if(t.closest('#edUndo')) return edUndo();
+  if(t.closest('#edRedo')) return edRedo();
+  if(t.closest('#edZin')) return ED.plan.zoom(1.25);
+  if(t.closest('#edZout')) return ED.plan.zoom(0.8);
+  if(t.closest('#edFit')) return ED.plan.fit();
+  const sb = t.closest('#edSnapB'); if(sb){ ED.snap = !ED.snap; sb.classList.toggle('on', ED.snap); toast(ED.snap ? 'Привязка к сетке включена' : 'Привязка к сетке выключена'); return; }
+  const ez = t.closest('[data-ez]'); if(ez){ const v = ez.dataset.ez; if(v === 'new') return zoneSheet(null); const i = +v; if(i === ED.zi) return zoneSheet(i); ED.zi = i; ED.sel = null; edZones(); edPanel(); ED.plan.fit(); return; }
+  const ad = t.closest('[data-add]'); if(ad) return edAdd(ad.dataset.add);
+  if(t.closest('#pDone')){ ED.sel = null; edPanel(); ED.plan.draw(); return; }
+  const st = t.closest('[data-seat]'); if(st) return edSeats(+st.dataset.seat);
+  const ro = t.closest('[data-rot]'); if(ro) return edRotate(+ro.dataset.rot);
+  if(t.closest('#pDup')) return edDuplicate();
+  if(t.closest('#pDel')) return edDelete();
+}
+function edInput(e){
+  const inp = e.target.closest('[data-p]'); if(!inp) return;
+  const it = edSel(); if(!it) return;
+  const p = inp.dataset.p;
+  if(ED.field !== p){ edPush(); ED.field = p; }
+  if(p === 'label') it.label = inp.value;
+  else { const v = parseInt(inp.value, 10); if(!(v >= 10 && v <= 5000)) return; if(p === 'd'){ it.w = it.h = v; } else it[p] = v; }
+  ED.dirty = true; store.set('sultan_floor_draft', JSON.stringify({zones:ED.zones})); edTop(); ED.plan.draw();
+}
+function edKey(e){
+  if(!ED || document.querySelector('.sheet')) return;
+  const typing = e.target.matches && e.target.matches('input,textarea,select');
+  const mod = e.metaKey || e.ctrlKey, k = e.key;
+  if(mod && (k === 'z' || k === 'Z')){ e.preventDefault(); e.shiftKey ? edRedo() : edUndo(); return; }
+  if(mod && (k === 'y' || k === 'Y')){ e.preventDefault(); edRedo(); return; }
+  if(mod && (k === 's' || k === 'S')){ e.preventDefault(); edSave(); return; }
+  if(typing) return;
+  if(mod && (k === 'd' || k === 'D')){ e.preventDefault(); edDuplicate(); return; }
+  if(k === 'Delete' || k === 'Backspace'){ e.preventDefault(); edDelete(); return; }
+  if(k === 'Escape'){ ED.sel = null; edPanel(); ED.plan.draw(); return; }
+  if(k === 'r' || k === 'R' || k === 'к' || k === 'К'){ edRotate(e.shiftKey ? -90 : 90); return; }
+  const arrows = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  if(arrows[k]){ const it = edSel(); if(!it) return; e.preventDefault(); const st = e.shiftKey ? 50 : 10;
+    if(!ED.nudge){ edPush(); } clearTimeout(ED.nudge); ED.nudge = setTimeout(() => { if(ED) ED.nudge = null; }, 600);
+    it.x += arrows[k][0]*st; it.y += arrows[k][1]*st; edChanged(); ED.plan.draw(); }
+}
+window.addEventListener('resize', () => { if(ED) ED.plan.draw(); else if(VP) VP.fit(); });
 
 /* ----- Пересчёт ----- */
 function loadDraft(){ if(draft) return; try{ draft=JSON.parse(store.get('sultan_draft')||'null'); }catch(e){ draft=null; } if(!draft) draft={}; }
@@ -667,7 +1134,7 @@ function go(t){
   if(document.startViewTransition) document.startViewTransition(run); else run();
 }
 $('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.tab); });
-$('#refresh').onclick=async()=>{ haptic(); MENU=null; await load(); toast('Обновлено'); };
+$('#refresh').onclick=async()=>{ haptic(); MENU=null; FLOOR=null; await load(); toast('Обновлено'); };
 $('#acc').onclick=()=>{ haptic(); accountSheet(); };
 $('#saveBtn').onclick=saveCount;
 $('#view').addEventListener('input',e=>{ if(e.target.id==='q'){ query=e.target.value.trim(); keepFocus(()=>render(false)); } });
@@ -680,6 +1147,9 @@ $('#view').addEventListener('click',async e=>{
   const br=t.closest('[data-brand]'); if(br){ goPath([path[0], path[1], br.dataset.brand]); return; }
   const cr=t.closest('[data-crumb]'); if(cr){ history.go(Number(cr.dataset.crumb)-path.length); return; }
   if(t.closest('#up')){ history.back(); return; }
+  const vz=t.closest('[data-vz]'); if(vz){ VZ=+vz.dataset.vz; haptic(); render(false); return; }
+  if(t.closest('#editFloor')){ openEditor(); return; }
+  if(t.closest('#vFit')){ VP && VP.fit(); return; }
   const ms=t.closest('[data-msec]'); if(ms){ menuSec=Number(ms.dataset.msec); try{ history.pushState({menuSec},''); }catch(e){} haptic(); window.scrollTo(0,0); vMenu('push'); return; }
   if(t.closest('#mUp')||t.closest('#mUp2')){ history.back(); return; }
   const st=t.closest('.step button');
