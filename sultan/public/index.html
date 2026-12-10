@@ -230,10 +230,14 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 .muted{color:var(--mut);font-size:14px;font-weight:600}
 /* ---------- floor plan ---------- */
 .fp{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbfbfa;cursor:default}
-.fpx .tb{fill:#fff;stroke:#d6d6d1;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.fpx .tb{fill:url(#fpWood);stroke:#1f1611;stroke-width:1px;vector-effect:non-scaling-stroke}
+.fpx .tbw,.fpx .st{fill:#fff;stroke:#d6d6d1;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.fpx .grain{stroke:rgba(255,255,255,.07);stroke-width:1px;vector-effect:non-scaling-stroke;fill:none}
 .fpx .ch{fill:#ecebe6;stroke:#d3d2cc;stroke-width:1px;vector-effect:non-scaling-stroke}
 .fpx .sofa{fill:#2f6b57}
 .fpx .sofa2{fill:#245545}
+.fpx .sofa.grey{fill:#7c7d79}
+.fpx .sofa2.grey{fill:#686965}
 .chp .on{fill:#111}.chp .off{fill:#e4e4e0}.chp .tbm{fill:#fff;stroke:#c9c9c4;stroke-width:1.5px}
 .fpx .bar{fill:#1d1d1b}
 .fpx .wall{fill:#2a2a28}
@@ -299,6 +303,10 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 .props .act.del{color:var(--red)}
 .props .act.sel{background:var(--ink);color:#fff}
 .props .chp{width:46px;height:46px}
+.props .swc{width:46px;height:46px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .25s var(--spring),box-shadow .2s}
+.props .swc i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.props .swc.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.props .swc:active{transform:scale(.88)}
 .props .deg{font-weight:800;font-size:14px;min-width:44px;text-align:center;align-self:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -626,11 +634,17 @@ const KINDS = {
   zone:         {n:'Зона',            w:400, h:300, layer:0, label:'Кухня', named:1},
   text:         {n:'Надпись',         w:200, h:50,  layer:4, label:'Текст', named:1}
 };
-const PALETTE_EXTRA = {plain: {kind:'table_square', n:'Стол', preset:{chairs:''}}};
+const PALETTE_EXTRA = {plain: {kind:'table_square', n:'Стол', preset:{chairs:''}}, sofa_grey: {kind:'sofa', n:'Серый диван', preset:{color:'grey'}}};
 const palEntry = key => PALETTE_EXTRA[key] || {kind:key, n:(KINDS[key]||{}).n, preset:{}};
-const PALETTE = ['plain','table_round','table_square','table_rect','booth','sofa','sofa_corner','bar','stool','wall','door','window','column','plant','zone','text'];
+const PALETTE = ['plain','table_round','table_square','table_rect','booth','sofa','sofa_grey','sofa_corner','bar','stool','wall','door','window','column','plant','zone','text'];
 const SNAP = 10, ROT_SNAP = 15;
-const FP_DEFS = '<filter id="fpS" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".10"/></filter>';
+const FP_DEFS = '<filter id="fpS" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity=".14"/></filter>'
+  + '<linearGradient id="fpWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3427"/><stop offset=".55" stop-color="#3a281e"/><stop offset="1" stop-color="#2b1d15"/></linearGradient>';
+const COLORS = {
+  table: [['wood', '#3a281e', 'Тёмное дерево'], ['white', '#ffffff', 'Белый']],
+  sofa:  [['green', '#2f6b57', 'Зелёный'], ['grey', '#7c7d79', 'Серый']]
+};
+const colorGroup = it => isTable(it) && it.kind !== 'booth' ? 'table' : (['sofa','sofa_corner','booth'].includes(it.kind) ? 'sofa' : null);
 Object.assign(ICON, {
   floor: sv('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 10.5h7v10M14 3.5V10h6.5"/>'),
   edit: sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
@@ -679,21 +693,23 @@ function itemSVG(it){
   const up = (x, y) => `transform="rotate(${-r} ${x} ${y})"`;
   const label = (txt, x, y, fs, cls) => txt ? `<text${cls?` class="${cls}"`:''} x="${x}" y="${y}" font-size="${fs.toFixed(1)}" ${up(x,y)}>${esc(txt)}</text>` : '';
   const tfs = clamp(Math.min(w, h)*0.34, 16, 40);
+  const white = it.color === 'white', tc = white ? 'tbw' : 'tb', tl = white ? '' : 'w', sc = it.color === 'grey' ? ' grey' : '';
+  const grain = (x, y, ww, hh) => { if(white) return ''; const out = []; if(ww >= hh){ for(let k=1;k<3;k++) out.push(`<line class="grain" x1="${x+8}" y1="${y+hh*k/3}" x2="${x+ww-8}" y2="${y+hh*k/3}"/>`); } else { for(let k=1;k<3;k++) out.push(`<line class="grain" x1="${x+ww*k/3}" y1="${y+8}" x2="${x+ww*k/3}" y2="${y+hh-8}"/>`); } return out.join(''); };
   let b = '';
   switch(it.kind){
-    case 'table_round': b = chairsSVG(it) + `<circle class="tb" r="${w/2}" filter="url(#fpS)"/>` + label(it.label, 0, 0, tfs); break;
-    case 'table_square': case 'table_rect': b = chairsSVG(it) + `<rect class="tb" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" filter="url(#fpS)"/>` + label(it.label, 0, 0, tfs); break;
+    case 'table_round': b = chairsSVG(it) + `<circle class="${tc}" r="${w/2}" filter="url(#fpS)"/>` + (white ? '' : `<circle class="grain" r="${w*0.32}"/>`) + label(it.label, 0, 0, tfs, tl); break;
+    case 'table_square': case 'table_rect': b = chairsSVG(it) + `<rect class="${tc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="10" filter="url(#fpS)"/>` + grain(-w/2, -h/2, w, h) + label(it.label, 0, 0, tfs, tl); break;
     case 'booth': { const t = Math.min(32, w/4, h/3), tx = -w/2+t+10, ty = -h/2+t+10, tw = Math.max(20, w-2*t-20), th = Math.max(20, h-t-36);
       const bk = Math.min(12, t/3);
-      b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="10"/><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="10"/><rect class="sofa" x="${w/2-t}" y="${-h/2}" width="${t}" height="${h}" rx="10"/></g>`
-        + `<rect class="sofa2" x="${-w/2+4}" y="${-h/2+4}" width="${w-8}" height="${bk}" rx="5"/><rect class="sofa2" x="${-w/2+4}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/><rect class="sofa2" x="${w/2-4-bk}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/>`
-        + `<rect class="tb" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8"/>` + label(it.label, tx+tw/2, ty+th/2, clamp(Math.min(tw,th)*0.38, 16, 38)); break; }
-    case 'sofa': { const bk = Math.min(22, h/3); b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="9"/></g>` + label(it.label, 0, bk/2+2, clamp(h*0.26, 12, 26), 'w'); break; }
+      b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="10"/><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="10"/><rect class="sofa${sc}" x="${w/2-t}" y="${-h/2}" width="${t}" height="${h}" rx="10"/></g>`
+        + `<rect class="sofa2${sc}" x="${-w/2+4}" y="${-h/2+4}" width="${w-8}" height="${bk}" rx="5"/><rect class="sofa2${sc}" x="${-w/2+4}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/><rect class="sofa2${sc}" x="${w/2-4-bk}" y="${-h/2+4}" width="${bk}" height="${h-8}" rx="5"/>`
+        + `<rect class="tb" x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="8"/>` + grain(tx, ty, tw, th) + label(it.label, tx+tw/2, ty+th/2, clamp(Math.min(tw,th)*0.38, 16, 38), 'w'); break; }
+    case 'sofa': { const bk = Math.min(22, h/3); b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14"/><rect class="sofa2${sc}" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="9"/></g>` + label(it.label, 0, bk/2+2, clamp(h*0.26, 12, 26), 'w'); break; }
     case 'sofa_corner': { const t = Math.min(70, w/2.4, h/2.4), bk = Math.min(20, t/3);
-      b = `<g filter="url(#fpS)"><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="14"/><rect class="sofa" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="14"/></g>`
-        + `<rect class="sofa2" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="8"/><rect class="sofa2" x="${-w/2+5}" y="${-h/2+5}" width="${bk}" height="${h-10}" rx="8"/>`; break; }
+      b = `<g filter="url(#fpS)"><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${w}" height="${t}" rx="14"/><rect class="sofa${sc}" x="${-w/2}" y="${-h/2}" width="${t}" height="${h}" rx="14"/></g>`
+        + `<rect class="sofa2${sc}" x="${-w/2+5}" y="${-h/2+5}" width="${w-10}" height="${bk}" rx="8"/><rect class="sofa2${sc}" x="${-w/2+5}" y="${-h/2+5}" width="${bk}" height="${h-10}" rx="8"/>`; break; }
     case 'bar': b = `<rect class="bar" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="14" filter="url(#fpS)"/>` + label(it.label, 0, 0, clamp(h*0.42, 14, 36), 'w'); break;
-    case 'stool': b = `<circle class="tb" r="${w/2}" filter="url(#fpS)"/><circle class="ch" r="${w/4}"/>`; break;
+    case 'stool': b = `<circle class="st" r="${w/2}" filter="url(#fpS)"/><circle class="ch" r="${w/4}"/>`; break;
     case 'wall': b = `<rect class="wall" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="2"/>`; break;
     case 'window': b = `<rect class="win" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"/><line class="win" x1="${-w/2}" y1="0" x2="${w/2}" y2="0"/>`; break;
     case 'door': b = `<line class="door" x1="${-w/2}" y1="${h/2}" x2="${-w/2}" y2="${h/2-w}"/><path class="arc" d="M${-w/2} ${h/2-w} A${w} ${w} 0 0 1 ${w/2} ${h/2}"/><line class="arc" x1="${-w/2}" y1="${h/2}" x2="${w/2}" y2="${h/2}"/>`; break;
@@ -886,10 +902,17 @@ function edPanel(){
     ${named || K.table ? `<div class="row">${named ? `<div class="f"><label>${K.table ? 'Номер / название' : 'Подпись'}</label><input data-p="label" value="${esc(it.label||'')}" maxlength="40"></div>` : ''}
       ${K.table ? `<div><label>Мест</label><div class="seats"><button class="mini" data-seat="-1">${ICON.minus}</button><b id="pSeats">${it.seats|0}</b><button class="mini" data-seat="1">${ICON.plus}</button></div></div>` : ''}</div>` : ''}
     ${K.table && it.kind !== 'booth' ? chairRow(it) : ''}
-    <div class="row">${sizeRow}</div>
+    <div class="row">${sizeRow}${colorSw(it)}</div>
     <div class="row"><button class="mini" data-rot="-90" aria-label="Повернуть влево">${ICON.rotL}</button><span class="deg" id="pDeg">${Math.round(it.r||0)}°</span><button class="mini" data-rot="90" aria-label="Повернуть вправо">${ICON.rotR}</button><button class="act" id="pDup">Копия</button><button class="act del" id="pDel">Удалить</button></div>
   </div>`;
 }
+function colorSw(it){
+  const g = colorGroup(it); if(!g) return '';
+  const cur = it.color || COLORS[g][0][0];
+  return `<div><label>Цвет</label><div class="row" style="gap:6px">${COLORS[g].map(([v, c, n]) => `<button class="swc ${cur===v?'sel':''}" data-color="${v}" aria-label="${n}" title="${n}"><i style="background:${c}"></i></button>`).join('')}</div></div>`;
+}
+function edColor(v){ const it = edSel(); if(!it) return; const g = colorGroup(it); if(!g) return; edPush();
+  it.color = v === COLORS[g][0][0] ? null : v; edChanged(); edPanel(); ED.plan.draw(); haptic(); }
 function chairRow(it){
   const al = it.chairs == null ? 'trbl' : String(it.chairs), round = it.kind === 'table_round';
   let pick = '';
@@ -956,7 +979,7 @@ async function closeEditor(){
 async function edSave(){
   const num0 = v => Math.round(+v || 0);
   const payload = ED.zones.map(z => ({id: typeof z.id === 'number' ? z.id : null, name: z.name,
-    items: z.items.map(i => ({id: typeof i.id === 'number' ? i.id : null, kind:i.kind, label: i.label || null, seats: isTable(i) ? (i.seats|0) : null, chairs: isTable(i) && i.kind !== 'booth' && i.chairs != null ? String(i.chairs) : null,
+    items: z.items.map(i => ({id: typeof i.id === 'number' ? i.id : null, kind:i.kind, label: i.label || null, seats: isTable(i) ? (i.seats|0) : null, chairs: isTable(i) && i.kind !== 'booth' && i.chairs != null ? String(i.chairs) : null, color: i.color || null,
       x:num0(i.x), y:num0(i.y), w:Math.max(10, num0(i.w)), h:Math.max(10, num0(i.h)), r:num0(i.r)}))}));
   try{
     FLOOR = await rpc('save_floor', {p_pin:PIN, p_zones:payload});
@@ -998,6 +1021,7 @@ function edClick(e){
   if(t.closest('#pDone')){ ED.sel = null; edPanel(); ED.plan.draw(); return; }
   const st = t.closest('[data-seat]'); if(st) return edSeats(+st.dataset.seat);
   const ro = t.closest('[data-rot]'); if(ro) return edRotate(+ro.dataset.rot);
+  const cl = t.closest('[data-color]'); if(cl) return edColor(cl.dataset.color);
   const cs = t.closest('[data-side]'); if(cs) return edChairs(cs.dataset.side);
   const ca = t.closest('[data-ch]'); if(ca) return edChairs(ca.dataset.ch);
   if(t.closest('#pDup')) return edDuplicate();
