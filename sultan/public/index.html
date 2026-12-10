@@ -223,6 +223,7 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 
 .toast{position:fixed;left:50%;top:calc(14px + var(--safe-t));transform:translate(-50%,-180%);opacity:0;background:var(--ink);color:#fff;padding:13px 20px;border-radius:999px;font-weight:700;font-size:14px;z-index:30;transition:transform .5s var(--spring),opacity .3s;box-shadow:var(--sh-lg);white-space:nowrap}
 .toast.on{transform:translate(-50%,0);opacity:1}
+.toast{pointer-events:none}
 .loading{position:fixed;left:50%;top:calc(18px + var(--safe-t));transform:translateX(-50%);z-index:25;width:34px;height:34px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--ink);animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -314,6 +315,74 @@ label{display:block;color:var(--mut);font-size:13px;font-weight:600;margin:14px 
 .props .swc.sel{box-shadow:inset 0 0 0 2px var(--ink)}
 .props .swc:active{transform:scale(.88)}
 .props .deg{font-weight:800;font-size:14px;min-width:44px;text-align:center;align-self:center}
+/* ---------- hall / waiter ---------- */
+body.waiter nav,body.waiter #saveBar{display:none!important}
+body.waiter{padding-bottom:20px}
+body.waiter .fp-card.fp-view{height:calc(100vh - 262px);height:calc(100dvh - 262px)}
+.hall-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hall-top .h1{margin-bottom:14px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink2);margin:0 2px 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.st-free{background:#fff;box-shadow:inset 0 0 0 1.5px #cfcfca;color:var(--ink)}
+.st-open{background:rgba(229,72,77,.16);box-shadow:inset 0 0 0 1.5px #e5484d;color:#c9353a}
+.st-paid{background:rgba(47,163,107,.16);box-shadow:inset 0 0 0 1.5px #2fa36b;color:#1f7d52}
+.vt{display:flex;background:var(--card);border-radius:999px;padding:3px;box-shadow:var(--sh);flex:none}
+.vt button{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;color:var(--mut);transition:background .3s var(--ease),color .3s}
+.vt button.on{background:var(--ink);color:#fff}
+.fpx .ov{stroke-width:2px;vector-effect:non-scaling-stroke}
+.fpx .ov.open{fill:rgba(229,72,77,.22);stroke:#e5484d}
+.fpx .ov.paid{fill:rgba(47,163,107,.22);stroke:#2fa36b}
+.fpx .pill-free{fill:#fff;stroke:#dcdcd8;stroke-width:1px;vector-effect:non-scaling-stroke}
+.fpx .pill-open{fill:#e5484d}
+.fpx .pill-paid{fill:#2fa36b}
+.fpx text.pt{font-weight:800;fill:#fff}
+.fpx text.pt.free{fill:#7d7d78}
+.tno{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;letter-spacing:-.02em}
+.tno-big{width:66px;height:66px;border-radius:20px;font-size:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:800;margin-top:4px}
+.chip.free{background:#efefec;color:#5f5e5b}.chip.open{background:rgba(229,72,77,.12);color:#c9353a}.chip.paid{background:rgba(47,163,107,.12);color:#1f7d52}
+.tsh{display:flex;align-items:center;gap:14px;margin:2px 0 16px}
+.tsh h2{margin:0 0 2px}
+.bill{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);padding:14px 18px;margin:12px 0 14px}
+.bill .r{display:flex;justify-content:space-between;font-weight:600;color:var(--mut);font-size:14px;padding:3px 0}
+.bill .r.t{color:var(--ink);font-size:22px;font-weight:800;letter-spacing:-.02em;padding-top:10px;margin-top:6px;border-top:1px solid var(--line)}
+.oi .nr{min-height:58px}
+.oi .rm{width:32px;height:32px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;flex:none;color:#a3a39e;transition:transform .25s var(--spring)}
+.oi .rm:active{transform:scale(.85)}
+.oi .rm svg{width:13px;height:13px}
+.acts2{display:flex;gap:10px}
+.acts2 .btn2{flex:1;padding:0;height:64px}
+.acts2 .cta{flex:1.5;font-size:15.5px;padding-left:20px}
+.acts2 .cta .ic{width:54px}
+/* order screen */
+.ord .o-search{padding:0 14px 8px}
+.ord .o-search .inp{position:relative}
+.ord .o-search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mut)}
+.ord .o-search input{padding-left:46px;height:50px}
+.o-secs{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 10px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.o-secs::-webkit-scrollbar{display:none}
+.o-secs .pill{padding:8px 13px;font-size:13px}
+.o-list{flex:1;overflow:auto;padding:4px 14px 120px;-webkit-overflow-scrolling:touch;position:relative}
+.o-h{font-size:13px;font-weight:800;color:var(--mut);margin:16px 6px 8px}
+.o-grp{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);overflow:hidden}
+.o-row{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;min-height:62px;transition:background .2s}
+.o-row+.o-row{border-top:1px solid var(--line)}
+.o-row.on{background:#fafaf8}
+.o-row .t{flex:1;min-width:0}.o-row .t b{display:block;font-size:15px;font-weight:700;line-height:1.25}.o-row .t small{color:var(--mut);font-weight:700;font-size:13px}
+.o-row.on .t small{color:var(--ink)}
+.o-add{width:42px;height:42px;border-radius:50%;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:transform .25s var(--spring),background .2s}
+.o-add:active{transform:scale(.86);background:var(--line)}
+.o-add svg{width:18px;height:18px}
+.o-step{display:flex;align-items:center;gap:2px;background:var(--ink);border-radius:999px;padding:3px;color:#fff;animation:pop .3s var(--spring)}
+.o-step button{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+.o-step button:active{background:rgba(255,255,255,.14)}
+.o-step button svg{width:15px;height:15px}
+.o-step b{min-width:22px;text-align:center;font-weight:800}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.o-bar{position:absolute;left:0;right:0;bottom:0;padding:16px 14px calc(14px + var(--safe-b));background:linear-gradient(rgba(251,251,250,0),#fbfbfa 32%)}
+.o-bar .cta:disabled{opacity:.3;box-shadow:none}
+.o-bar .o-sum{width:auto;min-width:72px;padding:0 16px;font-weight:800;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -438,6 +507,13 @@ function errText(e){
   if(m.includes('pin_format')) return 'PIN — от 4 до 8 цифр';
   if(m.includes('name_required')) return 'Введите название';
   if(m.includes('Failed to fetch')) return 'Нет интернета';
+  if(m.includes('not_paid')) return 'Сначала отметьте оплату';
+  if(m.includes('bad_order_state')) return 'Заказ уже изменился — обновите';
+  if(m.includes('code_taken')) return 'Этот код уже занят';
+  if(m.includes('empty_order')) return 'Заказ пуст';
+  if(m.includes('no_menu_item')) return 'Блюдо недоступно';
+  if(m.includes('bad_price')) return 'Цена вне диапазона меню';
+  if(m.includes('no_table')) return 'Стол не найден';
   return m;
 }
 function toast(t){ const el=$('#toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('on'),2200); }
@@ -464,10 +540,10 @@ $('#pad').addEventListener('click', async e=>{
   if(pinMode==='setup'){
     if(!pinFirst){ pinFirst=p; pinBuf=''; $('#pinMsg').textContent='Повторите PIN'; setTimeout(drawDots,180); return; }
     if(pinFirst!==p){ $('#pinErr').textContent='PIN не совпал'; shake(); pinFirst=''; pinBuf=''; $('#pinMsg').textContent='Придумайте PIN из 4 цифр'; setTimeout(drawDots,300); return; }
-    try{ await rpc('setup_pin',{p_new:p}); PIN=p; store.set('sultan_pin',p); hidePin(); await load(); toast('PIN сохранён'); }
+    try{ await rpc('setup_pin',{p_new:p}); PIN=p; store.set('sultan_pin',p); setRole({role:'admin', name:'Администратор'}); hidePin(); await enter(); toast('PIN сохранён'); }
     catch(err){ $('#pinErr').textContent=errText(err); shake(); pinBuf=''; setTimeout(drawDots,300); }
   } else {
-    try{ await rpc('login',{p_pin:p}); PIN=p; store.set('sultan_pin',p); hidePin(); await load(); }
+    try{ const w = await rpc('who',{p_code:p}); PIN=p; store.set('sultan_pin',p); setRole(w); hidePin(); await enter(); }
     catch(err){ $('#pinErr').textContent=errText(err); shake(); pinBuf=''; setTimeout(drawDots,300); }
   }
 });
@@ -475,7 +551,7 @@ $('#pad').addEventListener('click', async e=>{
 /* ---------- data helpers ---------- */
 async function load(){
   try{ S = await rpc('get_state',{p_pin:PIN}); }
-  catch(e){ const m=String(e.message); if(m.includes('bad_pin')||m.includes('no_pin')){ store.del('sultan_pin'); PIN=''; return boot(); } toast(errText(e)); return; }
+  catch(e){ const m=String(e.message); if(m.includes('bad_pin')||m.includes('no_pin')){ logout(); return; } toast(errText(e)); return; }
   render('enter');
 }
 const locName = id => (S.locations.find(l=>l.id===id)||{}).name || 'Без места';
@@ -514,9 +590,10 @@ function setView(html, anim){
   if(anim){ void v.offsetWidth; v.className=anim; }
 }
 function render(anim){
+  if(isWaiter()) tab = 'floor';
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   $('#saveBar').classList.toggle('off', tab!=='count');
-  $('#sub').textContent = S.last_session ? 'Пересчёт · ' + new Date(S.last_session.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) : 'Sultan Cafe · склад';
+  $('#sub').textContent = isWaiter() ? 'Официант · Sultan Cafe' : tab === 'floor' ? 'Зал · Sultan Cafe' : S.last_session ? 'Пересчёт · ' + new Date(S.last_session.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}) : 'Sultan Cafe · склад';
   ({stock:vStock, count:vCount, history:vHistory, menu:vMenu, floor:vFloor})[tab](anim);
 }
 function keepFocus(fn){ const a=document.activeElement; const id=a&&a.id; const pos=a&&a.selectionStart; fn(); if(id){ const n=document.getElementById(id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos);}catch(e){} } } }
@@ -789,9 +866,9 @@ function Plan(svg, o){
     const step = 50*s >= 9 ? 50 : 100*s >= 9 ? 100 : 500;
     const cs = [[0,0],[z.w,0],[0,z.h],[z.w,z.h]].map(([x, y]) => Ri((x - tx)/s, (y - ty)/s));
     const gx0 = Math.min(...cs.map(p => p.x)), gx1 = Math.max(...cs.map(p => p.x)), gy0 = Math.min(...cs.map(p => p.y)), gy1 = Math.max(...cs.map(p => p.y));
-    g.innerHTML = `<pattern id="${o.gid}" x="${-step/2}" y="${-step/2}" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step/2}" cy="${step/2}" r="${1.3/s}" fill="#d2d2cd"/></pattern>`
-      + `<rect x="${gx0}" y="${gy0}" width="${gx1-gx0}" height="${gy1-gy0}" fill="url(#${o.gid})"/>`
-      + o.items().slice().sort(byLayer).map(i => itemSVG(i, {gr:P.rot, s, view:!o.edit})).join('') + (o.sel ? selSVG(o.sel(), s) : '');
+    g.innerHTML = (o.edit ? `<pattern id="${o.gid}" x="${-step/2}" y="${-step/2}" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><circle cx="${step/2}" cy="${step/2}" r="${1.3/s}" fill="#d2d2cd"/></pattern>`
+      + `<rect x="${gx0}" y="${gy0}" width="${gx1-gx0}" height="${gy1-gy0}" fill="url(#${o.gid})"/>` : `<rect x="${gx0}" y="${gy0}" width="${gx1-gx0}" height="${gy1-gy0}" fill="transparent"/>`)
+      + o.items().slice().sort(byLayer).map(i => itemSVG(i, {gr:P.rot, s, view:!o.edit})).join('') + (o.overlay ? o.overlay(s, P.rot) : '') + (o.sel ? selSVG(o.sel(), s) : '');
     o.after && o.after(P);
   };
   P.raf = () => { if(P._r) return; P._r = requestAnimationFrame(() => { P._r = 0; P.draw(); }); };
@@ -854,29 +931,251 @@ function Plan(svg, o){
 /* view mode */
 const FLOOR_EDITOR = false; // the plan editor is hidden; switch on again to draw the second floor
 let FLOOR = null, ED = null, VP = null, VZ = 0;
+/* ----- Роли: админ / официант ----- */
+let ROLE = store.get('sultan_role') || null, ME = store.get('sultan_name') || '';
+let HALL = null, ST = {}, VIEWMODE = store.get('sultan_hall_view') || 'plan', POLL = null, CART = null;
+const isWaiter = () => ROLE && ROLE !== 'admin';
+function setRole(w){
+  ROLE = w.role; ME = w.name || '';
+  store.set('sultan_role', ROLE); store.set('sultan_name', ME);
+  document.body.classList.toggle('waiter', isWaiter());
+  const b = document.querySelector('.hello .t b'), av = document.getElementById('acc');
+  if(b) b.textContent = 'Салем, ' + (isWaiter() ? ME : 'Nepo');
+  if(av) av.textContent = isWaiter() ? (ME.trim()[0] || 'О').toUpperCase() : 'S';
+}
+function logout(){
+  ['sultan_pin','sultan_role','sultan_name'].forEach(k => store.del(k));
+  PIN = ''; ROLE = null; ME = ''; HALL = null; MENU = null; stopPoll();
+  document.body.classList.remove('waiter');
+  showPin('login');
+}
+function enter(){
+  if(isWaiter()){ tab = 'floor'; render('enter'); startPoll(); return; }
+  startPoll(); return load();
+}
+function startPoll(){ stopPoll(); POLL = setInterval(() => { if(tab === 'floor' && !document.hidden && !document.getElementById('ord')) refreshHall(); }, 4000); }
+function stopPoll(){ if(POLL) clearInterval(POLL); POLL = null; }
+document.addEventListener('visibilitychange', () => { if(!document.hidden && PIN && tab === 'floor') refreshHall(); });
+async function refreshHall(){ try{ applyHall(await rpc('hall_state', {p_code:PIN}, true)); }catch(e){ if(String(e.message).includes('bad_pin')) logout(); } }
+function buildStatus(){ ST = {}; (HALL ? HALL.orders : []).forEach(o => { ST[o.table_id] = o; }); }
+function applyHall(h){
+  HALL = h; FLOOR = {zones:h.zones}; buildStatus();
+  if(tab !== 'floor') return;
+  if(VP) VP.draw();
+  const lg = document.getElementById('hallLegend'); if(lg) lg.innerHTML = legendHTML();
+  const hs = document.getElementById('hallStats'); if(hs) hs.innerHTML = statsHTML();
+  const hl = document.getElementById('hallList'); if(hl) hl.innerHTML = listHTML();
+}
+const allTables = () => (HALL ? HALL.zones : []).flatMap(z => z.items.map(i => ({...i, zone:z.name}))).filter(isTable)
+  .sort((a, b) => (parseInt(a.label)||999) - (parseInt(b.label)||999) || String(a.label).localeCompare(String(b.label)));
+const tStatus = id => ST[id] ? ST[id].status : 'free';
+const ST_TEXT = {free:'Свободен', open:'Не оплачен', paid:'Оплачен'};
+const since = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d).getTime())/60000)); return m < 60 ? m + ' мин' : Math.floor(m/60) + ' ч ' + (m%60) + ' мин'; };
+const hhmm = d => new Date(d).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+function legendHTML(){
+  const t = allTables(), c = {free:0, open:0, paid:0}; t.forEach(i => c[tStatus(i.id)]++);
+  return `<span><i class="st-free"></i>Свободно ${c.free}</span><span><i class="st-open"></i>Не оплачено ${c.open}</span><span><i class="st-paid"></i>Оплачено ${c.paid}</span>`;
+}
+function statsHTML(){
+  const s = HALL && HALL.stats; if(!s) return '';
+  return `Сегодня оплачено <b style="color:var(--ink)">${tg(s.paid_total)}</b><span class="dot"></span>${plural(+s.paid_count,'заказ','заказа','заказов')}${+s.open_total ? `<span class="dot"></span>ждут оплаты ${tg(s.open_total)}` : ''}`;
+}
+function listHTML(){
+  const t = allTables();
+  if(!t.length) return '<div class="empty">Столов пока нет</div>';
+  return `<div class="nl">${t.map((i, k) => { const st = tStatus(i.id), o = ST[i.id];
+    return `<button class="nr" data-tbl="${i.id}" style="--i:${Math.min(k,16)}"><span class="tno st-${st}">${esc(i.label||'—')}</span><div class="t"><b>Стол ${esc(i.label||'')}</b><small>${o ? `${ST_TEXT[st]} · ${plural(+o.items,'позиция','позиции','позиций')} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}` : `Свободен · ${plural(+i.seats||0,'место','места','мест')}`}</small></div>${o ? `<span class="q" style="color:${st==='open'?'var(--red)':'var(--green)'}">${tg(o.total)}</span>` : ''}<span class="chev">${ICON.chev}</span></button>`; }).join('')}</div>`;
+}
+// coloured status glass over each table + a small label pill (always upright and readable)
+function hallOverlay(items, s, rot){
+  const px = v => v/s, fs = 9.5;
+  return items.filter(isTable).map(it => {
+    const st = tStatus(it.id), o = ST[it.id], w = +it.w, h = +it.h, pad = Math.max(8, px(4));
+    let out = `<g transform="translate(${it.x} ${it.y}) rotate(${+it.r||0})" style="pointer-events:none">`;
+    if(st !== 'free') out += `<rect class="ov ${st}" x="${-w/2-pad}" y="${-h/2-pad}" width="${w+pad*2}" height="${h+pad*2}" rx="${Math.max(14, px(7))}"/>`;
+    out += '</g>';
+    const txt = st === 'free' ? 'свободен' : st === 'open' ? tg(o.total) : 'оплачен ✓';
+    const pw = px(txt.length*fs*0.6 + 14), ph = px(15), oy = px(15);
+    out += `<g transform="translate(${it.x} ${it.y}) rotate(${-rot})" style="pointer-events:none"><rect class="pill-${st}" x="${-pw/2}" y="${oy - ph/2}" width="${pw}" height="${ph}" rx="${ph/2}"/><text class="pt ${st}" x="0" y="${oy}" font-size="${px(fs).toFixed(1)}">${esc(txt)}</text></g>`;
+    return out;
+  }).join('');
+}
+
+/* ----- Зал (общий для официанта и админа) ----- */
 async function vFloor(anim){
-  if(!FLOOR){ try{ FLOOR = await rpc('get_floor', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
-  const zs = FLOOR.zones; if(VZ >= zs.length) VZ = 0;
+  if(!HALL){ try{ HALL = await rpc('hall_state', {p_code:PIN}); FLOOR = {zones:HALL.zones}; buildStatus(); }catch(e){ toast(errText(e)); if(String(e.message).includes('bad_pin')) logout(); return; } }
+  const zs = HALL.zones; if(VZ >= zs.length) VZ = 0;
   const z = zs[VZ], its = z ? z.items : [];
-  const tabs = zs.flatMap(x => x.items).filter(isTable), seats = tabs.reduce((a, i) => a + (+i.seats || 0), 0);
-  setView(`<h1 class="h1">Зал</h1>
+  setView(`<div class="hall-top"><h1 class="h1">Зал</h1><div class="vt"><button data-vm="plan" class="${VIEWMODE==='plan'?'on':''}">План</button><button data-vm="list" class="${VIEWMODE==='list'?'on':''}">Список</button></div></div>
     ${zs.length > 1 ? `<div class="seg">${zs.map((x, i) => `<button class="pill ${i===VZ?'on':''}" data-vz="${i}">${esc(x.name)}</button>`).join('')}</div>` : ''}
-    <div class="pmeta">${tabs.length ? `${plural(tabs.length,'стол','стола','столов')}<span class="dot"></span>${plural(seats,'место','места','мест')}<span class="dot"></span>нажмите на стол` : 'План зала пока не добавлен'}</div>
-    ${its.length ? `<div class="fp-card fp-view${zs.length > 1 ? ' zs' : ''}"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vRot" aria-label="Повернуть план">${ICON.rotR}</button><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
+    <div class="legend" id="hallLegend">${legendHTML()}</div>
+    ${ROLE === 'admin' && HALL.stats ? `<div class="pmeta" id="hallStats">${statsHTML()}</div>` : ''}
+    ${VIEWMODE === 'list' ? `<div id="hallList">${listHTML()}</div>` : its.length
+      ? `<div class="fp-card fp-view${zs.length > 1 ? ' zs' : ''}"><svg class="fp fpx" id="vSvg"></svg><div class="ed-tools"><button id="vRot" aria-label="Повернуть план">${ICON.rotR}</button><button id="vFit" aria-label="Показать весь план">${ICON.fit}</button></div></div>`
       : `<div class="fp-card fp-empty"><div><div class="ico" style="margin:0 auto 14px;width:58px;height:58px;border-radius:18px">${ICON.floor}</div><b>План зала пока не добавлен</b></div></div>`}
-    ${FLOOR_EDITOR ? `<button class="cta" id="editFloor">${its.length ? 'Редактировать план' : 'Открыть редактор'}<span class="ic">${ICON.edit}</span></button>` : ''}`, anim);
+    ${FLOOR_EDITOR && ROLE === 'admin' ? `<button class="cta" id="editFloor">${its.length ? 'Редактировать план' : 'Открыть редактор'}<span class="ic">${ICON.edit}</span></button>` : ''}`, anim);
   VP = null;
-  if(its.length){
-    VP = Plan($('#vSvg'), {edit:false, gid:'gV', items:() => its,
-      tap: id => { const it = its.find(i => String(i.id) === String(id)); if(it && isTable(it)){ haptic(); tableSheet(it, z.name); } }});
+  if(VIEWMODE === 'plan' && its.length){
+    VP = Plan($('#vSvg'), {edit:false, gid:'gV', items:() => (HALL.zones[VZ] || {items:[]}).items,
+      overlay: (s, rot) => hallOverlay((HALL.zones[VZ] || {items:[]}).items, s, rot),
+      tap: id => { const it = allTables().find(i => String(i.id) === String(id)); if(it){ haptic(); openTable(it); } }});
     requestAnimationFrame(() => { if(!VP) return; const pref = store.get('sultan_floor_rot'); VP.rot = pref === '0' ? 0 : pref === '90' ? 90 : VP.bestRot(); VP.fit(); });
   }
 }
-function tableSheet(it, zname){
-  const near = (FLOOR.zones.find(z => z.name === zname) || {items:[]}).items.filter(x => ['sofa','sofa_corner'].includes(x.kind) && Math.hypot(x.x - it.x, x.y - it.y) < Math.max(it.w, it.h) + 120).length;
-  const kind = it.kind === 'booth' ? 'Кабинка' : near ? (near > 1 ? 'Стол между диванами' : 'Стол у дивана') : KINDS[it.kind].n;
-  openSheet(`<div style="text-align:center"><p class="m" style="margin:2px 0 0">Стол</p><div class="qbig" style="margin-top:4px">${esc(it.label || '—')}</div><span class="qpill">${esc(kind)}</span></div>
-    <div class="row2" style="margin-top:22px"><div class="stat"><b>${it.seats || '—'}</b><span>мест</span></div><div class="stat"><b style="font-size:18px">${esc(zname)}</b><span>зал</span></div></div>`);
+
+/* ----- Стол: свободен → заказ → оплата → свободен ----- */
+function sheetSet(d, html){ const b = d.querySelector('.box'); b.innerHTML = '<div class="grab"></div>' + html; }
+async function openTable(it){
+  if(!ST[it.id]) return freeSheet(it);
+  let ord; try{ ord = await rpc('order_get', {p_code:PIN, p_table_id:it.id}); }catch(e){ toast(errText(e)); return; }
+  if(!ord){ await refreshHall(); return freeSheet(it); }
+  orderSheet(it, ord);
+}
+function freeSheet(it){
+  const d = openSheet(`<div class="tsh"><span class="tno tno-big st-free">${esc(it.label||'—')}</span><div><h2>Стол ${esc(it.label||'')}</h2><span class="chip free">Свободен</span></div></div>
+    <div class="row2"><div class="stat"><b>${it.seats || '—'}</b><span>мест</span></div><div class="stat"><b style="font-size:18px">${esc(it.zone || '')}</b><span>зал</span></div></div>
+    <div style="margin-top:18px"><button class="cta" id="tOrder">Принять заказ<span class="ic">${ICON.plus}</span></button></div>`);
+  d.querySelector('#tOrder').onclick = () => { d.close(); setTimeout(() => openOrder(it, null), 180); };
+}
+function billHTML(it, o){
+  const st = o.status;
+  return `<div class="tsh"><span class="tno tno-big st-${st}">${esc(it.label||'—')}</span><div><h2>Стол ${esc(it.label||'')}</h2><span class="chip ${st}">${ST_TEXT[st]}${st==='paid' && o.pay_method ? ' · ' + ({cash:'наличные', kaspi:'Kaspi', card:'карта'}[o.pay_method]||'') : ''}</span>
+      <p class="m" style="margin:6px 0 0">Открыт в ${hhmm(o.opened_at)} · ${since(o.opened_at)}${o.waiter_name ? ' · ' + esc(o.waiter_name) : ''}</p></div></div>
+    <div class="nl oi">${o.items.map(i => `<div class="nr"><div class="t"><b>${esc(i.name)}</b><small>${i.qty} × ${tg(i.price)}</small></div><span class="q">${tg(i.qty*i.price)}</span><button class="rm" data-rm="${i.id}" aria-label="Удалить позицию">${ICON.x}</button></div>`).join('')}</div>
+    <div class="bill"><div class="r"><span>Подытог</span><span>${tg(o.subtotal)}</span></div><div class="r"><span>Обслуживание ${fmt(o.service_pct)}%</span><span>${tg(o.service)}</span></div><div class="r t"><span>Итого</span><span>${tg(o.total)}</span></div></div>
+    <div class="acts2"><button class="btn2 press" id="oMore">+ Добавить</button>${st === 'open' ? `<button class="cta" id="oPay">Оплачено<span class="ic">${ICON.check}</span></button>` : `<button class="cta" id="oFree">Освободить<span class="ic">${ICON.check}</span></button>`}</div>`;
+}
+function orderSheet(it, o){
+  const d = openSheet('');
+  const draw = ord => {
+    sheetSet(d, billHTML(it, ord));
+    d.querySelector('#oMore').onclick = () => { d.close(); setTimeout(() => openOrder(it, ord), 180); };
+    const pay = d.querySelector('#oPay'); if(pay) pay.onclick = () => paySheet(ord, async res => { await refreshHall(); draw(res); });
+    const fr = d.querySelector('#oFree'); if(fr) fr.onclick = async () => {
+      try{ await rpc('order_close', {p_code:PIN, p_order_id:ord.id}); d.close(); toast(`Стол ${it.label} свободен`); haptic(); await refreshHall(); }catch(e){ toast(errText(e)); } };
+    d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+      const item = ord.items.find(x => String(x.id) === b.dataset.rm);
+      removeItemSheet(item, async res => { await refreshHall(); if(res) draw(res); else { d.close(); toast(`Заказ пуст — стол ${it.label} свободен`); } });
+    });
+  };
+  draw(o);
+}
+function paySheet(o, done){
+  const d = openSheet(`<h2>Оплата <span>стол ${esc(o.table_label||'')}</span></h2><p class="m">К оплате с обслуживанием ${fmt(o.service_pct)}%</p>
+    <div class="qbig" style="text-align:center;margin:16px 0 18px">${tg(o.total)}</div>
+    <div style="display:grid;gap:10px"><button class="cta" data-pm="cash">Наличные<span class="ic">${ICON.check}</span></button><button class="btn2 press" data-pm="kaspi">Kaspi</button><button class="btn2 press" data-pm="card">Карта</button></div>`);
+  d.querySelectorAll('[data-pm]').forEach(b => b.onclick = async () => {
+    try{ const res = await rpc('order_pay', {p_code:PIN, p_order_id:o.id, p_method:b.dataset.pm}); d.close(); toast('Оплачено ✓'); haptic(); done(res); }catch(e){ toast(errText(e)); }
+  });
+}
+function removeItemSheet(item, done){
+  const admin = ROLE === 'admin';
+  const d = openSheet(`<h2>Удалить <span>позицию?</span></h2><p class="m">${esc(item.name)} — ${item.qty} × ${tg(item.price)}</p>
+    ${admin ? '' : '<p class="m" style="color:var(--ink);font-weight:700;margin-top:10px">Удалить можно только с кодом администратора</p><label>Код администратора</label><input id="aCode" type="password" inputmode="numeric" maxlength="8" autocomplete="off">'}
+    <label>Причина (необязательно)</label><input id="aWhy" maxlength="120" placeholder="Например: гость передумал">
+    <div style="margin-top:20px"><button class="cta" id="aOk" style="background:var(--red)">Удалить<span class="ic" style="color:var(--red)">${ICON.x}</span></button></div>`);
+  d.querySelector('#aOk').onclick = async () => {
+    const code = admin ? PIN : (d.querySelector('#aCode').value || '').trim();
+    if(!admin && !/^\d{4,8}$/.test(code)){ toast('Введите код администратора'); return; }
+    try{ const res = await rpc('order_item_remove', {p_code:PIN, p_admin_pin:code, p_item_id:item.id, p_reason:d.querySelector('#aWhy').value}); d.close(); toast('Позиция удалена'); done(res); }
+    catch(e){ toast(String(e.message).includes('bad_pin') ? 'Неверный код администратора' : errText(e)); }
+  };
+}
+
+/* ----- Экран заказа: меню + корзина ----- */
+async function openOrder(it, existing){
+  if(!MENU){ try{ MENU = await rpc('get_menu', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; } }
+  CART = {table:it, lines:new Map()};
+  const secs = MENU.sections.filter(s => s.items.some(i => i.price != null));
+  const d = document.createElement('div'); d.className = 'ed ord'; d.id = 'ord';
+  d.innerHTML = `<div class="ed-top"><button class="circ press" id="oClose" aria-label="Закрыть">${ICON.x}</button>
+      <div class="ttl"><b>Стол ${esc(it.label||'')}</b><small>${existing ? 'Добавить в заказ · сейчас ' + tg(existing.total) : 'Новый заказ'}</small></div></div>
+    <div class="o-search"><div class="inp">${ICON.search}<input id="oq" type="search" placeholder="Поиск по меню" autocomplete="off"></div></div>
+    <div class="o-secs" id="oSecs">${secs.map((s, k) => `<button class="pill ${k?'':'on'}" data-os="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+    <div class="o-list" id="oList">${secs.map(s => `<div class="o-sec" data-sec="${s.id}"><div class="o-h" id="os-${s.id}">${esc(s.name)}</div><div class="o-grp">${s.items.filter(i => i.price != null).map(i =>
+        `<div class="o-row" data-mi="${i.id}" data-q="${esc((i.name + ' ' + s.name).toLowerCase())}"><div class="t"><b>${esc(i.name)}</b><small>${priceText(i)}</small></div><div class="o-ctl">${ctlHTML(0)}</div></div>`).join('')}</div></div>`).join('')}
+      <div class="empty hidden" id="oNone">Ничего не найдено</div></div>
+    <div class="o-bar"><button class="cta" id="oSubmit" disabled>Принять заказ<span class="ic o-sum" id="oSum">0 ₸</span></button></div>`;
+  document.body.appendChild(d); document.body.style.overflow = 'hidden';
+  const list = d.querySelector('#oList');
+  const findItem = id => { for(const s of MENU.sections){ const i = s.items.find(x => String(x.id) === String(id)); if(i) return i; } return null; };
+  const updRow = id => { const row = list.querySelector(`[data-mi="${id}"]`); const ln = CART.lines.get(String(id)); row.classList.toggle('on', !!ln);
+    row.querySelector('.o-ctl').innerHTML = ctlHTML(ln ? ln.qty : 0); row.querySelector('small').textContent = ln && ln.custom ? tg(ln.price) + ' · цена указана' : priceText(findItem(id)); updBar(); };
+  const updBar = () => { let n = 0, sum = 0; CART.lines.forEach(l => { n += l.qty; sum += l.qty*l.price; });
+    const b = d.querySelector('#oSubmit'); b.disabled = !n; b.firstChild.textContent = n ? `Принять · ${n} поз.` : 'Принять заказ'; d.querySelector('#oSum').textContent = tg(sum); };
+  const setQty = (id, q, price, custom) => { const k = String(id), it0 = findItem(id), ln = CART.lines.get(k);
+    if(q <= 0){ CART.lines.delete(k); } else CART.lines.set(k, {id:+id, name:it0.name, qty:Math.min(99, q), price: price != null ? price : (ln ? ln.price : +it0.price), custom: custom != null ? custom : (ln ? ln.custom : false)});
+    haptic(); updRow(id); };
+  d.addEventListener('click', e => {
+    const t = e.target;
+    if(t.closest('#oClose')){ closeOrder(false); return; }
+    const sb = t.closest('[data-os]'); if(sb){ const h = d.querySelector('#os-' + sb.dataset.os); list.scrollTo({top:h.offsetTop - 6, behavior:'smooth'}); d.querySelectorAll('[data-os]').forEach(x => x.classList.toggle('on', x === sb)); return; }
+    const row = t.closest('[data-mi]'); if(!row) return;
+    const id = row.dataset.mi, it0 = findItem(id), ln = CART.lines.get(String(id));
+    if(t.closest('[data-dec]')) return setQty(id, (ln ? ln.qty : 0) - 1);
+    if(t.closest('[data-inc]') || t.closest('.o-add')){
+      if(!ln && (it0.price_from || it0.price_max != null)) return askPrice(it0, p => setQty(id, 1, p, p !== +it0.price));
+      return setQty(id, (ln ? ln.qty : 0) + 1);
+    }
+  });
+  d.querySelector('#oq').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean); let any = false;
+    list.querySelectorAll('.o-sec').forEach(sec => { let vis = 0; sec.querySelectorAll('.o-row').forEach(r => { const ok = q.every(w => r.dataset.q.replace(/ё/g,'е').includes(w)); r.classList.toggle('hidden', !ok); if(ok) vis++; }); sec.classList.toggle('hidden', !vis); if(vis) any = true; });
+    d.querySelector('#oNone').classList.toggle('hidden', any); d.querySelector('#oSecs').classList.toggle('hidden', q.length > 0);
+  });
+  list.addEventListener('scroll', () => { let cur = null; list.querySelectorAll('.o-sec:not(.hidden)').forEach(s => { if(s.offsetTop - list.scrollTop < 60) cur = s.dataset.sec; });
+    if(cur){ d.querySelectorAll('[data-os]').forEach(x => { const on = x.dataset.os === cur; if(on && !x.classList.contains('on')) x.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'}); x.classList.toggle('on', on); }); } }, {passive:true});
+  d.querySelector('#oSubmit').onclick = async () => {
+    const items = [...CART.lines.values()].map(l => ({menu_item_id:l.id, qty:l.qty, ...(l.custom ? {price:l.price} : {})}));
+    if(!items.length) return;
+    try{ const ord = await rpc('order_add', {p_code:PIN, p_table_id:it.id, p_items:items}); closeOrder(true); toast(existing ? 'Добавлено в заказ ✓' : 'Заказ принят ✓'); await refreshHall(); orderSheet(it, ord); }
+    catch(e){ toast(errText(e)); }
+  };
+}
+const ctlHTML = q => q ? `<div class="o-step"><button data-dec aria-label="Меньше">${ICON.minus}</button><b>${q}</b><button data-inc aria-label="Больше">${ICON.plus}</button></div>` : `<button class="o-add" aria-label="Добавить">${ICON.plus}</button>`;
+async function closeOrder(force){
+  if(!force && CART && CART.lines.size){ const ok = await confirmSheet('Выйти <span>без заказа?</span>', 'Выбранные блюда не сохранятся.', false, 'Выйти'); if(!ok) return; }
+  const d = document.getElementById('ord'); if(!d) return; d.style.transition = 'opacity .2s'; d.style.opacity = '0'; CART = null;
+  setTimeout(() => { d.remove(); document.body.style.overflow = ''; }, 200);
+}
+function askPrice(item, cb){
+  const lo = +item.price, hi = item.price_max != null ? +item.price_max : null;
+  const d = openSheet(`<h2>${esc(item.name)}</h2><p class="m">${hi ? `Цена от ${tg(lo)} до ${tg(hi)}` : `Цена от ${tg(lo)}`} — укажите итоговую сумму</p>
+    <label>Цена, ₸</label><input id="pPrice" inputmode="numeric" value="${lo}">
+    <div style="margin-top:20px"><button class="cta" id="pOk">Добавить<span class="ic">${ICON.plus}</span></button></div>`);
+  const inp = d.querySelector('#pPrice'); setTimeout(() => { inp.focus(); inp.select(); }, 350);
+  d.querySelector('#pOk').onclick = () => { const v = parseInt(inp.value.replace(/\D/g,''), 10);
+    if(!(v >= lo) || (hi && v > hi)){ toast(hi ? `От ${tg(lo)} до ${tg(hi)}` : `Не меньше ${tg(lo)}`); return; } d.close(); cb(v); };
+}
+
+/* ----- Админ: официанты ----- */
+async function staffSheet(){
+  let list; try{ list = await rpc('staff_list', {p_pin:PIN}); }catch(e){ toast(errText(e)); return; }
+  const d = openSheet('');
+  const draw = l => {
+    sheetSet(d, `<h2>Официанты</h2><p class="m">У каждого свой код из 4 цифр. Официант видит только зал и заказы, удалить позицию может только с вашим кодом.</p>
+      ${l.length ? `<div class="nl" style="margin-top:14px">${l.map(s => `<button class="nr" data-sf="${s.id}"><span class="ava" style="width:40px;height:40px;font-size:16px">${esc((s.name.trim()[0]||'О').toUpperCase())}</span><div class="t"><b>${esc(s.name)}</b><small>Добавлен ${new Date(s.created_at).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}</small></div><span class="chev">${ICON.chev}</span></button>`).join('')}</div>` : '<div class="empty" style="padding:26px 10px">Официантов пока нет</div>'}
+      <button class="cta" id="sfAdd" style="margin-top:6px">Добавить официанта<span class="ic">${ICON.plus}</span></button>`);
+    d.querySelector('#sfAdd').onclick = () => staffEdit(null, draw);
+    d.querySelectorAll('[data-sf]').forEach(b => b.onclick = () => staffEdit(l.find(s => String(s.id) === b.dataset.sf), draw));
+  };
+  draw(list);
+}
+function staffEdit(s, redraw){
+  const d = openSheet(`<h2>${s ? esc(s.name) : 'Новый <span>официант</span>'}</h2>
+    <label>Имя</label><input id="sfN" value="${esc(s ? s.name : '')}" maxlength="40" placeholder="Например: Айбек">
+    <label>${s ? 'Новый код (оставьте пустым, чтобы не менять)' : 'Код для входа — 4 цифры'}</label><input id="sfC" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    <div style="margin-top:20px"><button class="cta" id="sfOk">Сохранить<span class="ic">${ICON.check}</span></button></div>
+    ${s ? '<button class="btn2 ghost danger" id="sfDel" style="margin-top:8px">Удалить официанта</button>' : ''}`);
+  d.querySelector('#sfOk').onclick = async () => {
+    const name = d.querySelector('#sfN').value.trim(), code = d.querySelector('#sfC').value.trim();
+    if(!name){ toast('Введите имя'); return; }
+    if((!s || code) && !/^\d{4}$/.test(code)){ toast('Код — ровно 4 цифры'); return; }
+    try{ const l = await rpc('staff_save', {p_pin:PIN, p_id:s ? s.id : null, p_name:name, p_code:code || null}); d.close(); toast('Сохранено ✓'); redraw(l); }catch(e){ toast(errText(e)); }
+  };
+  const del = d.querySelector('#sfDel');
+  if(del) del.onclick = async () => { d.close(); const ok = await confirmSheet('Удалить <span>официанта?</span>', `${s.name} больше не сможет войти. Его заказы останутся в истории.`, false, 'Удалить'); if(!ok) return;
+    try{ redraw(await rpc('staff_delete', {p_pin:PIN, p_id:s.id})); toast('Удалено'); }catch(e){ toast(errText(e)); } };
 }
 
 /* editor */
@@ -1205,10 +1504,17 @@ function productSheet(p){
   };
 }
 function accountSheet(){
-  const d=openSheet(`<div style="text-align:center"><div class="ava" style="width:72px;height:72px;font-size:30px;margin:4px auto 14px">S</div><h2>Nepo</h2><p class="m">Sultan Cafe · склад</p></div>
-    <div style="margin-top:20px;display:grid;gap:10px"><button class="btn2 press" id="chPin">Сменить PIN</button><button class="btn2 danger press" id="logout">Выйти на этом устройстве</button></div>`);
+  if(isWaiter()){
+    const d=openSheet(`<div style="text-align:center"><div class="ava" style="width:72px;height:72px;font-size:30px;margin:4px auto 14px">${esc((ME.trim()[0]||'О').toUpperCase())}</div><h2>${esc(ME)}</h2><p class="m">Официант · Sultan Cafe</p></div>
+      <div style="margin-top:20px"><button class="btn2 danger press" id="logout">Выйти</button></div>`);
+    d.querySelector('#logout').onclick=()=>{ d.close(); logout(); };
+    return;
+  }
+  const d=openSheet(`<div style="text-align:center"><div class="ava" style="width:72px;height:72px;font-size:30px;margin:4px auto 14px">S</div><h2>Nepo</h2><p class="m">Администратор · Sultan Cafe</p></div>
+    <div style="margin-top:20px;display:grid;gap:10px"><button class="btn2 press" id="stf">Официанты и коды</button><button class="btn2 press" id="chPin">Сменить PIN</button><button class="btn2 danger press" id="logout">Выйти на этом устройстве</button></div>`);
+  d.querySelector('#stf').onclick=()=>{ d.close(); setTimeout(staffSheet,200); };
   d.querySelector('#chPin').onclick=()=>{ d.close(); setTimeout(pinSheet,200); };
-  d.querySelector('#logout').onclick=()=>{ d.close(); store.del('sultan_pin'); PIN=''; showPin('login'); };
+  d.querySelector('#logout').onclick=()=>{ d.close(); logout(); };
 }
 function pinSheet(){
   const d=openSheet(`<h2>Сменить <span>PIN</span></h2><label>Текущий PIN</label><input id="o" inputmode="numeric" type="password"><label>Новый PIN</label><input id="n" inputmode="numeric" type="password" maxlength="8"><div style="margin-top:22px"><button class="cta" id="s">Сменить<span class="ic">${ICON.check}</span></button></div>`);
@@ -1223,7 +1529,7 @@ function go(t){
   if(document.startViewTransition) document.startViewTransition(run); else run();
 }
 $('#nav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) go(b.dataset.tab); });
-$('#refresh').onclick=async()=>{ haptic(); MENU=null; FLOOR=null; await load(); toast('Обновлено'); };
+$('#refresh').onclick=async()=>{ haptic(); MENU=null; FLOOR=null; HALL=null; if(isWaiter()){ render(false); } else await load(); toast('Обновлено'); };
 $('#acc').onclick=()=>{ haptic(); accountSheet(); };
 $('#saveBtn').onclick=saveCount;
 $('#view').addEventListener('input',e=>{ if(e.target.id==='q'){ query=e.target.value.trim(); keepFocus(()=>render(false)); } });
@@ -1236,6 +1542,8 @@ $('#view').addEventListener('click',async e=>{
   const br=t.closest('[data-brand]'); if(br){ goPath([path[0], path[1], br.dataset.brand]); return; }
   const cr=t.closest('[data-crumb]'); if(cr){ history.go(Number(cr.dataset.crumb)-path.length); return; }
   if(t.closest('#up')){ history.back(); return; }
+  const vm=t.closest('[data-vm]'); if(vm){ VIEWMODE=vm.dataset.vm; store.set('sultan_hall_view',VIEWMODE); haptic(); render(false); return; }
+  const tb=t.closest('[data-tbl]'); if(tb){ const it=allTables().find(i=>String(i.id)===tb.dataset.tbl); if(it){ haptic(); openTable(it); } return; }
   const vz=t.closest('[data-vz]'); if(vz){ VZ=+vz.dataset.vz; haptic(); render(false); return; }
   if(t.closest('#editFloor')){ openEditor(); return; }
   if(t.closest('#vFit')){ VP && VP.fit(); return; }
@@ -1259,7 +1567,13 @@ $('#view').addEventListener('focusin',e=>{ if(e.target.matches('.step input')) e
 /* ---------- boot ---------- */
 async function boot(){
   try{ history.replaceState({path:[]},''); }catch(e){}
-  if(PIN){ $('#pin').classList.add('hidden'); return load(); }
+  if(PIN){
+    $('#pin').classList.add('hidden');
+    if(ROLE) setRole({role:ROLE, name:ME});
+    try{ setRole(await rpc('who',{p_code:PIN},true)); }
+    catch(e){ const m=String(e.message); if(m.includes('bad_pin')||m.includes('no_pin')){ logout(); return; } if(!ROLE){ showPin('login'); $('#pinErr').textContent=errText(e); return; } }
+    return enter();
+  }
   try{ const st=await rpc('auth_status',{},true); showPin(st.has_pin?'login':'setup'); }
   catch(e){ showPin('login'); $('#pinErr').textContent=errText(e); }
 }
