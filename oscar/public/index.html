@@ -213,8 +213,8 @@ details.fx summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:36p
 <style>
 .back2{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
 .back2.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:600px;margin:0 auto;max-height:94svh;overflow:auto;overscroll-behavior:contain;background:var(--bg2);border-radius:28px 28px 0 0;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);padding:0 20px calc(24px + var(--sab))}
-.sheet.on{transform:none}
+.sheet{position:fixed;inset:0;z-index:61;display:flex;flex-direction:column;overflow:hidden;background:#0b0e10;opacity:0;transform:translateY(28px) scale(.985);pointer-events:none;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.8,.2,1);font-variant-numeric:tabular-nums}
+.sheet.on{opacity:1;transform:none;pointer-events:auto}
 .sh{position:sticky;top:0;z-index:2;background:var(--bg2);display:flex;gap:14px;align-items:center;padding:18px 0 12px;border-bottom:1px solid var(--line)}
 .sh .poster{width:54px;flex:none;border-radius:10px}.sh .poster .pt{display:none}
 .sh h2{font-size:18px;text-transform:uppercase;letter-spacing:.03em}.sh small{color:var(--mut);font-size:12px}
@@ -257,17 +257,87 @@ input.other{margin-top:8px;min-height:44px;font-size:15px;background:transparent
 .tg.on{background:var(--ok)}.tg.on::after{left:23px}
 </style>
 <div class="back2" id="back2"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true">
-  <div class="sh"><div id="sP"></div><div><h2 id="sT"></h2><small id="sM"></small></div><button class="x" id="sX" aria-label="Закрыть">×</button></div>
-  <div class="grp"><h3>Оценки</h3><p>От 0 до 10. Общая оценка обязательна.</p><div id="gM"></div></div>
-  <div class="grp"><h3>Эмоции</h3><p>Отметь всё, что почувствовал(а).</p><div class="chips2" id="emo"></div><div id="gP"></div></div>
-  <div class="grp"><h3>Лучший актёр</h3><div class="pick" id="pA"></div><input id="fA" class="other" autocomplete="off" placeholder="Другое имя"></div>
-  <div class="grp"><h3>Лучшая актриса</h3><div class="pick" id="pS"></div><input id="fS" class="other" autocomplete="off" placeholder="Другое имя"></div>
+<style>
+.rvbg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(38px) saturate(1.25) brightness(.42);transform:scale(1.1)}
+.sheet::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,12,.25),rgba(8,10,12,.72));pointer-events:none}
+.sheet>*:not(.rvbg){position:relative;z-index:1}
+.rvTop{width:100%;max-width:620px;margin:0 auto;padding:calc(12px + var(--sat)) 20px 0}
+.sheet .sh{position:static;display:flex;gap:14px;align-items:center;padding:0;border:0;background:none}
+#sP{flex:none;width:46px}
+.sheet .sh .poster{width:46px;flex:none;border-radius:9px;box-shadow:0 8px 18px -8px rgba(0,0,0,.8)}.sheet .sh .poster .pt{display:none}
+.sheet .sh h2{font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sheet .sh small{display:block;color:rgba(255,255,255,.6);font-size:12px;margin-top:3px;font-weight:600}
+.sheet .sh .x{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(0,0,0,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.16)}
+.rvProg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.rvProg i{position:relative;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.rvProg i::after{content:"";position:absolute;inset:0;background:#f3d585;transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.rvProg i.on::after{transform:none}
+.rvTop,.rvBot{flex:none}
+.rvTrack{flex:1 1 0;min-height:0;display:flex;align-items:stretch;width:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
+.rvS{flex:0 0 100%;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:24px 20px 16px;display:flex;flex-direction:column}
+.rvS>.in{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;flex:1}
+.rvK{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#f3d585;font-weight:700}
+.rvH{font-size:28px;font-weight:800;margin:8px 0 4px;letter-spacing:-.01em}
+.rvSub{margin:0;color:rgba(255,255,255,.58);font-size:14px}
+.rvBigW{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding:10px 0}
+#rvBig{text-align:center;font-size:clamp(112px,34vw,184px);font-weight:800;line-height:1;color:#f3d585;text-shadow:0 0 44px rgba(243,213,133,.35)}
+#rvBig small{font-size:.2em;color:rgba(255,255,255,.4);font-weight:600;margin-left:6px}
+#rvBig.empty{color:rgba(255,255,255,.12);text-shadow:none}
+#rvBig.flip{animation:flip .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes flip{0%{transform:translateY(22px) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+#gO .lb{display:none}#gO .sl{border:0;padding:0}#gO .nums button{height:54px;font-size:21px}
+.sheet .sl{padding:16px 0 10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sheet .sl .lb{display:flex;align-items:baseline;justify-content:space-between}
+.sheet .sl .lb span{font-weight:700;font-size:15px}
+.sheet .sl output{font-size:20px;font-weight:800;color:#f3d585;min-width:28px;text-align:right}
+.sheet .sl.need{background:none;padding-inline:0}
+.sheet .chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sheet .ch{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 15px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:600;color:#fff;transition:background .2s,border-color .2s,color .2s}
+.sheet .ch span{font-size:17px;line-height:1}
+.sheet .ch[aria-pressed=true]{background:rgba(243,213,133,.14);border-color:rgba(243,213,133,.6);color:#f3d585}
+.rvSec{margin-top:26px}.rvSec:first-of-type{margin-top:20px}
+.rvSec>h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:700}
+.sheet .pick button{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:60px;padding:10px 16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.sheet .pick button small{text-align:left}
+.othL{align-self:flex-start;color:rgba(255,255,255,.55);font-size:13px;text-decoration:underline;min-height:36px;margin-top:4px}
+.sheet .seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:0;padding:3px;margin-top:10px;border-radius:13px;background:rgba(255,255,255,.08)}
+.seg .pill{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:10px;background:rgba(255,255,255,.94);box-shadow:0 3px 10px rgba(0,0,0,.25);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.sheet .seg button{position:relative;z-index:1;min-height:38px;border-radius:10px;background:none;font-weight:600;font-size:14px;transition:color .25s}
+.sheet .seg button[aria-pressed=true]{background:none;color:#111}
+#fC{background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.16);border-radius:0;padding:10px 0;resize:none;min-height:46px;overflow:hidden}
+#fC:focus{outline:none;border-bottom-color:#f3d585}
+.rvBot{display:flex;gap:10px;width:100%;max-width:620px;margin:0 auto;padding:10px 20px calc(14px + var(--sab))}
+#rvPrev{flex:none;width:54px;height:54px;min-height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05)),rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.16);transition:opacity .25s}
+#rvPrev.hid{opacity:0;pointer-events:none}
+#sSave{flex:1;height:54px;min-height:54px;font-size:16px;border-radius:17px}
+#sSave.last{background:linear-gradient(180deg,#f3d585,#c9a043);color:#1a1406;border-color:transparent}
+#sSave.last::after{display:none}
+#scorePop{position:fixed;left:50%;top:42%;z-index:95;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-size:48px;font-weight:800;color:#f3d585;white-space:nowrap;text-shadow:0 0 30px rgba(243,213,133,.6),0 4px 20px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#scorePop.go{animation:spop 1.35s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes spop{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}36%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Оценка">
+  <div class="rvbg" id="rvBg"></div>
+  <div class="rvTop">
+    <div class="sh"><div id="sP"></div><div><h2 id="sT"></h2><small id="sM"></small></div><button class="x" id="sX" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rvProg" id="rvProg"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="rvTrack" id="rvTrack">
+    <section class="rvS"><div class="in"><div class="rvK">Шаг 1 из 4</div><h3 class="rvH">Общая оценка</h3><p class="rvSub">Насколько понравилось в целом</p>
+      <div class="rvBigW"><div id="rvBig" class="empty">–</div><div id="gO"></div></div></div></section>
+    <section class="rvS"><div class="in"><div class="rvK">Шаг 2 из 4</div><h3 class="rvH">Детали</h3><p class="rvSub">Можно пропустить любое</p><div id="gD"></div></div></section>
+    <section class="rvS"><div class="in"><div class="rvK">Шаг 3 из 4</div><h3 class="rvH">Эмоции</h3><p class="rvSub">Отметьте всё, что почувствовали</p><div class="chips2" id="emo"></div><div id="gP" style="margin-top:14px"></div></div></section>
+    <section class="rvS"><div class="in"><div class="rvK">Шаг 4 из 4</div><h3 class="rvH">Лучшие в фильме</h3>
+      <div class="rvSec"><h3>Лучший актёр</h3><div class="pick" id="pA"></div><button class="othL" id="oA">Другое имя</button><input id="fA" class="other" autocomplete="off" placeholder="Имя актёра" hidden></div>
+      <div class="rvSec"><h3>Лучшая актриса</h3><div class="pick" id="pS"></div><button class="othL" id="oS">Другое имя</button><input id="fS" class="other" autocomplete="off" placeholder="Имя актрисы" hidden></div>
+      <div class="rvSec"><h3>Пересмотрели бы?</h3><div class="seg" id="rew"><i class="pill"></i><button data-v="yes">Да</button><button data-v="maybe">Может быть</button><button data-v="no">Нет</button></div></div>
+      <div class="rvSec"><h3>Комментарий</h3><textarea id="fC" rows="1" placeholder="Что запомнилось?"></textarea></div>
+    </div></section>
+  </div>
+  <div class="rvBot"><button id="rvPrev" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="gold" id="sSave">Далее</button></div>
   <datalist id="dl"></datalist>
-  <div class="grp"><h3>Пересмотрел(а) бы?</h3><div class="seg" id="rew"><button data-v="yes">Да</button><button data-v="maybe">Может быть</button><button data-v="no">Нет</button></div></div>
-  <div class="grp"><div class="fld"><label for="fC">Комментарий</label><textarea id="fC" rows="4" placeholder="Что зацепило, что бесило, любимая сцена…"></textarea></div></div>
-  <div class="sv"><button class="btn p" id="sSave">Сохранить оценку</button></div>
 </div>
+<div id="scorePop" aria-hidden="true"></div>
 <div class="mod" id="mod" role="dialog" aria-modal="true"></div>
 <input type="file" id="pFile" accept="image/png,image/jpeg,image/webp,image/*" hidden>
 <style>
@@ -807,45 +877,65 @@ function later(id,el){skipped=skipped.filter(i=>i!==id);skipped.push(id);fly(el,
 document.addEventListener('keydown',e=>{if($('vRate').hidden||detId||$('sheet').classList.contains('on')||$('mod').classList.contains('on'))return;const t=topC();if(!t)return;
  if(e.key==='ArrowLeft')later(t.dataset.id,t);if(e.key==='ArrowRight')openSheet(t.dataset.id)});
 
-/* ---------- лист оценки ---------- */
-let sId=null;
-for(const [k,l,s,g] of SL)$(g).insertAdjacentHTML('beforeend',`<div class="sl" id="r_${k}"><div class="lb"><span>${l}</span><small>${s}</small></div><div class="nums" data-k="${k}">${[...Array(11)].map((_,i)=>`<button data-n="${i}" aria-pressed="false">${i}</button>`).join('')}</div></div>`);
-document.querySelectorAll('.nums').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...n.children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('r_'+n.dataset.k).classList.remove('need');SND.tick()}));
-$('emo').innerHTML=EMO.map(e=>`<button class="ch" aria-pressed="false">${e}</button>`).join('');
-for(const [box,inp] of [['pA','fA'],['pS','fS']]){
- $(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',on&&x===b));if(on)$(inp).value='';SND.tick()});
- $(inp).addEventListener('input',()=>{if($(inp).value.trim())[...$(box).children].forEach(x=>x.setAttribute('aria-pressed','false'))})}
-const pickVal=(box,inp)=>{const b=$(box).querySelector('[aria-pressed=true]');return(b?b.dataset.n:$(inp).value.trim()).slice(0,80)};
+/* ---------- окно оценки: 4 шага ---------- */
+let sId=null,step=0;
+const EMOI={'Смеялись':'😂','Плакали':'😢','Было страшно':'😱','Мурашки':'✨','Напряжение':'😬','Тепло на душе':'🥰','Шок':'😳','Вдохновило':'🔥','Грустно':'😔','Бесило':'😤','Скучали':'🥱'};
+const GRP={overall:'gO',emoPow:'gP'};
+for(const [k,l] of SL)$(GRP[k]||'gD').insertAdjacentHTML('beforeend',`<div class="sl" id="r_${k}"><div class="lb"><span>${l}</span><output id="o_${k}"></output></div><div class="nums" data-k="${k}">${[...Array(11)].map((_,i)=>`<button data-n="${i}" aria-pressed="false">${i}</button>`).join('')}</div></div>`);
+function bigNum(v,anim){const el=$('rvBig');el.classList.toggle('empty',v==null);el.innerHTML=v==null?'–':`${v}<small>/10</small>`;if(anim){el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip')}}
+document.querySelectorAll('#sheet .nums').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=n.dataset.k;[...n.children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('r_'+k).classList.remove('need');$('o_'+k).textContent=b.dataset.n;if(k==='overall')bigNum(+b.dataset.n,true);SND.tick()}));
+$('emo').innerHTML=EMO.map(e=>`<button class="ch" data-e="${e}" aria-pressed="false"><span>${EMOI[e]||''}</span>${e}</button>`).join('');
 $('emo').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b){SND.tick();b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}});
-$('rew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')==='true';[...$('rew').children].forEach(x=>x.setAttribute('aria-pressed','false'));if(!on)b.setAttribute('aria-pressed','true');SND.tick()});
-function setSl(k,v){$('r_'+k).classList.remove('need');[...document.querySelector(`.nums[data-k="${k}"]`).children].forEach(b=>b.setAttribute('aria-pressed',v!=null&&+b.dataset.n===+v))}
+for(const [box,inp,lnk] of [['pA','fA','oA'],['pS','fS','oS']]){
+ $(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',on&&x===b));if(on)$(inp).value='';SND.tick()});
+ $(inp).addEventListener('input',()=>{if($(inp).value.trim())[...$(box).children].forEach(x=>x.setAttribute('aria-pressed','false'))});
+ $(lnk).onclick=()=>{$(lnk).hidden=true;$(inp).hidden=false;$(inp).focus()}}
+const pickVal=(box,inp)=>{const b=$(box).querySelector('[aria-pressed=true]');return(b?b.dataset.n:$(inp).value.trim()).slice(0,80)};
+const rewBtns=()=>[...$('rew').querySelectorAll('button')];
+function pill(){const bs=rewBtns(),i=bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'),p=$('rew').querySelector('.pill');p.style.opacity=i<0?0:1;if(i>=0)p.style.transform=`translateX(${i*100}%)`}
+$('rew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')==='true';rewBtns().forEach(x=>x.setAttribute('aria-pressed','false'));if(!on)b.setAttribute('aria-pressed','true');pill();SND.tick()});
+const grow=()=>{const t=$('fC');t.style.height='auto';t.style.height=t.scrollHeight+'px'};$('fC').addEventListener('input',grow);
+function setSl(k,v){$('r_'+k).classList.remove('need');[...document.querySelector(`.nums[data-k="${k}"]`).children].forEach(b=>b.setAttribute('aria-pressed',v!=null&&+b.dataset.n===+v));$('o_'+k).textContent=v==null?'':v;if(k==='overall')bigNum(v,false)}
+const val=k=>{const b=document.querySelector(`.nums[data-k="${k}"] button[aria-pressed=true]`);return b?+b.dataset.n:null};
+function go(n,instant){const tr=$('rvTrack');step=Math.max(0,Math.min(3,n));if(instant){tr.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>tr.style.transition=''))}
+ tr.style.transform=`translateX(${-step*100}%)`;[...$('rvProg').children].forEach((x,i)=>x.classList.toggle('on',i<=step));$('rvPrev').classList.toggle('hid',step===0);
+ const b=$('sSave'),f=BY[sId];b.classList.toggle('last',step===3);b.textContent=step<3?'Далее':(f&&rated(f)?'Сохранить изменения':'Сохранить оценку')}
+function needOverall(){if(val('overall')!=null)return false;$('r_overall').classList.add('need');if(step!==0)go(0);const el=$('rvBig');el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');toast('Поставьте общую оценку');return true}
+function next(){if(step===0&&needOverall())return;SND.whoosh();go(step+1)}
+$('rvPrev').onclick=()=>{SND.whoosh();go(step-1)};
+(()=>{const tr=$('rvTrack');let sx=0,sy=0,on=false;
+ tr.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea'))return;on=true;sx=e.clientX;sy=e.clientY});
+ tr.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.4)return;if(dx<0&&step<3)next();if(dx>0&&step>0){SND.whoosh();go(step-1)}});
+ tr.addEventListener('pointercancel',()=>on=false)})();
 function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
- $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${f.y} · ${G[f.g][0]}${f.soon?' · оцените после просмотра':''}`;
+ $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${G[f.g][0]} · ${f.y}${f.soon?' · оцените после просмотра':''}`;
+ const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];$('rvBg').style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;
  for(const [k] of SL)setSl(k,d.nw?null:d[k]);
- [...$('emo').children].forEach(b=>b.setAttribute('aria-pressed',(d.emo||[]).includes(b.textContent)));
- [...$('rew').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.rewatch));
+ [...$('emo').children].forEach(b=>b.setAttribute('aria-pressed',(d.emo||[]).includes(b.dataset.e)));
+ rewBtns().forEach(b=>b.setAttribute('aria-pressed',!!d.rewatch&&b.dataset.v===d.rewatch));pill();
  $('fC').value=d.comment||'';const cs=CAST[f.id]||{a:[],s:[]};
- for(const [box,inp,list,cur] of [['pA','fA',cs.a,d.actor],['pS','fS',cs.s,d.actress]]){
+ for(const [box,inp,lnk,list,cur] of [['pA','fA','oA',cs.a,d.actor],['pS','fS','oS',cs.s,d.actress]]){
   $(box).innerHTML=list.map(([n,r])=>`<button data-n="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}${r?`<small>${esc(r)}</small>`:''}</button>`).join('');
-  $(inp).value=cur&&!list.some(([n])=>n===cur)?cur:'';$(inp).placeholder=list.length?'Другое имя':'Имя актёра или актрисы'}
+  const custom=cur&&!list.some(([n])=>n===cur);$(inp).value=custom?cur:'';$(inp).hidden=!(custom||!list.length);$(lnk).hidden=!$(inp).hidden}
  const m=meta(f)||{};$('dl').innerHTML=[...new Set([...f.cast,...(m.cast||[])])].map(n=>`<option value="${esc(n)}">`).join('');
- $('sSave').disabled=false;$('sSave').textContent=rated(f)?'Сохранить изменения':'Сохранить оценку';
- $('sheet').scrollTop=0;$('sheet').classList.add('on');$('back2').classList.add('on');history.pushState({s:1},'')}
+ $('sSave').disabled=false;document.querySelectorAll('.rvS').forEach(x=>x.scrollTop=0);go(0,true);
+ $('sheet').classList.add('on');history.pushState({s:1},'');requestAnimationFrame(grow)}
 function closeSheet(){sId=null;$('sheet').classList.remove('on');$('back2').classList.remove('on')}
 $('sX').onclick=()=>history.back();$('back2').onclick=()=>{if($('mod').classList.contains('on'))closeMod();else history.back()};
-const val=k=>{const b=document.querySelector(`.nums[data-k="${k}"] button[aria-pressed=true]`);return b?+b.dataset.n:null};
+document.addEventListener('keydown',e=>{if(!$('sheet').classList.contains('on')||e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&step<3)next();if(e.key==='ArrowLeft'&&step>0)go(step-1)});
+function scorePop(v){const el=$('scorePop');el.textContent=`★ ${v}/10`;el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 async function saveR(id,data){await api('rate/'+id,{method:'PUT',json:data});S.ratings[id]={...data,who:S.me,id};const f=BY[id];if(data.overall!=null||data.nw)S.progress[S.me]=F.filter(rated).length;paintProg()}
-$('sSave').onclick=async()=>{if(!sId)return;const f=BY[sId];
- if(val('overall')==null){$('r_overall').classList.add('need');$('r_overall').scrollIntoView({block:'center',behavior:'smooth'});toast('Поставь общую оценку');return}
- const d={title:f.t,year:f.y,genre:f.g,kz:f.kz,nw:false,emo:[...$('emo').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent),
-  rewatch:([...$('rew').children].find(b=>b.getAttribute('aria-pressed')==='true')||{dataset:{}}).dataset.v||null,
+$('sSave').onclick=async()=>{if(!sId)return;if(step<3){next();return}const f=BY[sId];
+ if(needOverall())return;
+ const d={title:f.t,year:f.y,genre:f.g,kz:f.kz,nw:false,emo:[...$('emo').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.e),
+  rewatch:(rewBtns().find(b=>b.getAttribute('aria-pressed')==='true')||{dataset:{}}).dataset.v||null,
   actor:pickVal('pA','fA'),actress:pickVal('pS','fS'),comment:$('fC').value.trim().slice(0,3000)};
  for(const [k] of SL)d[k]=val(k);
  const b=$('sSave');b.disabled=true;b.textContent='Сохраняю…';
- try{await saveR(f.id,d);history.back();SND.tada();toast(`«${f.t}» — ${d.overall}/10`);
+ try{await saveR(f.id,d);history.back();SND.tada();scorePop(d.overall);
   const t=topC();if(!$('vRate').hidden&&t&&t.dataset.id===f.id)fly(t,1);else refreshAll();
   if(!queue().length)setTimeout(()=>SND.fanfare(),500);
- }catch(e){b.disabled=false;b.textContent='Сохранить оценку';toast(e.message)}};
+ }catch(e){b.disabled=false;go(3);toast(e.message)}};
 
 /* ---------- позже ---------- */
 function paintLater(){const l=F.filter(f=>S.later.includes(f.id));
