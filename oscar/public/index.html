@@ -109,8 +109,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <style>
 #app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 0 calc(110px + var(--sab))}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
-#bg div{position:absolute;inset:-80px;background-size:cover;background-position:center;transform:scale(1.1);opacity:0;transition:opacity .8s ease}
-#bg div.on{opacity:1}
+#bg>div{position:absolute;inset:-24px;background-size:cover;background-position:center;opacity:0;transition:opacity .8s ease;overflow:hidden;container-type:size}
+#bg>div.on{opacity:1}
+.bgv{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%) scale(1.18);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.bgv.on{opacity:1}
 .vt{padding-top:calc(16px + var(--sat))!important}
 nav.nb{position:fixed;left:50%;bottom:calc(14px + var(--sab));transform:translateX(-50%);z-index:30;display:flex;gap:4px;padding:6px;border-radius:32px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(0,0,0,.14);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.06),0 20px 44px -16px rgba(0,0,0,.6)}
 nav.nb button{width:66px;height:50px;border-radius:26px;display:grid;place-items:center;color:rgba(255,255,255,.6);transition:background .35s,color .35s,box-shadow .35s}
@@ -124,7 +126,7 @@ nav.nb button[aria-selected=true] .nav-av{box-shadow:0 0 0 2px #fff}
 .grid .poster{border-radius:14px}.grid .poster .pt{font-size:12px;padding:8px}
 .grid small{font-size:12px;color:var(--mut);line-height:1.25}
 </style>
-<div id="bg"><div></div><div></div></div>
+<div id="bg"></div>
 <section id="app" hidden>
   
   <div id="vRate" class="view" hidden></div>
@@ -443,7 +445,7 @@ function meta(f){const m=META[f.id];if(m&&Date.now()-m.ts<3*864e5)return m.d;if(
 function pump(){while(mBusy<3&&mq.length){const id=mq.shift(),f=BY[id];if(!f)continue;mBusy++;
  const q=new URLSearchParams({en:f.en||'',ru:f.t,y:f.y,type:f.type});if(f.imdb)q.set('imdb',f.imdb);
  api(`meta/${id}?${q}`).then(d=>{META[id]={ts:Date.now(),d};ls.set('osc_meta',META);onMeta(id)}).catch(()=>{}).finally(()=>{mBusy--;delete mWait[id];pump()})}}
-function onMeta(id){if(detId===id)paintDetail()}
+function onMeta(id){if(detId===id)paintDetail();const t=topC();if(t&&t.dataset.id===id&&!lk)setBg(BY[id]);if(lk&&lk.f.id===id)setBg(lk.f,lk.v,true)}
 const hideImdb=()=>!!(S.profiles[S.me]||{}).hideImdb;
 
 /* ================= ВХОД ================= */
@@ -503,15 +505,29 @@ function show(v){['Rate','Later','Prof'].forEach(x=>{$('v'+x).hidden=x!==v});[..
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SND.tick();show(b.dataset.v)}});
 
-/* ---------- размытый фон ---------- */
-let bgOn=0,bgKey='';
-const DEF_LOOK={blur:100,dim:35};
+/* ---------- фон: трейлер без звука ---------- */
+let bgKey='',bgSeq=0;
+const DEF_LOOK={blur:2,dim:15};
 const lookOf=f=>(S.looks&&S.looks[f.id])||S.cfg||DEF_LOOK;
+const trOf=f=>{const m=meta(f);return note(f).trailer||(m&&m.trailer)||''};
 function bgSpec(f,lk){const id=f.id,bv=(S.backdrops||{})[id],u=bv?`/api/backdrop/${id}?v=${bv}&t=${S.token}`:pUrl(f),p=G[f.g][1][hs(f.t)%3];lk=lk||lookOf(f);
- return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,filter:`blur(${(lk.blur*.6).toFixed(1)}px) brightness(${(1-lk.dim/100).toFixed(2)})`}}
-function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+sp.filter;if(key===bgKey)return;const L=$('bg').children;
- if(live&&L[bgOn].dataset.img===sp.img){L[bgOn].style.filter=sp.filter;bgKey=key;return}
- bgKey=key;bgOn^=1;const el=L[bgOn];el.style.background=sp.img;el.dataset.img=sp.img;el.style.filter=sp.filter;el.classList.add('on');L[bgOn^1].classList.remove('on')}
+ return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,tr:trOf(f),filter:`blur(${(lk.blur*.6).toFixed(1)}px) brightness(${(1-lk.dim/100).toFixed(2)})`}}
+function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+'|'+sp.tr,box=$('bg'),cur=box.lastElementChild;
+ if(cur&&cur.dataset.key===key){cur.style.filter=sp.filter;return}
+ const el=document.createElement('div');el.dataset.key=key;el.style.background=sp.img;el.style.filter=sp.filter;box.appendChild(el);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+ [...box.children].forEach(c=>{if(c!==el){c.classList.remove('on');setTimeout(()=>c.remove(),900)}});
+ const my=++bgSeq;if(sp.tr)setTimeout(()=>{if(my===bgSeq&&el.isConnected)addVid(el,sp.tr)},live?0:450);
+}
+function addVid(el,id){const fr=document.createElement('iframe'),e=encodeURIComponent(id);fr.className='bgv';fr.tabIndex=-1;fr.setAttribute('aria-hidden','true');fr.allow='autoplay; encrypted-media';
+ fr.src=`https://www.youtube-nocookie.com/embed/${e}?autoplay=1&mute=1&loop=1&playlist=${e}&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+ fr.onload=()=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(_){}fr._t=setTimeout(()=>{if(!fr._err)fr.classList.add('on')},5000)};
+ el.appendChild(fr)}
+window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d)return;
+ const fr=[...document.querySelectorAll('iframe.bgv')].find(x=>x.contentWindow===e.source);if(!fr)return;
+ if(d.event==='onError'){fr._err=1;clearTimeout(fr._t);fr.remove();return}
+ if(d.info&&d.info.playerState===1&&!fr.classList.contains('on')){clearTimeout(fr._t);setTimeout(()=>fr.classList.add('on'),350)}});
+function bgCmd(func){document.querySelectorAll('iframe.bgv').forEach(fr=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*')}catch(_){}})}
 
 /* ---------- настройка фона ---------- */
 let lk=null;
@@ -538,8 +554,8 @@ $('bFile').addEventListener('change',async()=>{const file=$('bFile').files[0];if
 
 /* ---------- карточка фильма ---------- */
 let detId=null,tvId=null;
-function openDet(id){detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
-function closeDet(){if(!detId)return;detId=null;$('det').classList.remove('on');setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null}},460)}
+function openDet(id){bgCmd('pauseVideo');detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
+function closeDet(){if(!detId)return;detId=null;bgCmd('playVideo');$('det').classList.remove('on');setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null}},460)}
 window.addEventListener('popstate',()=>{if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
 $('dBack').onclick=()=>history.back();
 $('dLater').onclick=()=>{if(detId)toggleLater(detId)};
