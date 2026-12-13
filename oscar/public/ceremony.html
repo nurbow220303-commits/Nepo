@@ -55,6 +55,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #s2.in .pst,#s2.in .tt{opacity:1;transform:none}
 .bar{position:absolute;left:5vw;right:5vw;bottom:3vh;height:2px;background:rgba(239,229,207,.15);border-radius:2px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--gold)}
+.ld{position:absolute;left:0;right:0;top:46%;text-align:center;font-family:Caveat,cursive;font-size:30px;color:rgba(239,229,207,.6);opacity:0;transition:opacity .4s;z-index:2}.ld.on{opacity:1}
+.lower .tt .song{color:var(--gold);margin-top:8px}
 .cnt{position:absolute;top:4vh;right:5vw;font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:800;font-size:22px;color:rgba(239,229,207,.6)}
 /* все номинанты */
 #s3{padding:6vh 5vw;align-content:center;justify-items:center;gap:4vh}
@@ -70,7 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* конверт */
 #s4{text-align:center;padding:4vh 4vw}
 #s4 .k{font-family:Caveat,cursive;font-size:clamp(34px,4.6vw,64px);color:var(--gold)}
-#s4 h2{font-size:clamp(60px,9vw,150px);margin:6px 0 13vh}
+#s4 h2{font-size:clamp(60px,9vw,150px);margin:6px 0 5vh}
 .env{position:relative;width:min(520px,78vw);aspect-ratio:1.6;margin:0 auto;cursor:pointer;perspective:900px;transition:transform .3s}
 .env:hover{transform:translateY(-4px)}
 .env .back,.env .front{position:absolute;inset:0;border-radius:6px}
@@ -122,8 +124,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div id="tv"><div id="yt"></div></div>
   <div id="tvFall"></div>
   <div id="veil"></div>
+  <div class="ld" id="ld"></div>
   <div class="cnt" id="cnt"></div>
-  <div class="lower"><div class="pst" id="pP"></div><div class="tt"><div class="k">Номинант</div><h3 class="T" id="pT"></h3><small id="pY"></small></div></div>
+  <div class="lower"><div class="pst" id="pP"></div><div class="tt"><div class="k">Номинант</div><h3 class="T" id="pT"></h3><small id="pY"></small><small class="song" id="pS"></small></div></div>
   <div class="bar"><i id="pBar"></i></div>
 </section>
 
@@ -138,16 +141,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div class="hint">Конец номинации · пробел — повторить</div></section>
 
 <div class="ctl"><button id="cPrev" title="Назад">‹</button><button id="cNext" title="Дальше">›</button><button id="cFs" title="Во весь экран">⤢</button></div>
+<div id="aud" style="position:fixed;right:0;bottom:0;width:220px;height:220px;opacity:.01;pointer-events:none;z-index:-1;overflow:hidden"></div>
 <div class="grain"></div>
 
 <script>
 {
-const CER=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJ0aXRsZSI6ICLQm9GD0YfRiNCw0Y8g0LzRg9C30YvQutCwIiwgInN1YiI6ICLQl9CwINGB0LDRg9C90LTRgtGA0LXQuiwg0L/QtdGB0L3QuCDQuCDQt9Cy0YPQuiwg0L7RgiDQutC+0YLQvtGA0YvRhSDQvdC1INC+0YLQv9GD0YHQutCw0LvQviIsICJub21zIjogW3siaWQiOiAibTUyIiwgInQiOiAi0JjQvdGC0LXRgNGB0YLQtdC70LvQsNGAIiwgInkiOiAyMDE0LCAidHIiOiAibTJ2aWp0SUxEdWsiLCAidHIyIjogIkxZMTlySEtBYUFnIiwgInciOiAwLCAic2MiOiB7ImRhbmEiOiAxMCwgIm5lcG8iOiAxMH19LCB7ImlkIjogIm0xMyIsICJ0IjogItCc0LDQudC60LsiLCAieSI6IDIwMjYsICJ0ciI6ICJqR3JYZ2hwNndSWSIsICJ0cjIiOiAiay1ZQWNqYUx1U0kiLCAidyI6IDEsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfX0sIHsiaWQiOiAibTcxIiwgInQiOiAi0JzRgdGC0LjRgtC10LvQuDog0KTQuNC90LDQuyIsICJ5IjogMjAxOSwgInRyIjogIlFQUnRVN0VxUXkwIiwgInRyMiI6ICJMMk5BaDNDSWRpZyIsICJ3IjogMCwgInNjIjogeyJkYW5hIjogMTAsICJuZXBvIjogMTB9fSwgeyJpZCI6ICJtMTUiLCAidCI6ICLQntC00LjRgdGB0LXRjyIsICJ5IjogMjAyNiwgInRyIjogInhqTExYZFlsZHpBIiwgInRyMiI6ICJBeUlaOXRpaU44SSIsICJ3IjogMCwgInNjIjogeyJkYW5hIjogMTAsICJuZXBvIjogMTB9fSwgeyJpZCI6ICJtNjciLCAidCI6ICLQp9GR0YDQvdCw0Y8g0J/QsNC90YLQtdGA0LAiLCAieSI6IDIwMTgsICJ0ciI6ICJxR3BlakZ3Q1pTMCIsICJ0cjIiOiAieGpEaklXUHdjUFUiLCAidyI6IDAsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfX1dfQ=='),c=>c.charCodeAt(0))));
+const CER=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJ0aXRsZSI6ICLQm9GD0YfRiNCw0Y8g0LzRg9C30YvQutCwIiwgInN1YiI6ICLQl9CwINGB0LDRg9C90LTRgtGA0LXQuiwg0L/QtdGB0L3QuCDQuCDQt9Cy0YPQuiwg0L7RgiDQutC+0YLQvtGA0YvRhSDQvdC1INC+0YLQv9GD0YHQutCw0LvQviIsICJub21zIjogW3siaWQiOiAibTUyIiwgInQiOiAi0JjQvdGC0LXRgNGB0YLQtdC70LvQsNGAIiwgInkiOiAyMDE0LCAidHIiOiAibTJ2aWp0SUxEdWsiLCAidHIyIjogIkxZMTlySEtBYUFnIiwgInciOiAwLCAic2MiOiB7ImRhbmEiOiAxMCwgIm5lcG8iOiAxMH0sICJzbmQiOiBbInZQQTZUMGxhNnVJIiwgIllGMWVZYmZiSDVrIl0sICJzcyI6IDcwLCAic29uZyI6ICJIYW5zIFppbW1lciDigJQgRGF5IE9uZSJ9LCB7ImlkIjogIm0xMyIsICJ0IjogItCc0LDQudC60LsiLCAieSI6IDIwMjYsICJ0ciI6ICJqR3JYZ2hwNndSWSIsICJ0cjIiOiAiay1ZQWNqYUx1U0kiLCAidyI6IDEsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfSwgInNuZCI6IFsiWmlfWExPQkRvX1kiXSwgInNzIjogMiwgInNvbmciOiAiTWljaGFlbCBKYWNrc29uIOKAlCBCaWxsaWUgSmVhbiJ9LCB7ImlkIjogIm03MSIsICJ0IjogItCc0YHRgtC40YLQtdC70Lg6INCk0LjQvdCw0LsiLCAieSI6IDIwMTksICJ0ciI6ICJRUFJ0VTdFcVF5MCIsICJ0cjIiOiAiTDJOQWgzQ0lkaWciLCAidyI6IDAsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfSwgInNuZCI6IFsiZ1R5RTNnZXlSbWsiXSwgInNzIjogOTUsICJzb25nIjogIkFsYW4gU2lsdmVzdHJpIOKAlCBQb3J0YWxzIn0sIHsiaWQiOiAibTE1IiwgInQiOiAi0J7QtNC40YHRgdC10Y8iLCAieSI6IDIwMjYsICJ0ciI6ICJ4akxMWGRZbGR6QSIsICJ0cjIiOiAiQXlJWjl0aWlOOEkiLCAidyI6IDAsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfSwgInNuZCI6IFsiMl8tWFBNWVFtWGMiLCAidnhZYzJDUUpxcTQiXSwgInNzIjogNDAsICJzb25nIjogIkx1ZHdpZyBHw7ZyYW5zc29uIOKAlCBTaXJlbnMifSwgeyJpZCI6ICJtNjciLCAidCI6ICLQp9GR0YDQvdCw0Y8g0J/QsNC90YLQtdGA0LAiLCAieSI6IDIwMTgsICJ0ciI6ICJxR3BlakZ3Q1pTMCIsICJ0cjIiOiAieGpEaklXUHdjUFUiLCAidyI6IDAsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfSwgInNuZCI6IFsiV01GQXNpZGlRZmMiLCAiMTA1T0ZaZzAtd2MiXSwgInNzIjogNTUsICJzb25nIjogIkx1ZHdpZyBHw7ZyYW5zc29uIOKAlCBXYWthbmRhIn1dLCAiY2xpcCI6IDMwfQ=='),c=>c.charCodeAt(0))));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tok=null;try{tok=JSON.parse(localStorage.getItem('osc_t'))}catch(e){}
 const pUrl=id=>`/api/poster/${id}?t=${encodeURIComponent(tok||'')}`;
-const CLIP=15;
+const CLIP=CER.clip||30;
 /* ---------- звук ---------- */
 let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
 function nz(c,d){const b=c.createBuffer(2,c.sampleRate*d|0,c.sampleRate);for(let ch=0;ch<2;ch++){const x=b.getChannelData(ch);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=c.createBufferSource();s.buffer=b;return s}
@@ -169,30 +173,50 @@ function show(n){document.querySelectorAll('.scene').forEach(s=>s.classList.togg
 const later=(ms,fn)=>{clearTimeout(timer);timer=setTimeout(fn,ms)};
 function start(){ac();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
  $('nT').textContent=CER.title;$('nS').textContent=CER.sub;show(1);boom();later(6500,()=>nominee(0))}
+let vis=null,aud=null,ldT=null,volT=null;
+function mkBox(parent,id){const b=document.createElement('div');b.id=id;parent.innerHTML='';parent.appendChild(b);return b}
+function waitYT(fn){if(ytReady)fn();else setTimeout(()=>waitYT(fn),300)}
 function nominee(i){nomI=i;const n=CER.noms[i];if(!n){allNoms();return}
  show(2);const s2=$('s2');s2.classList.remove('in');$('veil').classList.remove('off');$('tvFall').classList.remove('on');$('pBar').style.transition='none';$('pBar').style.width='0';
  $('pP').style.backgroundImage=`url('${pUrl(n.id)}')`;$('tvFall').style.backgroundImage=`url('${pUrl(n.id)}')`;
- $('pT').textContent=n.t;$('pY').textContent=n.y;$('cnt').textContent=`${i+1} / ${CER.noms.length}`;swish();
- let begun=false;const go=()=>{if(begun)return;begun=true;$('veil').classList.add('off');requestAnimationFrame(()=>{$('pBar').style.transition=`width ${CLIP}s linear`;$('pBar').style.width='100%'});setTimeout(()=>s2.classList.add('in'),300);later(CLIP*1000,()=>{fade(()=>nominee(i+1))})};
- playClip(n,go);setTimeout(()=>{if(!begun){$('tvFall').classList.add('on');go()}},6000)}
-function fade(fn){$('veil').classList.remove('off');stopClip();setTimeout(fn,900)}
-function playClip(n,onPlay){stopClip();if(!ytReady||!n.tr){return}
- const box=document.createElement('div');box.id='yt';$('tv').innerHTML='';$('tv').appendChild(box);let seeked=false;
- player=new YT.Player(box,{videoId:n.tr,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,rel:0,playsinline:1},
-  events:{onReady:e=>{try{e.target.unMute();e.target.setVolume(100);e.target.playVideo()}catch(_){}},
-   onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){if(!seeked){seeked=true;const d=e.target.getDuration()||90,st=n.start!=null?n.start:Math.max(0,Math.min(d-CLIP-2,d*.58));e.target.seekTo(st,true);setTimeout(onPlay,450)}}},
-   onError:()=>{if(n.tr2&&n.tr!==n.tr2){n.tr=n.tr2;playClip(n,onPlay)}else{$('tvFall').classList.add('on');onPlay()}}}})}
-function stopClip(){try{player&&player.destroy()}catch(e){}player=null;$('tv').innerHTML='<div id="yt"></div>'}
+ $('pT').textContent=n.t;$('pY').textContent=n.y;$('pS').textContent=n.song?'♪ '+n.song:'';$('cnt').textContent=`${i+1} / ${CER.noms.length}`;
+ $('ld').textContent='Загружается…';$('ld').classList.add('on');clearTimeout(ldT);ldT=setTimeout(()=>{if(nomI===i)$('ld').textContent='Не загружается — нажмите →, чтобы пропустить'},15000);
+ let begun=false;
+ const go=()=>{if(begun||nomI!==i||scene!==2)return;begun=true;clearTimeout(ldT);$('ld').classList.remove('on');$('veil').classList.add('off');swish();
+  requestAnimationFrame(()=>{$('pBar').style.transition=`width ${CLIP}s linear`;$('pBar').style.width='100%'});setTimeout(()=>s2.classList.add('in'),300);
+  later(CLIP*1000,()=>fadeAudio(()=>fade(()=>nominee(i+1))))};
+ waitYT(()=>{if(nomI===i&&scene===2)startMedia(n,go)})}
+function startMedia(n,go){stopMedia();let vOk=false,aOk=false,vDone=false;const tryGo=()=>{if(aOk&&(vOk||vDone))go()};
+ setTimeout(()=>{if(!vOk){vDone=true;$('tvFall').classList.add('on');tryGo()}},9000);
+ if(n.tr){let seek=false;vis=new YT.Player(mkBox($('tv'),'yt'),{videoId:n.tr,playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,rel:0,playsinline:1},
+   events:{onReady:e=>{try{e.target.mute();e.target.playVideo()}catch(_){}},
+    onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING&&!seek){seek=true;const d=e.target.getDuration()||90;e.target.seekTo(Math.max(0,Math.min(d-CLIP-2,d*.5)),true);setTimeout(()=>{vOk=true;tryGo()},500)}},
+    onError:()=>{if(n.tr2&&n.tr!==n.tr2){const t=n.tr;n.tr=n.tr2;n.tr2=t;startMedia(n,go)}else{vDone=true;$('tvFall').classList.add('on');tryGo()}}}})}
+ else{vDone=true;$('tvFall').classList.add('on')}
+ const list=(n.snd||[]).slice();
+ const playA=()=>{const id=list.shift();
+  if(!id){try{vis&&vis.unMute();vis&&vis.setVolume(100)}catch(_){}aOk=true;tryGo();return}
+  aud=new YT.Player(mkBox($('aud'),'au'),{width:220,height:220,videoId:id,playerVars:{autoplay:1,controls:0,start:n.ss||0,playsinline:1,rel:0},
+   events:{onReady:e=>{try{e.target.unMute();e.target.setVolume(100);e.target.playVideo()}catch(_){}},
+    onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING&&!aOk){aOk=true;tryGo()}},
+    onError:()=>{try{aud.destroy()}catch(_){}aud=null;playA()}}})};
+ playA()}
+function fadeAudio(cb){clearInterval(volT);if(!aud){cb();return}let v=100;volT=setInterval(()=>{v-=8;try{aud.setVolume(Math.max(0,v))}catch(_){}if(v<=0){clearInterval(volT);cb()}},110)}
+function stopMedia(){clearInterval(volT);try{vis&&vis.destroy()}catch(e){}try{aud&&aud.destroy()}catch(e){}vis=null;aud=null;$('tv').innerHTML='<div id="yt"></div>';$('aud').innerHTML=''}
+function fade(fn){$('veil').classList.remove('off');stopMedia();setTimeout(fn,900)}
 function allNoms(){show(3);riser(2.5);$('row').innerHTML=CER.noms.map((n,i)=>`<figure style="animation-delay:${.15+i*.18}s"><div class="pst" style="background-image:url('${pUrl(n.id)}')"></div><figcaption class="T">${esc(n.t)}</figcaption></figure>`).join('')}
-function envelope(){show(4);$('eT').textContent=CER.title;$('env').classList.remove('open');const w=CER.noms.find(n=>n.w);$('eW').textContent=w.t;riser(3)}
+function envelope(){stopMedia();show(4);$('eT').textContent=CER.title;$('env').classList.remove('open');const w=CER.noms.find(n=>n.w);$('eW').textContent=w.t;riser(3)}
 let opened=false;
 function openEnv(){if(opened)return;opened=true;paper();$('env').classList.add('open');setTimeout(winner,2600)}
 function winner(){const w=CER.noms.find(n=>n.w);show(5);$('wP').style.backgroundImage=`url('${pUrl(w.id)}')`;$('wT').textContent=w.t;
- const sc=w.sc||{};$('wS').textContent=`Музыка: NEPO — ${sc.nepo??'—'}, DANA — ${sc.dana??'—'} из 10`;fanfare();setTimeout(()=>applause(6),500);confetti()}
+ const sc=w.sc||{};$('wS').textContent=`Музыка: NEPO — ${sc.nepo??'—'}, DANA — ${sc.dana??'—'} из 10${w.song?' · ♪ '+w.song:''}`;fanfare();setTimeout(()=>applause(6),500);confetti();
+ stopMedia();const list=(w.snd||[]).slice();const playW=()=>{const id=list.shift();if(!id||!ytReady)return;
+  aud=new YT.Player(mkBox($('aud'),'au'),{width:220,height:220,videoId:id,playerVars:{autoplay:1,controls:0,start:w.ss||0,playsinline:1},events:{onReady:e=>{try{e.target.unMute();e.target.setVolume(0);e.target.playVideo();let v=0;const t=setInterval(()=>{v+=5;try{e.target.setVolume(Math.min(80,v))}catch(_){}if(v>=80)clearInterval(t)},150)}catch(_){}},onError:()=>{try{aud.destroy()}catch(_){}aud=null;playW()}}})};
+ setTimeout(playW,1800)}
 function confetti(){const c=$('conf'),g=c.getContext('2d'),W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio;
  const P=[...Array(160)].map(()=>({x:Math.random()*W,y:-Math.random()*H*.6,r:(3+Math.random()*5)*devicePixelRatio,vy:(1.2+Math.random()*2.2)*devicePixelRatio,vx:(Math.random()-.5)*1.2*devicePixelRatio,a:Math.random()*6,va:(Math.random()-.5)*.2,c:['#e8c675','#f3e2b0','#c99a3b','#fff4d6'][Math.random()*4|0]}));
  const t0=performance.now();cancelAnimationFrame(raf);const step=t=>{g.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.a)*.6;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()});if(t-t0<9000)raf=requestAnimationFrame(step);else g.clearRect(0,0,W,H)};raf=requestAnimationFrame(step)}
-function next(){clearTimeout(timer);if(scene===0)start();else if(scene===1)nominee(0);else if(scene===2)fade(()=>nominee(nomI+1));else if(scene===3)envelope();else if(scene===4)openEnv();else if(scene===5){opened=false;start()}}
+function next(){clearTimeout(timer);if(scene===0)start();else if(scene===1)nominee(0);else if(scene===2)fade(()=>nominee(nomI+1));else if(scene===3)envelope();else if(scene===4)openEnv();else if(scene===5){opened=false;stopMedia();start()}}
 function prev(){clearTimeout(timer);if(scene===2&&nomI>0)fade(()=>nominee(nomI-1));else if(scene===3)nominee(CER.noms.length-1);else if(scene===4)allNoms();else if(scene===5){opened=false;envelope()}}
 /* ---------- управление ---------- */
 $('go').onclick=e=>{e.stopPropagation();start()};
