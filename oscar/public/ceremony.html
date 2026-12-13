@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Наш Оскар — церемония</title>
+<meta name="theme-color" content="#000">
+<link rel="icon" href="/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#efe5cf;--gold:#e8c675;--deep:#0a0705}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--cream);font-family:Montserrat,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.T{font-family:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;font-weight:900;text-transform:uppercase;line-height:.86}
+.scene{position:fixed;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity 1s ease}
+.scene.on{opacity:1;pointer-events:auto}
+/* прожектор и зерно */
+.spot{position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 38%,rgba(255,226,170,.13),transparent 70%),radial-gradient(120% 90% at 50% 50%,transparent 45%,rgba(0,0,0,.85))}
+.grain{position:fixed;inset:-50%;pointer-events:none;opacity:.12;mix-blend-mode:overlay;z-index:50;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .5s steps(4) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+/* старт */
+#s0{text-align:center;padding:24px}
+#s0 .k{font-size:15px;letter-spacing:.04em;color:rgba(239,229,207,.6)}
+#s0 h1{font-size:clamp(90px,20vw,230px);margin:10px 0 6px;color:var(--cream)}
+#s0 h1 span{display:block;font-size:.42em;color:var(--gold)}
+#s0 p{color:rgba(239,229,207,.6);font-size:14px;max-width:38ch;margin:0 auto}
+#go{margin-top:34px;padding:16px 34px 14px;border:1.5px solid rgba(232,198,117,.7);border-radius:99px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:26px;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--gold);transition:background .3s,color .3s}
+#go:hover{background:var(--gold);color:#000}
+#warn{margin-top:18px;color:#ff9a7a;font-size:14px}
+/* заставка номинации */
+#s1{text-align:center;padding:0 6vw}
+#s1 .k{font-family:Caveat,cursive;font-size:clamp(30px,4vw,48px);color:var(--gold);opacity:0;transform:translateY(10px);transition:1s .3s}
+#s1 h2{font-size:clamp(100px,17vw,280px);margin-top:6px;color:var(--cream);letter-spacing:-.005em;clip-path:inset(0 100% 0 0);transition:clip-path 1.6s cubic-bezier(.7,0,.2,1) .5s}
+#s1 p{margin-top:18px;font-size:clamp(14px,1.6vw,20px);color:rgba(239,229,207,.6);opacity:0;transition:1s 1.6s}
+#s1.on .k{opacity:1;transform:none}#s1.on h2{clip-path:inset(0 0 0 0)}#s1.on p{opacity:1}
+.line{width:0;height:1px;margin:26px auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width 2s cubic-bezier(.7,0,.2,1) .9s}
+#s1.on .line{width:min(560px,70vw)}
+/* номинант */
+#s2{place-items:stretch;background:#000}
+#tv{position:absolute;inset:0;overflow:hidden;background:#000}
+#tv iframe,#tv>div{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%) scale(1.02);border:0;pointer-events:none}
+#tvFall{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(18px) brightness(.55);transform:scale(1.1);opacity:0;transition:opacity .8s}
+#tvFall.on{opacity:1;animation:kb 15s linear both}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1.25)}}
+#veil{position:absolute;inset:0;background:#000;transition:opacity .9s;pointer-events:none}
+#veil.off{opacity:0}
+.lower{position:absolute;left:0;right:0;bottom:0;padding:16vh 5vw 6vh;display:flex;align-items:flex-end;gap:3vw;background:linear-gradient(transparent,rgba(0,0,0,.55) 40%,rgba(0,0,0,.88))}
+.lower .pst{flex:none;width:clamp(110px,13vw,210px);aspect-ratio:2/3;border-radius:6px;background:#111 center/cover;box-shadow:0 20px 50px rgba(0,0,0,.7),0 0 0 1px rgba(239,229,207,.18);opacity:0;transform:translateY(24px);transition:1s cubic-bezier(.2,.8,.2,1) .6s}
+.lower .tt{opacity:0;transform:translateY(18px);transition:1s cubic-bezier(.2,.8,.2,1) .9s;min-width:0}
+.lower .tt .k{font-family:Caveat,cursive;font-size:clamp(26px,2.6vw,40px);color:var(--gold)}
+.lower .tt h3{font-size:clamp(58px,8.5vw,150px);color:var(--cream);text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.lower .tt small{display:block;margin-top:10px;font-size:clamp(13px,1.2vw,17px);color:rgba(239,229,207,.7)}
+#s2.in .pst,#s2.in .tt{opacity:1;transform:none}
+.bar{position:absolute;left:5vw;right:5vw;bottom:3vh;height:2px;background:rgba(239,229,207,.15);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.cnt{position:absolute;top:4vh;right:5vw;font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:800;font-size:22px;color:rgba(239,229,207,.6)}
+/* все номинанты */
+#s3{padding:6vh 5vw;align-content:center;justify-items:center;gap:4vh}
+#s3 h2{font-size:clamp(70px,10vw,170px);text-align:center}
+#s3 h2 span{display:block;font-family:Caveat,cursive;text-transform:none;font-weight:700;font-size:.32em;color:var(--gold);letter-spacing:0;line-height:1.2}
+.row{display:flex;gap:2vw;justify-content:center;flex-wrap:nowrap;width:100%}
+.row figure{width:min(16vw,230px);text-align:center;opacity:0;transform:translateY(30px)}
+#s3.on .row figure{animation:up .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.row .pst{width:100%;aspect-ratio:2/3;border-radius:6px;background:#111 center/cover;box-shadow:0 18px 40px rgba(0,0,0,.7),0 0 0 1px rgba(239,229,207,.15)}
+.row figcaption{margin-top:12px;font-size:clamp(18px,1.8vw,30px);line-height:.95}
+.hint{position:absolute;bottom:4vh;left:0;right:0;text-align:center;font-size:13px;color:rgba(239,229,207,.45)}
+/* конверт */
+#s4{text-align:center;padding:4vh 4vw}
+#s4 .k{font-family:Caveat,cursive;font-size:clamp(34px,4.6vw,64px);color:var(--gold)}
+#s4 h2{font-size:clamp(60px,9vw,150px);margin:6px 0 13vh}
+.env{position:relative;width:min(520px,78vw);aspect-ratio:1.6;margin:0 auto;cursor:pointer;perspective:900px;transition:transform .3s}
+.env:hover{transform:translateY(-4px)}
+.env .back,.env .front{position:absolute;inset:0;border-radius:6px}
+.env .back{background:linear-gradient(160deg,#c9a44f,#8a6a25)}
+.env .card{position:absolute;left:6%;right:6%;top:8%;bottom:8%;border-radius:4px;background:#f3ead6;color:#1a120a;display:grid;place-items:center;padding:6%;transition:transform 1.2s cubic-bezier(.2,.8,.2,1) .6s;z-index:1}
+.env .card b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(30px,5vw,60px);line-height:.9}
+.env .front{z-index:2;background:linear-gradient(160deg,#d8b65e,#a07c2c);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.env .flap{position:absolute;left:0;right:0;top:0;height:56%;z-index:3;transform-origin:top;background:linear-gradient(180deg,#e3c46f,#b89034);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .9s cubic-bezier(.6,0,.3,1)}
+.env .seal{position:absolute;left:50%;top:50%;z-index:4;width:64px;height:64px;margin:-32px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d24a3a,#7e1c12);box-shadow:0 4px 12px rgba(0,0,0,.4);display:grid;place-items:center;font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:900;font-size:26px;color:#f3d2b0;transition:opacity .4s}
+.env.open .seal{opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .card{transform:translateY(-62%)}
+/* победитель */
+#s5{overflow:hidden}
+.rays{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,220,150,.10) 0 6deg,transparent 6deg 18deg);animation:spin 60s linear infinite;opacity:0;transition:opacity 2s}
+#s5.on .rays{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.win{position:relative;display:flex;align-items:center;gap:5vw;padding:0 6vw}
+.win .pst{flex:none;width:min(30vw,380px);aspect-ratio:2/3;border-radius:8px;background:#111 center/cover;box-shadow:0 0 0 1px rgba(232,198,117,.5),0 30px 90px rgba(0,0,0,.8),0 0 120px rgba(232,198,117,.35);transform:scale(.8) rotate(-4deg);opacity:0;transition:1.4s cubic-bezier(.2,.9,.3,1.2) .2s}
+.win .tt{opacity:0;transform:translateX(30px);transition:1.2s cubic-bezier(.2,.8,.2,1) .9s}
+.win .tt .k{font-family:Caveat,cursive;font-size:clamp(30px,3.4vw,54px);color:var(--gold)}
+.win .tt h2{font-size:clamp(80px,11vw,200px);color:var(--cream);margin-top:4px}
+.win .tt p{margin-top:18px;font-size:clamp(14px,1.4vw,19px);color:rgba(239,229,207,.75)}
+#s5.on .win .pst{transform:none;opacity:1}#s5.on .win .tt{opacity:1;transform:none}
+#conf{position:absolute;inset:0;pointer-events:none}
+.ctl{position:fixed;right:18px;bottom:16px;z-index:60;display:flex;gap:8px;opacity:.25;transition:opacity .3s}
+.ctl:hover{opacity:1}
+.ctl button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(239,229,207,.3);font-size:14px}
+@media (max-aspect-ratio:1/1){.row{flex-wrap:wrap}.row figure{width:28vw}.win{flex-direction:column;text-align:center}.win .pst{width:52vw}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="spot"></div>
+
+<section class="scene on" id="s0">
+  <div>
+    <div class="k">Таraз · декабрь 2026</div>
+    <h1 class="T">Наш Оскар<span>2026</span></h1>
+    <p>Включите звук, подключите телевизор и нажмите «Начать». Дальше — клавиша «пробел» или нажатие на экран.</p>
+    <button id="go">Начать церемонию</button>
+    <div id="warn" hidden></div>
+  </div>
+</section>
+
+<section class="scene" id="s1"><div><div class="k">Номинация</div><h2 class="T" id="nT"></h2><div class="line"></div><p id="nS"></p></div></section>
+
+<section class="scene" id="s2">
+  <div id="tv"><div id="yt"></div></div>
+  <div id="tvFall"></div>
+  <div id="veil"></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="lower"><div class="pst" id="pP"></div><div class="tt"><div class="k">Номинант</div><h3 class="T" id="pT"></h3><small id="pY"></small></div></div>
+  <div class="bar"><i id="pBar"></i></div>
+</section>
+
+<section class="scene" id="s3"><h2 class="T"><span>И вот они —</span>Номинанты</h2><div class="row" id="row"></div><div class="hint">Нажмите, чтобы открыть конверт</div></section>
+
+<section class="scene" id="s4"><div><div class="k">И «Оскар» за</div><h2 class="T" id="eT"></h2>
+  <div class="env" id="env"><div class="back"></div><div class="card"><b id="eW"></b></div><div class="front"></div><div class="flap"></div><div class="seal">НО</div></div>
+  <div class="hint" style="position:static;margin-top:4vh">Нажмите на конверт</div></div></section>
+
+<section class="scene" id="s5"><div class="rays"></div><canvas id="conf"></canvas>
+  <div class="win"><div class="pst" id="wP"></div><div class="tt"><div class="k">«Оскар» получает</div><h2 class="T" id="wT"></h2><p id="wS"></p></div></div>
+  <div class="hint">Конец номинации · пробел — повторить</div></section>
+
+<div class="ctl"><button id="cPrev" title="Назад">‹</button><button id="cNext" title="Дальше">›</button><button id="cFs" title="Во весь экран">⤢</button></div>
+<div class="grain"></div>
+
+<script>
+{
+const CER=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJ0aXRsZSI6ICLQm9GD0YfRiNCw0Y8g0LzRg9C30YvQutCwIiwgInN1YiI6ICLQl9CwINGB0LDRg9C90LTRgtGA0LXQuiwg0L/QtdGB0L3QuCDQuCDQt9Cy0YPQuiwg0L7RgiDQutC+0YLQvtGA0YvRhSDQvdC1INC+0YLQv9GD0YHQutCw0LvQviIsICJub21zIjogW3siaWQiOiAibTUyIiwgInQiOiAi0JjQvdGC0LXRgNGB0YLQtdC70LvQsNGAIiwgInkiOiAyMDE0LCAidHIiOiAibTJ2aWp0SUxEdWsiLCAidHIyIjogIkxZMTlySEtBYUFnIiwgInciOiAwLCAic2MiOiB7ImRhbmEiOiAxMCwgIm5lcG8iOiAxMH19LCB7ImlkIjogIm0xMyIsICJ0IjogItCc0LDQudC60LsiLCAieSI6IDIwMjYsICJ0ciI6ICJqR3JYZ2hwNndSWSIsICJ0cjIiOiAiay1ZQWNqYUx1U0kiLCAidyI6IDEsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfX0sIHsiaWQiOiAibTcxIiwgInQiOiAi0JzRgdGC0LjRgtC10LvQuDog0KTQuNC90LDQuyIsICJ5IjogMjAxOSwgInRyIjogIlFQUnRVN0VxUXkwIiwgInRyMiI6ICJMMk5BaDNDSWRpZyIsICJ3IjogMCwgInNjIjogeyJkYW5hIjogMTAsICJuZXBvIjogMTB9fSwgeyJpZCI6ICJtMTUiLCAidCI6ICLQntC00LjRgdGB0LXRjyIsICJ5IjogMjAyNiwgInRyIjogInhqTExYZFlsZHpBIiwgInRyMiI6ICJBeUlaOXRpaU44SSIsICJ3IjogMCwgInNjIjogeyJkYW5hIjogMTAsICJuZXBvIjogMTB9fSwgeyJpZCI6ICJtNjciLCAidCI6ICLQp9GR0YDQvdCw0Y8g0J/QsNC90YLQtdGA0LAiLCAieSI6IDIwMTgsICJ0ciI6ICJxR3BlakZ3Q1pTMCIsICJ0cjIiOiAieGpEaklXUHdjUFUiLCAidyI6IDAsICJzYyI6IHsiZGFuYSI6IDEwLCAibmVwbyI6IDEwfX1dfQ=='),c=>c.charCodeAt(0))));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tok=null;try{tok=JSON.parse(localStorage.getItem('osc_t'))}catch(e){}
+const pUrl=id=>`/api/poster/${id}?t=${encodeURIComponent(tok||'')}`;
+const CLIP=15;
+/* ---------- звук ---------- */
+let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
+function nz(c,d){const b=c.createBuffer(2,c.sampleRate*d|0,c.sampleRate);for(let ch=0;ch<2;ch++){const x=b.getChannelData(ch);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=c.createBufferSource();s.buffer=b;return s}
+function boom(){const c=ac();if(!c)return;const t=c.currentTime;
+ const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(30,t+1.6);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(g).connect(c.destination);o.start(t);o.stop(t+2.3);
+ const n=nz(c,2.5),lp=c.createBiquadFilter(),ng=c.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(1800,t);lp.frequency.exponentialRampToValueAtTime(120,t+2.2);ng.gain.setValueAtTime(.35,t);ng.gain.exponentialRampToValueAtTime(.001,t+2.4);n.connect(lp).connect(ng).connect(c.destination);n.start(t);
+ brass([65.4,98,130.8,196,261.6],t+.02,3.2,.05)}
+function brass(fr,t,dur,v){const c=ac();if(!c)return;fr.forEach((f,i)=>{[0,-6,7].forEach(dt=>{const o=c.createOscillator(),g=c.createGain(),lp=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.linearRampToValueAtTime(2400,t+.5);lp.frequency.exponentialRampToValueAtTime(500,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.12);g.gain.setValueAtTime(v,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(lp).connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05)})})}
+function riser(d){const c=ac();if(!c)return;const t=c.currentTime,n=nz(c,d),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.Q.value=2;bp.frequency.setValueAtTime(200,t);bp.frequency.exponentialRampToValueAtTime(5000,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+d*.9);g.gain.linearRampToValueAtTime(0,t+d);n.connect(bp).connect(g).connect(c.destination);n.start(t)}
+function swish(){const c=ac();if(!c)return;const t=c.currentTime,n=nz(c,.5),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(600,t);bp.frequency.exponentialRampToValueAtTime(3000,t+.4);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);n.connect(bp).connect(g).connect(c.destination);n.start(t)}
+function paper(){const c=ac();if(!c)return;const t=c.currentTime;for(let i=0;i<6;i++){const n=nz(c,.08),hp=c.createBiquadFilter(),g=c.createGain(),s=t+i*.07+Math.random()*.03;hp.type='highpass';hp.frequency.value=2500;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.08);n.connect(hp).connect(g).connect(c.destination);n.start(s)}}
+function applause(d){const c=ac();if(!c)return;const t=c.currentTime;for(let i=0;i<d*38;i++){const s=t+Math.random()*d,n=nz(c,.03),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.frequency.value=1200+Math.random()*2200;bp.Q.value=1.2;const k=Math.min(1,(s-t)/.6)*Math.min(1,(t+d-s)/1.5);g.gain.setValueAtTime(.09*k,s);g.gain.exponentialRampToValueAtTime(.0005,s+.03);n.connect(bp).connect(g).connect(c.destination);n.start(s)}}
+function fanfare(){const c=ac();if(!c)return;const t=c.currentTime;brass([196,246.9,293.7],t,.35,.035);brass([196,246.9,293.7],t+.4,.3,.035);brass([261.6,329.6,392,523.3],t+.75,2.6,.04);boomSoft(t+.75)}
+function boomSoft(t){const c=ac();const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.8);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(g).connect(c.destination);o.start(t);o.stop(t+1.1)}
+/* ---------- сцены ---------- */
+let scene=0,nomI=0,timer=null,player=null,ytReady=false,raf=0;
+function show(n){document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id==='s'+n));scene=n}
+const later=(ms,fn)=>{clearTimeout(timer);timer=setTimeout(fn,ms)};
+function start(){ac();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}
+ $('nT').textContent=CER.title;$('nS').textContent=CER.sub;show(1);boom();later(6500,()=>nominee(0))}
+function nominee(i){nomI=i;const n=CER.noms[i];if(!n){allNoms();return}
+ show(2);const s2=$('s2');s2.classList.remove('in');$('veil').classList.remove('off');$('tvFall').classList.remove('on');$('pBar').style.transition='none';$('pBar').style.width='0';
+ $('pP').style.backgroundImage=`url('${pUrl(n.id)}')`;$('tvFall').style.backgroundImage=`url('${pUrl(n.id)}')`;
+ $('pT').textContent=n.t;$('pY').textContent=n.y;$('cnt').textContent=`${i+1} / ${CER.noms.length}`;swish();
+ let begun=false;const go=()=>{if(begun)return;begun=true;$('veil').classList.add('off');requestAnimationFrame(()=>{$('pBar').style.transition=`width ${CLIP}s linear`;$('pBar').style.width='100%'});setTimeout(()=>s2.classList.add('in'),300);later(CLIP*1000,()=>{fade(()=>nominee(i+1))})};
+ playClip(n,go);setTimeout(()=>{if(!begun){$('tvFall').classList.add('on');go()}},6000)}
+function fade(fn){$('veil').classList.remove('off');stopClip();setTimeout(fn,900)}
+function playClip(n,onPlay){stopClip();if(!ytReady||!n.tr){return}
+ const box=document.createElement('div');box.id='yt';$('tv').innerHTML='';$('tv').appendChild(box);let seeked=false;
+ player=new YT.Player(box,{videoId:n.tr,playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,rel:0,playsinline:1},
+  events:{onReady:e=>{try{e.target.unMute();e.target.setVolume(100);e.target.playVideo()}catch(_){}},
+   onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){if(!seeked){seeked=true;const d=e.target.getDuration()||90,st=n.start!=null?n.start:Math.max(0,Math.min(d-CLIP-2,d*.58));e.target.seekTo(st,true);setTimeout(onPlay,450)}}},
+   onError:()=>{if(n.tr2&&n.tr!==n.tr2){n.tr=n.tr2;playClip(n,onPlay)}else{$('tvFall').classList.add('on');onPlay()}}}})}
+function stopClip(){try{player&&player.destroy()}catch(e){}player=null;$('tv').innerHTML='<div id="yt"></div>'}
+function allNoms(){show(3);riser(2.5);$('row').innerHTML=CER.noms.map((n,i)=>`<figure style="animation-delay:${.15+i*.18}s"><div class="pst" style="background-image:url('${pUrl(n.id)}')"></div><figcaption class="T">${esc(n.t)}</figcaption></figure>`).join('')}
+function envelope(){show(4);$('eT').textContent=CER.title;$('env').classList.remove('open');const w=CER.noms.find(n=>n.w);$('eW').textContent=w.t;riser(3)}
+let opened=false;
+function openEnv(){if(opened)return;opened=true;paper();$('env').classList.add('open');setTimeout(winner,2600)}
+function winner(){const w=CER.noms.find(n=>n.w);show(5);$('wP').style.backgroundImage=`url('${pUrl(w.id)}')`;$('wT').textContent=w.t;
+ const sc=w.sc||{};$('wS').textContent=`Музыка: NEPO — ${sc.nepo??'—'}, DANA — ${sc.dana??'—'} из 10`;fanfare();setTimeout(()=>applause(6),500);confetti()}
+function confetti(){const c=$('conf'),g=c.getContext('2d'),W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio;
+ const P=[...Array(160)].map(()=>({x:Math.random()*W,y:-Math.random()*H*.6,r:(3+Math.random()*5)*devicePixelRatio,vy:(1.2+Math.random()*2.2)*devicePixelRatio,vx:(Math.random()-.5)*1.2*devicePixelRatio,a:Math.random()*6,va:(Math.random()-.5)*.2,c:['#e8c675','#f3e2b0','#c99a3b','#fff4d6'][Math.random()*4|0]}));
+ const t0=performance.now();cancelAnimationFrame(raf);const step=t=>{g.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.vy;p.x+=p.vx+Math.sin(p.a)*.6;p.a+=p.va;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.r,-p.r/2,p.r*2,p.r);g.restore()});if(t-t0<9000)raf=requestAnimationFrame(step);else g.clearRect(0,0,W,H)};raf=requestAnimationFrame(step)}
+function next(){clearTimeout(timer);if(scene===0)start();else if(scene===1)nominee(0);else if(scene===2)fade(()=>nominee(nomI+1));else if(scene===3)envelope();else if(scene===4)openEnv();else if(scene===5){opened=false;start()}}
+function prev(){clearTimeout(timer);if(scene===2&&nomI>0)fade(()=>nominee(nomI-1));else if(scene===3)nominee(CER.noms.length-1);else if(scene===4)allNoms();else if(scene===5){opened=false;envelope()}}
+/* ---------- управление ---------- */
+$('go').onclick=e=>{e.stopPropagation();start()};
+$('env').onclick=e=>{e.stopPropagation();openEnv()};
+document.addEventListener('click',e=>{if(e.target.closest('.ctl,#go,#env'))return;if(scene===3||scene===5||scene===1)next()});
+$('cNext').onclick=e=>{e.stopPropagation();next()};$('cPrev').onclick=e=>{e.stopPropagation();prev()};
+$('cFs').onclick=e=>{e.stopPropagation();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}};
+document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();next()}if(e.key==='ArrowLeft')prev();if(e.key==='f')$('cFs').click()});
+if(!tok){$('warn').hidden=false;$('warn').textContent='Сначала войдите в приложение «Наш Оскар» на этом устройстве — иначе не загрузятся ваши постеры.'}
+window.onYouTubeIframeAPIReady=()=>{ytReady=true};
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+}
+</script>
+</body>
+</html>
