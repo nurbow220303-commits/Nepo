@@ -116,9 +116,29 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #bg>div>.bgi{position:absolute;inset:0;background:inherit}
 .bgv.on{opacity:1}
 .vt{padding-top:6px!important}
+.dnH{padding:8px 20px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dnH h2{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:54px;font-weight:900;text-transform:uppercase;line-height:.85;color:#efe5cf}
+.dnH span{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:54px;font-weight:900;line-height:.85;color:rgba(239,229,207,.35)}
+.dnT{display:flex;gap:20px;padding:14px 20px 4px}
+.dnT button{font-size:14px;font-weight:600;color:rgba(239,229,207,.45);padding:6px 0}
+.dnT button[aria-pressed=true]{color:#efe5cf;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.dnG{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:14px 20px 10px}
+@media (min-width:520px){.dnG{grid-template-columns:repeat(4,1fr)}}
+.dnG>button{display:flex;flex-direction:column;gap:7px;text-align:left;min-width:0}
+.dnP{position:relative}
+.dnP .poster{border-radius:10px}.dnP .poster .pt{display:none}
+.dnS{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 4px;border-radius:0 0 10px 10px;background:linear-gradient(transparent,rgba(10,7,5,.85));font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:40px;font-weight:900;line-height:.9;color:#efe5cf}
+.dnS small{font-size:15px;color:rgba(239,229,207,.55);margin-left:2px}
+.dnN{font-size:11.5px;font-weight:700;line-height:1.2;text-transform:uppercase;color:rgba(239,229,207,.85);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dnE{padding:40px 20px;color:rgba(239,229,207,.6);font-size:15px;line-height:1.5}
+.dnSub{padding:26px 20px 0;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:26px;font-weight:800;text-transform:uppercase;color:rgba(239,229,207,.6)}
 #nav{position:fixed;inset:0;z-index:30;pointer-events:none}
 #nav button{pointer-events:auto;display:flex;align-items:center;gap:12px;min-height:46px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
-#nL{position:absolute;top:calc(8px + var(--sat));left:50%;transform:translateX(-50%);width:50px;justify-content:center}
+#nTop{position:absolute;top:calc(8px + var(--sat));left:50%;transform:translateX(-50%);display:flex;gap:18px;pointer-events:none}
+#nL{width:46px;justify-content:center}
+#nD{gap:6px!important;padding:0 4px}
+#nD svg{width:27px;height:27px}
+#nD b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:24px;font-weight:900;line-height:1}
 #nR{position:absolute;bottom:calc(10px + var(--sab));left:50%;transform:translateX(-50%);white-space:nowrap}
 #nL svg{width:28px;height:28px}
 #nR b{font-size:24px;font-weight:800;letter-spacing:.16em;line-height:1;padding-left:.16em}
@@ -135,12 +155,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   
   <div id="vRate" class="view" hidden></div>
   <div id="vLater" class="view" hidden></div>
+  <div id="vDone" class="view" hidden></div>
   <div id="vProf" class="view" hidden></div>
 </section>
 
 <nav id="nav" hidden>
   <button id="nR" data-v="Prof" aria-label="Настройки"><b id="navName"></b></button>
-  <button id="nL" data-v="Later" aria-label="Смотреть позже"></button>
+  <div id="nTop"><button id="nL" data-v="Later" aria-label="Смотреть позже"></button><button id="nD" data-v="Done" aria-label="Оценённые"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg><b id="nDc"></b></button></div>
 </nav>
 
 <style>
@@ -804,9 +825,9 @@ function enterApp(){
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
-function show(v){['Rate','Later','Prof'].forEach(x=>{$('v'+x).hidden=x!==v});
+function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate';paintDoneCount();
  $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
- if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();window.scrollTo(0,0)}
+ if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SND.tick();show(b.dataset.v)}});
 
 /* ---------- фон: трейлер без звука ---------- */
@@ -1042,7 +1063,7 @@ function closeSheet(){sId=null;pwClose();$('sheet').classList.remove('on');$('ba
 $('sX').onclick=goHome;$('back2').onclick=()=>{if($('mod').classList.contains('on'))closeMod();else goHome()};
 document.addEventListener('keydown',e=>{if(!$('sheet').classList.contains('on')||e.target.closest('input,textarea'))return;if(e.key==='Escape'&&$('pw').classList.contains('on')){e.stopImmediatePropagation();pwClose();return}if(e.key==='ArrowRight'&&step<NSTEP-1)next();if(e.key==='ArrowLeft')prev()},true);
 function scorePop(v){const el=$('scorePop');el.innerHTML=`${v}/10<small>${SAY[v]||''}</small>`;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');setTimeout(()=>SND.stamp(),180)}
-async function saveR(id,data){await api('rate/'+id,{method:'PUT',json:data});S.ratings[id]={...data,who:S.me,id};if(data.overall!=null||data.nw)S.progress[S.me]=F.filter(rated).length;paintProg()}
+async function saveR(id,data){await api('rate/'+id,{method:'PUT',json:data});S.ratings[id]={...data,who:S.me,id,ts:Date.now()};paintDoneCount();if(data.overall!=null||data.nw)S.progress[S.me]=F.filter(rated).length;paintProg()}
 async function doSave(){if(!sId)return;const f=BY[sId];if(needOverall())return;
  const lv=Object.values(EM).filter(v=>v!=null);
  const d={title:f.t,year:f.y,genre:f.g,kz:f.kz,nw:false,emo:Object.keys(EM),emoLv:{...EM},emoPow:lv.length?Math.max(...lv):null,
@@ -1057,6 +1078,16 @@ async function doSave(){if(!sId)return;const f=BY[sId];if(needOverall())return;
 $('sSave').onclick=doSave;$('sSkip').onclick=doSave;
 
 /* ---------- позже ---------- */
+let dnSort='score';
+function paintDoneCount(){const n=F.filter(rated).length;$('nDc').textContent=n||''}
+function paintDone(){const all=F.filter(rated),nw=F.filter(f=>{const r=myR(f);return r&&r.nw});
+ const list=all.slice().sort(dnSort==='score'?(a,b)=>(myR(b).overall-myR(a).overall)||((myR(b).ts||0)-(myR(a).ts||0)):(a,b)=>(myR(b).ts||0)-(myR(a).ts||0));
+ const tile=(f,sc)=>`<button data-id="${f.id}"><div class="dnP">${poster(f)}${sc!=null?`<div class="dnS">${esc(sc)}<small>/10</small></div>`:''}</div><span class="dnN">${esc(f.t)}</span></button>`;
+ $('vDone').innerHTML=`<div class="dnH"><h2>Оценённые</h2><span>${all.length}</span></div>
+  ${all.length?`<div class="dnT"><button data-s="score" aria-pressed="${dnSort==='score'}">По оценке</button><button data-s="recent" aria-pressed="${dnSort==='recent'}">Недавние</button></div>
+  <div class="dnG">${list.map(f=>tile(f,myR(f).overall)).join('')}</div>`:`<p class="dnE">Здесь появятся фильмы, которые вы оценили. Нажмите на любой, чтобы посмотреть или изменить оценку.</p>`}
+  ${nw.length?`<div class="dnSub">Ещё не смотрели</div><div class="dnG">${nw.map(f=>tile(f,null)).join('')}</div>`:''}`}
+$('vDone').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){dnSort=s.dataset.s;SND.tick();paintDone();return}const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
 function paintLater(){const l=F.filter(f=>S.later.includes(f.id));
  $('vLater').innerHTML=`<h2 class="vt">Смотреть позже</h2>${l.length?`<div class="grid">${l.map(f=>`<button data-id="${f.id}">${poster(f)}<small>${esc(f.t)}</small></button>`).join('')}</div>`:`<p class="empty">Нажми ♡ в карточке фильма, чтобы добавить его сюда.</p>`}`}
 $('vLater').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
@@ -1182,7 +1213,7 @@ function addFilm(){openMod(`<h2>Добавить фильм</h2>
 function changePin(){openMod(`<h2>Сменить код</h2><div class="fld"><label for="cO">Старый PIN</label><input id="cO" inputmode="numeric" type="password" maxlength="8"></div><div class="fld"><label for="cN">Новый PIN (4–8 цифр)</label><input id="cN" inputmode="numeric" type="password" maxlength="8"></div><div class="row2"><button class="btn" id="cX">Отмена</button><button class="btn p" id="cY">Сохранить</button></div>`);
  $('cX').onclick=closeMod;$('cY').onclick=async()=>{try{await api('pin',{method:'POST',json:{old:$('cO').value,pin:$('cN').value},noOut:1});closeMod();toast('Код изменён')}catch(e){toast(e.message)}}}
 
-function refreshAll(){if(!$('vRate').hidden)paintRate();if(!$('vLater').hidden)paintLater();if(detId)paintDetail()}
+function refreshAll(){paintDoneCount();if(!$('vRate').hidden)paintRate();if(!$('vLater').hidden)paintLater();if(!$('vDone').hidden)paintDone();if(detId)paintDetail()}
 function closeAll(){closeSheet();closeMod();closeDet()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(detId||$('sheet').classList.contains('on')))history.back()});
 boot();
