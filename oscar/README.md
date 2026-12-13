@@ -8,12 +8,12 @@
 
 1. Откройте Cloudflare → **Workers & Pages** → **Create** → **Import a repository**.
 2. Выберите репозиторий **Nepo**.
-3. Project name: `oscar`.
+3. Project name: `nepodana-world`.
 4. В **Advanced settings** → Root directory: `oscar`.
 5. Deploy command: `npx wrangler deploy`.
 6. Нажмите **Deploy**.
 
-Адрес будет: `https://oscar.<ваш-поддомен>.workers.dev`.
+Адрес будет: `https://nepodana-world.<ваш-поддомен>.workers.dev`.
 
 После этого каждый push в папку `oscar/` обновляет сайт сам.
 
