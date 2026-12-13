@@ -127,7 +127,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:10px 20px}
 .grid>button{display:grid;gap:6px;text-align:left}
 .grid .poster{border-radius:14px}.grid .poster .pt{font-size:12px;padding:8px}
-.grid small{font-size:12px;color:var(--mut);line-height:1.25}
+.grid small{font-size:12px;color:var(--mut);line-height:1.25;text-transform:uppercase;font-weight:600}
 </style>
 <div id="bg"></div>
 <section id="app" hidden>
@@ -138,8 +138,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </section>
 
 <nav id="nav" hidden>
+  <button id="nR" data-v="Prof" aria-label="Настройки"><b id="navName"></b></button>
   <button id="nL" data-v="Later" aria-label="Смотреть позже"></button>
-  <button id="nR" data-v="Prof" aria-label="Настройки"><b id="navName"></b><span class="av nav-av" id="navAv"></span></button>
 </nav>
 
 <style>
@@ -158,13 +158,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .hd{display:flex;gap:16px;align-items:flex-end}
 .hd .pw{width:112px;flex:none}
 .hd .pw .poster{border-radius:14px;box-shadow:0 18px 36px -14px rgba(0,0,0,.8)}.hd .pw .poster .pt{display:none}
-.hd h1{font-size:24px;margin:0 0 6px}
+.hd h1{font-size:24px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.03em}
 .hd .mt{color:var(--mut);font-size:13px;line-height:1.45}
 .hd .im{margin-top:8px;font-weight:700;font-size:15px}.hd .im i{font-style:normal;color:var(--star)}.hd .im small{color:var(--mut);font-weight:500}
 .hd .im button{color:var(--mut);font-size:13px;font-weight:500;text-decoration:underline}
 .myr{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#f3d585;padding:4px 10px;border-radius:99px;background:rgba(212,175,55,.12)}
 .sec{margin-top:26px}.sec>h3{font-size:18px;margin-bottom:10px}
-.cast{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
+.roles{display:grid;gap:2px}.roles div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}.roles b{font-weight:700}.roles span{color:var(--mut);text-align:right;font-size:14px}
 .cast::-webkit-scrollbar{display:none}
 .cast div{flex:none;width:76px;text-align:center;font-size:12px;line-height:1.25}
 .cast .av{width:64px;height:64px;font-size:20px;margin:0 auto 8px}
@@ -179,7 +179,12 @@ details.fx summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:36p
 <div id="det" role="dialog" aria-modal="true"><div class="dbar"><button id="dBack" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lt" id="dLater" aria-label="Смотреть позже"></button></div><div class="tv" id="dTv"></div><div class="db" id="dBody"></div></div>
 
 <style>
-.stage{--w:min(92vw,480px,calc((100svh - 66px - 112px - 56px - var(--sat) - var(--sab))/1.5));position:relative;width:var(--w);height:calc(var(--w)*1.5 + 56px);margin:4px auto 0}
+.dkh{text-align:center;padding:0 20px;min-height:64px;display:grid;align-content:center;transition:opacity .3s}
+.dkh.fade{opacity:0}
+.dkh h2{font-size:22px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1.1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.dkh h2,.dkh p,#nR b{text-shadow:0 1px 2px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.55)}
+.dkh p{margin:5px 0 0;font-size:13px;color:rgba(255,255,255,.75);font-weight:600;letter-spacing:.04em}
+.stage{--w:min(92vw,480px,calc((100svh - 66px - 76px - 104px - var(--sat) - var(--sab))/1.5));position:relative;width:var(--w);height:calc(var(--w)*1.5);margin:6px auto 0}
 .card{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:#0e1215;box-shadow:0 30px 60px -22px rgba(0,0,0,.75),inset 0 0 0 1px rgba(255,255,255,.07);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .5s cubic-bezier(.22,.9,.3,1),opacity .5s;will-change:transform}
 .card .poster{flex:none;aspect-ratio:2/3;border-radius:0}
 .card .poster .pt{display:none}
@@ -195,12 +200,12 @@ details.fx summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:36p
 .starb{position:relative;width:84px;height:84px;display:grid;place-items:center;color:#f3d585}
 .starb svg{width:52px;height:52px;filter:drop-shadow(0 0 10px rgba(243,213,133,.55)) drop-shadow(0 0 26px rgba(243,213,133,.3));animation:twinkle 2.8s ease-in-out infinite;transition:transform .2s}
 .starb:active svg{transform:scale(.88)}
-.starb.pop svg{animation:pop .6s cubic-bezier(.2,.9,.3,1.4)}
+.starb.pop svg{animation:pop .75s cubic-bezier(.33,1,.68,1)}
 @keyframes twinkle{0%,100%{filter:drop-shadow(0 0 8px rgba(243,213,133,.45)) drop-shadow(0 0 20px rgba(243,213,133,.2))}50%{filter:drop-shadow(0 0 14px rgba(243,213,133,.85)) drop-shadow(0 0 34px rgba(243,213,133,.45))}}
-@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(18deg)}100%{transform:scale(1) rotate(72deg)}}
-.spark{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;color:#f3d585;pointer-events:none;animation:spark .7s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28);filter:drop-shadow(0 0 22px rgba(243,213,133,1)) drop-shadow(0 0 48px rgba(243,213,133,.6))}100%{transform:scale(1)}}
+.spark{position:absolute;left:50%;top:50%;width:14px;height:14px;color:#f3d585;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(0);animation:spark .95s cubic-bezier(.22,1,.36,1) forwards}
 .spark svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(243,213,133,.9))}
-@keyframes spark{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(140deg);opacity:0}}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(0);opacity:0}15%{opacity:1}60%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1) rotate(90deg);opacity:0}}
 .fin{text-align:center;padding:50px 24px;display:grid;gap:12px}.fin h2{font-size:30px}.fin p{margin:0;color:var(--mut)}
 </style>
 
@@ -211,7 +216,7 @@ details.fx summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:36p
 .sheet.on{transform:none}
 .sh{position:sticky;top:0;z-index:2;background:var(--bg2);display:flex;gap:14px;align-items:center;padding:18px 0 12px;border-bottom:1px solid var(--line)}
 .sh .poster{width:54px;flex:none;border-radius:10px}.sh .poster .pt{display:none}
-.sh h2{font-size:20px}.sh small{color:var(--mut);font-size:12px}
+.sh h2{font-size:18px;text-transform:uppercase;letter-spacing:.03em}.sh small{color:var(--mut);font-size:12px}
 .sh .x{margin-left:auto;width:44px;height:44px;border-radius:50%;background:var(--chip);font-size:22px;flex:none}
 .grp{margin-top:18px}.grp>h3{font-size:16px}.grp>p{margin:2px 0 4px;color:var(--mut);font-size:12px}
 .sl{padding:10px 0;border-bottom:1px solid var(--line)}
@@ -219,7 +224,15 @@ details.fx summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:36p
 .sl output{font-size:24px;font-weight:800;color:var(--star);min-width:34px;text-align:right}
 .sl.unset output{color:var(--mut)}.sl.unset input{opacity:.4}
 .sl.need{background:rgba(229,56,59,.12);border-radius:10px;padding-inline:8px}
-input[type=range]{padding:0;border:0;background:none;height:38px;accent-color:var(--star)}
+.nums{display:grid;grid-template-columns:repeat(11,1fr);margin-top:4px}
+.nums button{height:42px;font-size:17px;font-weight:500;color:rgba(255,255,255,.38);transition:color .2s,transform .2s,text-shadow .2s}
+.nums button[aria-pressed=true]{color:#f3d585;font-weight:800;transform:scale(1.35);text-shadow:0 0 14px rgba(243,213,133,.85)}
+.sl.need .lb span{color:#ff7b88}
+.pick{display:grid;gap:8px;margin-top:10px}
+.pick button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:48px;padding:0 16px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid transparent;text-align:left;font-weight:700;font-size:15px;transition:.2s}
+.pick button small{color:var(--mut);font-weight:500;font-size:12px;text-align:right}
+.pick button[aria-pressed=true]{border-color:rgba(243,213,133,.6);background:rgba(243,213,133,.1);color:#f3d585;box-shadow:0 0 18px -6px rgba(243,213,133,.6)}
+input.other{margin-top:8px;min-height:44px;font-size:15px;background:transparent}
 .chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .ch{min-height:40px;padding:0 14px;border-radius:99px;background:var(--chip);font-size:13px;font-weight:600}
 .ch[aria-pressed=true]{background:var(--star);color:#111}
@@ -245,13 +258,11 @@ input[type=range]{padding:0;border:0;background:none;height:38px;accent-color:va
 <div class="back2" id="back2"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true">
   <div class="sh"><div id="sP"></div><div><h2 id="sT"></h2><small id="sM"></small></div><button class="x" id="sX" aria-label="Закрыть">×</button></div>
-  <div class="grp"><h3>До просмотра</h3><div id="gE"></div></div>
   <div class="grp"><h3>Оценки</h3><p>От 0 до 10. Общая оценка обязательна.</p><div id="gM"></div></div>
   <div class="grp"><h3>Эмоции</h3><p>Отметь всё, что почувствовал(а).</p><div class="chips2" id="emo"></div><div id="gP"></div></div>
-  <div class="grp"><h3>Лучшие в фильме</h3>
-    <div class="fld"><label for="fA">Лучший актёр</label><input id="fA" list="dl" autocomplete="off" placeholder="Начни вводить имя"></div>
-    <div class="fld"><label for="fS">Лучшая актриса</label><input id="fS" list="dl" autocomplete="off" placeholder="Начни вводить имя"></div>
-    <datalist id="dl"></datalist></div>
+  <div class="grp"><h3>Лучший актёр</h3><div class="pick" id="pA"></div><input id="fA" class="other" autocomplete="off" placeholder="Другое имя"></div>
+  <div class="grp"><h3>Лучшая актриса</h3><div class="pick" id="pS"></div><input id="fS" class="other" autocomplete="off" placeholder="Другое имя"></div>
+  <datalist id="dl"></datalist>
   <div class="grp"><h3>Пересмотрел(а) бы?</h3><div class="seg" id="rew"><button data-v="yes">Да</button><button data-v="maybe">Может быть</button><button data-v="no">Нет</button></div></div>
   <div class="grp"><div class="fld"><label for="fC">Комментарий</label><textarea id="fC" rows="4" placeholder="Что зацепило, что бесило, любимая сцена…"></textarea></div></div>
   <div class="sv"><button class="btn p" id="sSave">Сохранить оценку</button></div>
@@ -264,7 +275,7 @@ input[type=range]{padding:0;border:0;background:none;height:38px;accent-color:va
 #lookPrev .card{position:relative;inset:auto;width:min(50vw,220px,calc((100svh - 440px)/1.5));height:calc(min(50vw,220px,calc((100svh - 440px)/1.5))*1.5 + 52px);transition:none}
 #lookPrev .ttl span{font-size:14px}
 .lp{width:100%;max-width:520px;margin:0 auto;padding:16px 18px 10px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(0,0,0,.3);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 44px -16px rgba(0,0,0,.6)}
-.lh{display:flex;justify-content:space-between;align-items:center;gap:12px}.lh b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:12px}.lh b{font-size:17px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lh button{flex:none;min-height:40px;padding:0 18px;border-radius:99px;background:#fff;color:#111;font-weight:700;font-size:14px}
 .lbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lbtns .btn{min-height:40px;padding:0 14px;font-size:13px;border-radius:14px}
 .lsl{display:grid;grid-template-columns:100px 1fr 46px;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:600}
@@ -381,9 +392,102 @@ const BASE=[
 [86,'Ауру',2025,'dra',1,'Аян Утепбергенов;Дильназ Курмангалиева',0,'','','Молодые супруги в долгах выдумывают смертельную болезнь жены и собирают деньги в интернете.'],
 [87,'Қазақ әлемі 2',2025,'dra',1,'']
 ];
-const mk=r=>({id:'m'+r[0],t:r[1],y:r[2],g:r[3],kz:r[4],cast:r[5]?r[5].split(';'):[],soon:r[6]||0,en:r[7]||'',imdb:r[8]||'',plot:r[9]||'',type:r[3]==='ser'?'series':'movie'});
+// Главные актёры (a) и актрисы (s): [имя, роль]. Где состав неизвестен — пусто, можно вписать своё имя.
+const CAST={
+m1:{a:[['Брэндон Скленар','Эндрю Винчестер'],['Микеле Морроне','Энцо']],s:[['Сидни Суини','Милли'],['Аманда Сейфрид','Нина Винчестер']]},
+m2:{a:[['Рэйф Файнс','доктор Келсон'],['Джек О’Коннелл','Джимми Кристал']],s:[['Эрин Келлиман','Джимми Инк']]},
+m3:{a:[['Фёдор Федотов','Левша'],['Юрий Колокольников','']],s:[]},
+m4:{a:[['Джерард Батлер','Джон Гэррити'],['Роман Гриффин Дэвис','Нейтан Гэррити']],s:[['Морена Баккарин','Эллисон Гэррити']]},
+m7:{a:[['Калеб Маклафлин','Уилл']],s:[['Габриэль Юнион','Джетт']]},
+m11:{a:[['Роберт Паттинсон',''],['Мамуду Ати','']],s:[['Зендея',''],['Алана Хаим','']]},
+m12:{a:[['Джеки Чан','Джеки Чан']],s:[]},
+m13:{a:[['Джаафар Джексон','Майкл Джексон'],['Колман Доминго','Джо Джексон']],s:[['Ниа Лонг','Кэтрин Джексон'],['Кэт Грэм','Дайана Росс']]},
+m14:{a:[['Майкл Джонстон','Беар']],s:[['Инде Наварретт','Никки']]},
+m15:{a:[['Мэтт Деймон','Одиссей'],['Том Холланд','Телемах']],s:[['Энн Хэтэуэй','Пенелопа'],['Шарлиз Терон','Цирцея']]},
+m16:{a:[['Том Холланд','Питер Паркер'],['Джон Бернтал','Каратель']],s:[['Зендея','ЭмДжей'],['Сэди Синк','']]},
+m23:{a:[['Остин Абрамс',''],['Пол Уолтер Хаузер','']],s:[['Кали Рейс','']]},
+m24:{a:[['Том Круз',''],['Джесси Племонс','']],s:[['Сандра Хюллер',''],['Софи Уайлд','']]},
+m26:{a:[['Рамазан Амантай','']],s:[]},
+m89:{a:[['Лео Вудалл',''],['Дастин Хоффман','']],s:[['Хавана Роуз Лю','']]},
+m31:{a:[['Тимоти Шаламе','Пол Атрейдес'],['Роберт Паттинсон','Скитейл']],s:[['Зендея','Чани'],['Флоренс Пью','принцесса Ирулан']]},
+m32:{a:[['Роберт Дауни мл.','Доктор Дум'],['Крис Хемсворт','Тор']],s:[['Ванесса Кирби','Сью Шторм'],['Флоренс Пью','Елена Белова']]},
+m33:{a:[['Роберт Паттинсон','']],s:[]},
+m34:{a:[['Дуэйн Джонсон','доктор Смолдер Брейвстоун'],['Кевин Харт','Мус Финбар']],s:[['Карен Гиллан','Руби Раундхаус']]},
+m35:{a:[['Питер Клэффи','сир Дункан Высокий'],['Декстер Сол Ансел','Эгг']],s:[['Танзин Кроуфорд','Тансель']]},
+m36:{a:[['Бельмонт Камели','Гаррет Грэм']],s:[['Элла Брайт','Ханна Уэллс']]},
+m37:{a:[['Ли Джэ-ук','']],s:[['Ко Мин-си','']]},
+m38:{a:[['Шо Белль Дин','Баба'],['Уильямс Белль','Зикс']],s:[]},
+m39:{a:[['Джим Керри','Брюс Нолан'],['Морган Фриман','Бог']],s:[['Дженнифер Энистон','Грейс Коннелли'],['Лиза Энн Уолтер','Дебби']]},
+m40:{a:[['Уилл Смит','Крис Гарднер'],['Джейден Смит','Кристофер']],s:[['Тэнди Ньютон','Линда']]},
+m41:{a:[['Роберт Дауни мл.','Тони Старк'],['Джефф Бриджес','Обадайя Стейн']],s:[['Гвинет Пэлтроу','Пеппер Поттс'],['Лесли Бибб','Кристин Эверхарт']]},
+m42:{a:[['Эдвард Нортон','Брюс Бэннер'],['Тим Рот','Эмиль Блонски']],s:[['Лив Тайлер','Бетти Росс']]},
+m43:{a:[['Бен Бёртт','ВАЛЛ-И'],['Джефф Гарлин','Капитан']],s:[['Элисса Найт','ЕВА'],['Сигурни Уивер','Компьютер корабля']]},
+m44:{a:[['Роберт Дауни мл.','Тони Старк'],['Микки Рурк','Иван Ванко']],s:[['Гвинет Пэлтроу','Пеппер Поттс'],['Скарлетт Йоханссон','Наташа Романофф']]},
+m45:{a:[['Крис Хемсворт','Тор'],['Том Хиддлстон','Локи']],s:[['Натали Портман','Джейн Фостер'],['Кэт Деннингс','Дарси Льюис']]},
+m46:{a:[['Аксель Хенни','Роджер Браун'],['Николай Костер-Вальдау','Клас Греве']],s:[['Сюнневе Макоди Лунд','Диана Браун'],['Юли Ульгор','Лотте']]},
+m47:{a:[['Роберт Дауни мл.','Тони Старк'],['Крис Эванс','Стив Роджерс']],s:[['Скарлетт Йоханссон','Наташа Романофф'],['Коби Смолдерс','Мария Хилл']]},
+m48:{a:[['Джош Хатчерсон','Пит Мелларк'],['Лиам Хемсворт','Гейл Хоторн']],s:[['Дженнифер Лоуренс','Китнисс Эвердин'],['Элизабет Бэнкс','Эффи Бряк']]},
+m49:{a:[['Роберт Дауни мл.','Тони Старк'],['Гай Пирс','Олдрич Киллиан']],s:[['Гвинет Пэлтроу','Пеппер Поттс'],['Ребекка Холл','Майя Хансен']]},
+m50:{a:[['Крис Хемсворт','Тор'],['Том Хиддлстон','Локи']],s:[['Натали Портман','Джейн Фостер'],['Кэт Деннингс','Дарси Льюис']]},
+m51:{a:[['Мэтт Деймон','Макс Да Коста'],['Шарлто Копли','Крюгер']],s:[['Джоди Фостер','Джессика Делакур'],['Алиси Брага','Фрей']]},
+m52:{a:[['Мэттью Макконахи','Купер'],['Майкл Кейн','профессор Брэнд']],s:[['Энн Хэтэуэй','Амелия Брэнд'],['Джессика Честейн','Мёрф']]},
+m53:{a:[['Крис Пратт','Питер Квилл'],['Дэйв Батиста','Дракс']],s:[['Зои Салдана','Гамора'],['Карен Гиллан','Небула']]},
+m54:{a:[['Тео Джеймс','Четыре'],['Майлз Теллер','Питер']],s:[['Шейлин Вудли','Трис Прайор'],['Кейт Уинслет','Джанин Мэтьюз']]},
+m55:{a:[['Джон Фавро','Карл Каспер'],['Джон Легуизамо','Мартин']],s:[['София Вергара','Инес'],['Скарлетт Йоханссон','Молли']]},
+m88:{a:[['Майлз Теллер','Эндрю Нейман'],['Дж. К. Симмонс','Теренс Флетчер']],s:[['Мелисса Бенойст','Николь']]},
+m56:{a:[['Роберт Дауни мл.','Тони Старк'],['Крис Эванс','Стив Роджерс']],s:[['Скарлетт Йоханссон','Наташа Романофф'],['Элизабет Олсен','Ванда Максимофф']]},
+m57:{a:[['Пол Радд','Скотт Лэнг'],['Майкл Дуглас','Хэнк Пим']],s:[['Эванджелин Лилли','Хоуп ван Дайн'],['Эбби Райдер Фортсон','Кэсси Лэнг']]},
+m58:{a:[['Тео Джеймс','Четыре'],['Майлз Теллер','Питер']],s:[['Шейлин Вудли','Трис Прайор'],['Кейт Уинслет','Джанин Мэтьюз']]},
+m59:{a:[['Крис Эванс','Стив Роджерс'],['Роберт Дауни мл.','Тони Старк']],s:[['Скарлетт Йоханссон','Наташа Романофф'],['Элизабет Олсен','Ванда Максимофф']]},
+m60:{a:[['Бенедикт Камбербэтч','Стивен Стрэндж'],['Чиветел Эджиофор','Мордо']],s:[['Рэйчел Макадамс','Кристин Палмер'],['Тильда Суинтон','Древняя']]},
+m61:{a:[['Крис Пратт','Джим Престон'],['Майкл Шин','Артур']],s:[['Дженнифер Лоуренс','Аврора Лейн']]},
+m62:{a:[['Крис Пратт','Питер Квилл'],['Курт Рассел','Эго']],s:[['Зои Салдана','Гамора'],['Карен Гиллан','Небула']]},
+m63:{a:[['Том Холланд','Питер Паркер'],['Майкл Китон','Эдриан Тумс']],s:[['Зендея','Мишель'],['Мариса Томей','тётя Мэй']]},
+m64:{a:[['Крис Хемсворт','Тор'],['Том Хиддлстон','Локи']],s:[['Кейт Бланшетт','Хела'],['Тесса Томпсон','Валькирия']]},
+m65:{a:[['Энтони Гонсалес','Мигель'],['Гаэль Гарсиа Берналь','Гектор']],s:[['Аланна Убак','мама Имельда'],['Ана Офелия Мургия','мама Коко']]},
+m66:{a:[['Джеки Чан','Нгок Мин Куан'],['Пирс Броснан','Лиам Хеннесси']],s:[['Кэти Люн','Фань'],['Чарли Мёрфи','Мэгги']]},
+m67:{a:[['Чедвик Боузман','Т’Чалла'],['Майкл Б. Джордан','Эрик Киллмонгер']],s:[['Лупита Нионго','Накия'],['Летиша Райт','Шури']]},
+m68:{a:[['Роберт Дауни мл.','Тони Старк'],['Джош Бролин','Танос']],s:[['Скарлетт Йоханссон','Наташа Романофф'],['Зои Салдана','Гамора']]},
+m69:{a:[['Пол Радд','Скотт Лэнг'],['Майкл Дуглас','Хэнк Пим']],s:[['Эванджелин Лилли','Хоуп ван Дайн'],['Мишель Пфайффер','Джанет ван Дайн']]},
+m70:{a:[['Вигго Мортенсен','Тони Валлелонга'],['Махершала Али','Дон Ширли']],s:[['Линда Карделлини','Долорес']]},
+m71:{a:[['Роберт Дауни мл.','Тони Старк'],['Крис Эванс','Стив Роджерс']],s:[['Скарлетт Йоханссон','Наташа Романофф'],['Бри Ларсон','Кэрол Дэнверс']]},
+m72:{a:[['Ли Сын-ги','Чон Ба-рым'],['Ли Хи-джун','Ко Му-чи']],s:[['Пак Чжу-хён','О Бон-и'],['Гён Су-джин','Чхве Хон-джу']]},
+m73:{a:[['Том Холланд','Питер Паркер'],['Бенедикт Камбербэтч','Стивен Стрэндж']],s:[['Зендея','ЭмДжей'],['Мариса Томей','тётя Мэй']]},
+m74:{a:[['Райан Рейнольдс','Парень'],['Тайка Вайтити','Антуан']],s:[['Джоди Комер','Милли']]},
+m75:{a:[['Джейсон Стэйтем','Патрик Хилл'],['Холт Маккэллани','Буллет']],s:[['Ниам Алгар','Дана']]},
+m76:{a:[['Сон Кан-хо','Ин Хо'],['Ли Бён-хон','Чжэ Хёк']],s:[['Чон До-ён','министр Сук Хи']]},
+m77:{a:[['Том Холланд','Нейтан Дрейк'],['Марк Уолберг','Салли']],s:[['Софи Али','Хлоя Фрейзер'],['Тати Габриэль','Джо Брэддок']]},
+m78:{a:[['Брэд Питт','Божья коровка'],['Аарон Тейлор-Джонсон','Мандарин']],s:[['Джоуи Кинг','Принц'],['Сандра Буллок','Мария Бителл']]},
+m79:{a:[['Канат Тасхан',''],['Мансар Орынхан','']],s:[]},
+m80:{a:[['Джим Кэвизел','Тим Баллард'],['Билл Кэмп','Вампиро']],s:[['Мира Сорвино','Кэтрин Баллард'],['Кристал Апарисио','Росио']]},
+m81:{a:[['Джеймс Моросини','Сайрус'],['Девон Террелл','Рубен']],s:[['Бриттани О’Грэди','Шелби'],['Алисия Дебнэм-Кэри','Никки']]},
+m82:{a:[['Тео Джеймс','Эдди Хорнимен'],['Дэниел Ингс','Фредди Хорнимен']],s:[['Кая Скоделарио','Сьюзи Гласс'],['Джоэли Ричардсон','Сабрина']]},
+m83:{a:[['Пьер Нинэ','Эдмон Дантес'],['Бастьен Буйон','Фернан де Морсер']],s:[['Анаис Демустье','Мерседес'],['Анамария Вартоломей','Гайде']]},
+m84:{a:[['Канат Тасхан',''],['Мансар Орынхан','']],s:[]},
+m85:{a:[['Джесси Айзенберг','Дэниел Атлас'],['Вуди Харрельсон','Мерритт Маккинни']],s:[['Айла Фишер','Хенли Ривз'],['Розамунд Пайк','Вероника Вандербург']]},
+m86:{a:[['Аян Утепбергенов','']],s:[['Дильназ Курмангалиева','']]}
+};
+// Описания 2026 года — своими словами, без спойлеров.
+const PLOT26={
+m1:'Девушка с непростым прошлым устраивается горничной в богатую семью Винчестеров и быстро понимает: у каждого в этом доме свои тайны.',
+m2:'Продолжение «28 лет спустя». Юный Спайк попадает в банду Джимми Кристала, а доктор Келсон делает открытие, которое может изменить судьбу заражённой Британии.',
+m3:'По мотивам сказа Лескова: тульский мастер-самоучка берётся доказать, что русские умельцы не уступят английским, и подковать стальную блоху.',
+m4:'Семья Гэррити покидает убежище в Гренландии и отправляется через опустошённую Европу искать новый дом после катастрофы.',
+m7:'Маленький козлёнок мечтает пробиться в большой спорт, где играют самые сильные и быстрые звери, и доказать, что размер — не главное.',
+m11:'Пара готовится к свадьбе, но за несколько дней до неё неожиданное признание ставит под сомнение всё, что они знали друг о друге.',
+m13:'Биография Майкла Джексона — от детства в The Jackson 5 до мировой славы короля поп-музыки.',
+m14:'Влюблённый парень загадывает, чтобы девушка его мечты полюбила его, — и желание сбывается куда буквальнее и страшнее, чем он хотел.',
+m15:'После Троянской войны Одиссей годами пробивается домой, на Итаку, сквозь бури, чудовищ и гнев богов, а дома его ждут Пенелопа и сын.',
+m16:'Питер Паркер живёт в мире, который его забыл, и пытается начать всё заново — но новая угроза снова зовёт Человека-паука.',
+m31:'Спустя годы после победы Пол Атрейдес правит как император, а священная война, начатая его именем, выходит из-под контроля.',
+m32:'Мстители и другие герои объединяются против Доктора Дума — самой опасной угрозы мультивселенной.',
+m35:'За сто лет до «Игры престолов» странствующий рыцарь Дунк и его юный оруженосец Эгг путешествуют по Вестеросу.',
+m36:'Студентка Ханна заключает сделку со звездой хоккейной команды Гарретом: она помогает ему с учёбой, а он — с её личной жизнью.',
+m89:'Талантливый настройщик фортепиано с невероятным слухом оказывается втянут в мир взломщиков сейфов.'
+};
+const mk=r=>({id:'m'+r[0],t:r[1],y:r[2],g:r[3],kz:r[4],cast:r[5]?r[5].split(';'):[],soon:r[6]||0,en:r[7]||'',imdb:r[8]||'',plot:r[9]||PLOT26['m'+r[0]]||'',type:r[3]==='ser'?'series':'movie'});
 let F=BASE.map(mk),BY={};
-const SL=[['expect','Ожидание','как сильно ждали','gE'],['overall','Общая оценка','обязательно','gM'],['plot','Сюжет и концовка','','gM'],['acting','Игра актёров','','gM'],['music','Музыка','саундтрек, песни','gM'],['spect','Зрелищность','картинка, эффекты','gM'],['vibe','Вайб','атмосфера','gM'],['emoPow','Сила эмоций','насколько пробрало','gP']];
+const SL=[['overall','Общая оценка','обязательно','gM'],['plot','Сюжет','','gM'],['music','Музыка','саундтрек, песни','gM'],['spect','Зрелищность','картинка, эффекты','gM'],['vibe','Вайб','атмосфера','gM'],['emoPow','Сила эмоций','насколько пробрало','gP']];
 const EMO=['Смеялись','Плакали','Было страшно','Мурашки','Напряжение','Тепло на душе','Шок','Вдохновило','Грустно','Бесило','Скучали'];
 const CATS=[['all','Все'],['y26','2026'],['old','Классика'],['kz','Казахстан'],['ser','Сериалы'],['todo','Не оценены'],['later','Позже']];
 
@@ -513,15 +617,16 @@ function enterApp(){
  enterHdr();show('Rate');F.forEach(f=>meta(f));
 }
 function paintProg(){}
+const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 function show(v){['Rate','Later','Prof'].forEach(x=>{$('v'+x).hidden=x!==v});
- $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:BACKI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Назад');
+ $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SND.tick();show(b.dataset.v)}});
 
 /* ---------- фон: трейлер без звука ---------- */
 let bgKey='',bgSeq=0;
-const DEF_LOOK={blur:2,dim:15};
+const DEF_LOOK={blur:2,dim:15};const BG_VIDEO=false;
 const lookOf=f=>(S.looks&&S.looks[f.id])||S.cfg||DEF_LOOK;
 const trOf=f=>{const m=meta(f);return note(f).trailer||(m&&m.trailer)||''};
 function bgSpec(f,lk){const id=f.id,bv=(S.backdrops||{})[id],u=bv?`/api/backdrop/${id}?v=${bv}&t=${S.token}`:pUrl(f),p=G[f.g][1][hs(f.t)%3];lk=lk||lookOf(f);
@@ -532,7 +637,7 @@ function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+'|'+sp.t
  const el=document.createElement('div');el.dataset.key=key;el.style.background=sp.img;applyLook(el,sp);box.appendChild(el);
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
  [...box.children].forEach(c=>{if(c!==el){c.classList.remove('on');c.querySelectorAll('iframe').forEach(x=>x.remove());setTimeout(()=>c.remove(),900)}});
- const my=++bgSeq;if(sp.tr)setTimeout(()=>{if(my===bgSeq&&el.isConnected)addVid(el,sp.tr)},live?0:450);
+ const my=++bgSeq;if(BG_VIDEO&&sp.tr)setTimeout(()=>{if(my===bgSeq&&el.isConnected)addVid(el,sp.tr)},live?0:450);
 }
 function addVid(el,id){const fr=document.createElement('iframe'),e=encodeURIComponent(id);fr.className='bgv';fr.tabIndex=-1;fr.setAttribute('aria-hidden','true');fr.allow='autoplay; encrypted-media';
  fr.src=`https://www.youtube-nocookie.com/embed/${e}?autoplay=1&mute=1&loop=1&playlist=${e}&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -579,8 +684,8 @@ function paintTv(){const f=BY[detId];if(!f)return;const m=meta(f),n=note(f),id=n
  if(id===tvId)return;
  if(!id&&!m){if(tvId===undefined){tvId='';$('dTv').innerHTML=tvBack(f)+'<div class="tm">Ищу трейлер…</div>'}return}
  tvId=id;
- $('dTv').innerHTML=id?`<iframe id="dFr" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="Трейлер: ${esc(f.t)}"></iframe><button class="unm" id="dUnm" hidden>🔊 Включить звук</button>`
-  :tvBack(f)+`<div class="tm"><div>Трейлер не нашёлся<br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.t+' '+f.y+' трейлер')}" target="_blank" rel="noopener">Найти на YouTube ↗</a></div></div>`;watchTv()}
+ $('dTv').innerHTML=id?`<iframe id="dFr" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="Трейлер: ${esc(f.t)}"></iframe>`
+  :tvBack(f)+`<div class="tm"><div>Трейлер не нашёлся<br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.t+' '+f.y+' трейлер')}" target="_blank" rel="noopener">Найти на YouTube ↗</a></div></div>`}
 function detCmd(func){const fr=$('dFr');if(fr)try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*')}catch(_){}}
 function watchTv(){const fr=$('dFr');if(!fr)return;fr._play=0;
  fr.onload=()=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:2,channel:'widget'}),'*')}catch(_){}
@@ -591,12 +696,12 @@ window.addEventListener('message',e=>{const fr=$('dFr');if(!fr||e.source!==fr.co
 function tvBack(f){const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];return `<div class="tb" style="background:${u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`}"></div>`}
 function paintDetail(){const f=BY[detId];if(!f)return;paintTv();const m=meta(f)||{},n=note(f),r=myR(f),lat=S.later.includes(f.id);
  $('dLater').setAttribute('aria-pressed',lat);$('dLater').innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="${lat?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
- const cast=f.cast.length?f.cast:(m.cast||[]),plotRu=n.plotRu||f.plot,genre=(m.genres&&m.genres.length?m.genres.slice(0,2).join(', '):G[f.g][0]);
+ const cs=CAST[f.id],roles=cs?[...cs.a,...cs.s]:(f.cast.length?f.cast:(m.cast||[])).map(x=>[x,'']),plotRu=n.plotRu||f.plot,genre=(m.genres&&m.genres.length?m.genres.slice(0,2).join(', '):G[f.g][0]);
  const mt=[m.year||f.y,genre,m.runtime,f.type==='series'?'Сериал':''].filter(Boolean).map(esc).join(' · ');
  const im=m.rating?(hideImdb()?`<div class="im"><button id="dShow">Показать рейтинг IMDb</button></div>`:`<div class="im"><i>★</i> ${esc(m.rating)} <small>IMDb</small></div>`):'';
  $('dBody').innerHTML=`<div class="hd"><div class="pw">${poster(f)}</div><div><h1>${esc(f.t)}</h1><div class="mt">${mt}${m.director&&m.director.length?'<br>Режиссёр: '+esc(m.director.join(', ')):''}</div>${im}${r&&!r.nw&&r.overall!=null?`<span class="myr">Моя оценка ${esc(r.overall)}/10</span>`:''}</div></div>
-  <div class="sec"><h3>${f.type==='series'?'О сериале':'О фильме'}</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:m.plot?`<p class="plot en">${esc(m.plot)}</p><div class="lab">Описание из IMDb на английском — своё можно написать ниже.</div>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
-  ${cast.length?`<div class="sec"><h3>В ролях</h3><div class="cast">${cast.map(c=>`<div><span class="av" style="background:${avColor(c)}">${esc(initials(c))}</span>${esc(c)}</div>`).join('')}</div></div>`:''}
+  <div class="sec"><h3>${f.type==='series'?'О сериале':'О фильме'}</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
+  ${roles.length?`<div class="sec"><h3>В ролях</h3><div class="roles">${roles.map(([n,r])=>`<div><b>${esc(n)}</b>${r?`<span>${esc(r)}</span>`:''}</div>`).join('')}</div></div>`:''}
   <button class="gold dgo" id="dRate">${rated(f)?'Изменить оценку':'Оценить'}</button>
   <details class="fx"><summary>Своё описание, ссылка IMDb, другой трейлер</summary>
    <div class="fld"><label for="nP">Наше описание</label><textarea id="nP" rows="4" placeholder="Своими словами, без спойлеров">${esc(n.plotRu||'')}</textarea></div>
@@ -619,20 +724,21 @@ function queue(){const q=F.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!s
 const live=()=>$('stage')?[...$('stage').children].filter(c=>!c.classList.contains('gone')):[];
 const topC=()=>{const a=live();return a[a.length-1]||null};
 function cardEl(id){const f=BY[id],d=document.createElement('div');d.className='card b3';d.dataset.id=id;
- d.innerHTML=`${poster(f)}<div class="ttl"><span>${esc(f.t)}</span></div><span class="stp r">ОЦЕНИТЬ</span><span class="stp l">ПОЗЖЕ</span>`;return d}
+ d.innerHTML=`${poster(f)}<span class="stp r">ОЦЕНИТЬ</span><span class="stp l">ПОЗЖЕ</span>`;return d}
 const FIN=`<div class="fin"><h2>Всё оценено 🏆</h2><p>Когда вы оба закончите, Непо выгрузит оценки в профиле, а Claude посчитает победителей и соберёт конверты.</p><p>Оценки можно поправить: «Смотреть позже» и карточки фильмов никуда не делись.</p></div>`;
 function paintRate(){const v=$('vRate');
  if(!queue().length){v.innerHTML=FIN;return}
- v.innerHTML=`<div class="stage" id="stage"></div>
+ v.innerHTML=`<div class="dkh" id="dkh"><h2 id="dkT"></h2><p id="dkM"></p></div><div class="stage" id="stage"></div>
  <div class="dact"><button class="starb" id="bR" aria-label="Оценить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div>`;
  restack();
- $('bR').onclick=()=>{const t=topC();if(!t)return;starBurst();setTimeout(()=>openSheet(t.dataset.id),420)};
+ $('bR').onclick=()=>{const t=topC();if(!t)return;starBurst();setTimeout(()=>openSheet(t.dataset.id),520)};
 }
 function restack(){const st=$('stage');if(!st)return;const a=live(),ids=a.map(c=>c.dataset.id);
  while(a.length<3){const nx=queue().find(i=>!ids.includes(i));if(!nx)break;ids.push(nx);const el=cardEl(nx);st.insertBefore(el,st.firstChild);a.unshift(el)}
  void st.offsetWidth;
  a.forEach((c,i)=>{const d=a.length-1-i;c.className='card'+(d?' b'+d:'');c.style.transition='';c.style.transform='';c.style.opacity=''});
- const t=a[a.length-1];if(t){if(!t._b){bindTop(t);t._b=1}setBg(BY[t.dataset.id])}
+ const t=a[a.length-1];if(t){if(!t._b){bindTop(t);t._b=1}const f=BY[t.dataset.id];setBg(f);
+  if($('dkT').dataset.id!==f.id){const h=$('dkh');h.classList.add('fade');setTimeout(()=>{$('dkT').textContent=f.t;$('dkT').dataset.id=f.id;$('dkM').textContent=`${G[f.g][0]} · ${f.y}`;h.classList.remove('fade')},$('dkT').dataset.id?220:0)}}
 }
 function bindTop(el){let sx=0,sy=0,dx=0,on=false,mv=false,nx=null;const id=el.dataset.id,r=el.querySelector('.stp.r'),l=el.querySelector('.stp.l');
  el.addEventListener('pointerdown',e=>{if(el.classList.contains('gone')||el!==topC())return;on=true;drag=true;mv=false;dx=0;sx=e.clientX;sy=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}el.style.transition='none';const a=live();nx=a[a.length-2]||null;if(nx)nx.style.transition='none'});
@@ -648,37 +754,44 @@ function fly(el,dir){if(!el)return;SND.whoosh();el.classList.add('gone');
  requestAnimationFrame(()=>{el.style.transform=`translate(${dir*125}vw,-40px) rotate(${dir*22}deg)`;el.style.opacity=0});
  restack();setTimeout(()=>{el.remove();if(!live().length)paintRate()},560)}
 function starBurst(){const b=$('bR');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');SND.tada();
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.3,r=46+Math.random()*30,sp=document.createElement('span');sp.className='spark';sp.style.setProperty('--x',Math.cos(a)*r+'px');sp.style.setProperty('--y',Math.sin(a)*r+'px');sp.style.width=sp.style.height=(8+Math.random()*9)+'px';sp.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';b.appendChild(sp);setTimeout(()=>sp.remove(),720)}}
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.3,r=46+Math.random()*30,sp=document.createElement('span');sp.className='spark';sp.style.setProperty('--x',Math.cos(a)*r+'px');sp.style.setProperty('--y',Math.sin(a)*r+'px');sp.style.width=sp.style.height=(8+Math.random()*9)+'px';sp.style.animationDelay=(i%3)*40+'ms';sp.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';b.appendChild(sp);setTimeout(()=>sp.remove(),1100)}}
 function later(id,el){skipped=skipped.filter(i=>i!==id);skipped.push(id);fly(el,-1)}
 document.addEventListener('keydown',e=>{if($('vRate').hidden||detId||$('sheet').classList.contains('on')||$('mod').classList.contains('on'))return;const t=topC();if(!t)return;
  if(e.key==='ArrowLeft')later(t.dataset.id,t);if(e.key==='ArrowRight')openSheet(t.dataset.id)});
 
 /* ---------- лист оценки ---------- */
 let sId=null;
-for(const [k,l,s,g] of SL)$(g).insertAdjacentHTML('beforeend',`<div class="sl unset" id="r_${k}"><div class="lb"><span>${l}</span><small>${s}</small><output id="o_${k}">—</output></div><input type="range" min="0" max="10" step="1" value="5" id="i_${k}" aria-label="${l}"></div>`);
-for(const [k] of SL){const i=$('i_'+k);const on=()=>{$('r_'+k).classList.remove('unset','need');$('o_'+k).textContent=i.value};i.addEventListener('input',()=>{on();SND.tick()});i.addEventListener('pointerdown',on)}
+for(const [k,l,s,g] of SL)$(g).insertAdjacentHTML('beforeend',`<div class="sl" id="r_${k}"><div class="lb"><span>${l}</span><small>${s}</small></div><div class="nums" data-k="${k}">${[...Array(11)].map((_,i)=>`<button data-n="${i}" aria-pressed="false">${i}</button>`).join('')}</div></div>`);
+document.querySelectorAll('.nums').forEach(n=>n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...n.children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('r_'+n.dataset.k).classList.remove('need');SND.tick()}));
 $('emo').innerHTML=EMO.map(e=>`<button class="ch" aria-pressed="false">${e}</button>`).join('');
+for(const [box,inp] of [['pA','fA'],['pS','fS']]){
+ $(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',on&&x===b));if(on)$(inp).value='';SND.tick()});
+ $(inp).addEventListener('input',()=>{if($(inp).value.trim())[...$(box).children].forEach(x=>x.setAttribute('aria-pressed','false'))})}
+const pickVal=(box,inp)=>{const b=$(box).querySelector('[aria-pressed=true]');return(b?b.dataset.n:$(inp).value.trim()).slice(0,80)};
 $('emo').addEventListener('click',e=>{const b=e.target.closest('.ch');if(b){SND.tick();b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')}});
 $('rew').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')==='true';[...$('rew').children].forEach(x=>x.setAttribute('aria-pressed','false'));if(!on)b.setAttribute('aria-pressed','true');SND.tick()});
-function setSl(k,v){const r=$('r_'+k),i=$('i_'+k);r.classList.remove('need');if(v==null){r.classList.add('unset');i.value=5;$('o_'+k).textContent='—'}else{r.classList.remove('unset');i.value=v;$('o_'+k).textContent=v}}
+function setSl(k,v){$('r_'+k).classList.remove('need');[...document.querySelector(`.nums[data-k="${k}"]`).children].forEach(b=>b.setAttribute('aria-pressed',v!=null&&+b.dataset.n===+v))}
 function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
  $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${f.y} · ${G[f.g][0]}${f.soon?' · оцените после просмотра':''}`;
  for(const [k] of SL)setSl(k,d.nw?null:d[k]);
  [...$('emo').children].forEach(b=>b.setAttribute('aria-pressed',(d.emo||[]).includes(b.textContent)));
  [...$('rew').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.rewatch));
- $('fA').value=d.actor||'';$('fS').value=d.actress||'';$('fC').value=d.comment||'';
+ $('fC').value=d.comment||'';const cs=CAST[f.id]||{a:[],s:[]};
+ for(const [box,inp,list,cur] of [['pA','fA',cs.a,d.actor],['pS','fS',cs.s,d.actress]]){
+  $(box).innerHTML=list.map(([n,r])=>`<button data-n="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}${r?`<small>${esc(r)}</small>`:''}</button>`).join('');
+  $(inp).value=cur&&!list.some(([n])=>n===cur)?cur:'';$(inp).placeholder=list.length?'Другое имя':'Имя актёра или актрисы'}
  const m=meta(f)||{};$('dl').innerHTML=[...new Set([...f.cast,...(m.cast||[])])].map(n=>`<option value="${esc(n)}">`).join('');
  $('sSave').disabled=false;$('sSave').textContent=rated(f)?'Сохранить изменения':'Сохранить оценку';
  $('sheet').scrollTop=0;$('sheet').classList.add('on');$('back2').classList.add('on');history.pushState({s:1},'')}
 function closeSheet(){sId=null;$('sheet').classList.remove('on');$('back2').classList.remove('on')}
 $('sX').onclick=()=>history.back();$('back2').onclick=()=>{if($('mod').classList.contains('on'))closeMod();else history.back()};
-const val=k=>$('r_'+k).classList.contains('unset')?null:+$('i_'+k).value;
+const val=k=>{const b=document.querySelector(`.nums[data-k="${k}"] button[aria-pressed=true]`);return b?+b.dataset.n:null};
 async function saveR(id,data){await api('rate/'+id,{method:'PUT',json:data});S.ratings[id]={...data,who:S.me,id};const f=BY[id];if(data.overall!=null||data.nw)S.progress[S.me]=F.filter(rated).length;paintProg()}
 $('sSave').onclick=async()=>{if(!sId)return;const f=BY[sId];
  if(val('overall')==null){$('r_overall').classList.add('need');$('r_overall').scrollIntoView({block:'center',behavior:'smooth'});toast('Поставь общую оценку');return}
  const d={title:f.t,year:f.y,genre:f.g,kz:f.kz,nw:false,emo:[...$('emo').children].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent),
   rewatch:([...$('rew').children].find(b=>b.getAttribute('aria-pressed')==='true')||{dataset:{}}).dataset.v||null,
-  actor:$('fA').value.trim().slice(0,80),actress:$('fS').value.trim().slice(0,80),comment:$('fC').value.trim().slice(0,3000)};
+  actor:pickVal('pA','fA'),actress:pickVal('pS','fS'),comment:$('fC').value.trim().slice(0,3000)};
  for(const [k] of SL)d[k]=val(k);
  const b=$('sSave');b.disabled=true;b.textContent='Сохраняю…';
  try{await saveR(f.id,d);history.back();SND.tada();toast(`«${f.t}» — ${d.overall}/10`);
@@ -719,7 +832,7 @@ function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
   $('impFile2').onchange=async()=>{const file=$('impFile2').files[0];if(!file)return;const say=t=>{const e=$('pImpS');if(e)e.textContent=t};
    try{say('Читаю файл…');const r=await doImport(file,t=>say(t),true);await loadState();refreshAll();paintProf();toast(`Перенесено: оценок ${r.ratings}, постеров ${r.posters}`)}catch(e){say('›');toast('Не получилось: '+e.message)}}}
 }
-function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(S.me,p);$('navAv').innerHTML=avIn(S.me,p);$('navAv').style.background=p.color||DEFC[S.me]}
+function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(S.me,p)}
 
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
