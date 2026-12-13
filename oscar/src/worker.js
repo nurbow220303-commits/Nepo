@@ -160,6 +160,14 @@ export class Store extends DurableObject {
         return json({ ok: true, token });
       }
 
+      // Аватарки видны на экране выбора профиля, ещё до входа.
+      if (parts[1] === 'avatar' && WHO.includes(id) && method === 'GET') {
+        const meta = await st.get('ameta:' + id);
+        const data = meta && await st.get('avatar:' + id);
+        if (!data) return new Response('Нет аватарки', { status: 404 });
+        return new Response(data, { headers: { 'content-type': meta.type, 'cache-control': 'public, max-age=31536000, immutable' } });
+      }
+
       // Всё ниже — только с токеном входа.
       const token = request.headers.get('x-token') || url.searchParams.get('t') || '';
       const sess = /^[0-9a-f]{48}$/.test(token) ? await st.get('sess:' + token) : null;
@@ -209,8 +217,23 @@ export class Store extends DurableObject {
           color: /^#[0-9a-f]{6}$/i.test(b.color || '') ? b.color : '#e5383b',
           hideImdb: !!b.hideImdb, sound: b.sound !== false,
         };
+        const old = (await st.get('profile:' + me)) || {};
+        if (old.av) p.av = old.av;
         await st.put('profile:' + me, p);
         return json({ ok: true, profile: p });
+      }
+
+      if (path === '/api/avatar' && method === 'PUT') {
+        const type = (request.headers.get('content-type') || '').split(';')[0];
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return json({ error: 'Нужен JPG, PNG или WEBP' }, 415);
+        const buf = await request.arrayBuffer();
+        if (!buf.byteLength || buf.byteLength > 900 * 1024) return json({ error: 'Файл слишком большой' }, 413);
+        await st.put('avatar:' + me, new Uint8Array(buf));
+        const v = Date.now().toString(36);
+        await st.put('ameta:' + me, { type, v });
+        const prof = { ...((await st.get('profile:' + me)) || {}), av: v };
+        await st.put('profile:' + me, prof);
+        return json({ ok: true, profile: prof });
       }
 
       if (path === '/api/pin' && method === 'POST') {

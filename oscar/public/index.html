@@ -26,7 +26,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;border-radius:99px;background:var(--chip);font-size:13px;font-weight:500;color:#d7dee2;white-space:nowrap}
 .chip b{color:var(--star);font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:16px;font-weight:700;background:var(--chip)}
-.btn.p{background:var(--acc);color:#fff}
+.btn.p{background:linear-gradient(180deg,#f1d27f,#c9a043);color:#1a1406}
+.btn.gl{background:rgba(255,255,255,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.gold{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:16px;font-weight:700;letter-spacing:.02em;color:#f3d585;background:rgba(212,175,55,.07);border:1px solid rgba(236,200,110,.55);animation:glow 3.4s ease-in-out infinite;transition:transform .15s}
+.gold::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.32),transparent);transform:skewX(-20deg);animation:shine 3.4s ease-in-out infinite;pointer-events:none}
+.gold:active{transform:scale(.97)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 rgba(236,200,110,0)}50%{box-shadow:0 0 26px -4px rgba(236,200,110,.5)}}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
 .btn.w{background:#fff;color:#111}
 .ico{width:22px;height:22px;flex:none}
 .poster{position:relative;aspect-ratio:2/3;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(165deg,var(--c1),var(--c2));isolation:isolate}
@@ -43,31 +49,45 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <body>
 
 <style>
-#lock{min-height:100svh;max-width:480px;margin:0 auto;padding:calc(28px + var(--sat)) 22px calc(24px + var(--sab));display:flex;flex-direction:column;gap:18px}
-.brand{text-align:center;margin-top:6vh}
-.brand h1{font-size:40px;font-weight:800;letter-spacing:-.01em}
-.brand h1 span{color:var(--star)}
-.brand p{color:var(--mut);margin:8px 0 0}
-.profiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:3vh}
-.prof{display:grid;justify-items:center;gap:10px;padding:22px 10px;border-radius:24px;background:var(--bg2);border:1px solid var(--line)}
-.av{display:grid;place-items:center;border-radius:50%;font-weight:800;color:#fff;flex:none}
-.prof .av{width:72px;height:72px;font-size:28px}
-.prof b{font-size:18px}.prof small{color:var(--mut);font-size:12px}
-.pad{display:grid;justify-items:center;gap:16px}
-.dots{display:flex;gap:16px;height:20px;align-items:center}
-.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--mut)}
-.dots i.f{background:var(--star);border-color:var(--star)}
-.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
-.keys button{height:76px;border-radius:50%;background:var(--bg2);font-size:26px;font-weight:600}
-.keys button:active{background:var(--card)}
-.lnk{color:var(--mut);font-size:14px;min-height:44px;text-decoration:underline}
-.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.imp{display:grid;gap:12px;padding:18px;border-radius:22px;background:var(--bg2);border:1px solid var(--line)}
+#lock{min-height:100svh;padding:calc(14px + var(--sat)) 18px calc(18px + var(--sab));display:flex;flex-direction:column;gap:12px}
+.whoq{text-align:center;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut);font-weight:600;padding:4px 0 0}
+.profiles{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.prof{--s:min(calc(100vw - 36px),calc((100svh - 150px)/2),520px);position:relative;width:var(--s);height:var(--s);border-radius:30px;overflow:hidden;isolation:isolate;text-align:left;background:linear-gradient(160deg,var(--c),#0d1114);box-shadow:0 30px 60px -24px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
+.prof:active{transform:scale(.98)}
+.prof img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.prof .big{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s)*.5);font-weight:800;color:rgba(255,255,255,.14);z-index:-2;line-height:1}
+.prof::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 45%,rgba(0,0,0,.75))}
+.prof .tag{position:absolute;top:16px;left:18px;font-size:11px;letter-spacing:.3em;font-weight:700;color:#f3d585}
+.prof .nm{position:absolute;left:20px;bottom:44px;font-size:clamp(34px,calc(var(--s)*.13),60px);font-weight:800;letter-spacing:.06em;line-height:1}
+.prof .sub{position:absolute;left:21px;bottom:18px;font-size:13px;color:rgba(255,255,255,.7)}
+.vs{font-size:13px;font-weight:800;font-style:italic;letter-spacing:.12em;color:#f3d585;display:flex;align-items:center;gap:10px}
+.vs::before,.vs::after{content:"";width:36px;height:1px;background:rgba(243,213,133,.4)}
+@media (min-aspect-ratio:1/1){.profiles{flex-direction:row}.prof{--s:min(calc((100vw - 140px)/2),calc(100svh - 130px),520px)}.vs{flex-direction:column}.vs::before,.vs::after{width:1px;height:36px}}
+#pad{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab));font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Montserrat,sans-serif;background:#0b0e10;overflow:hidden;isolation:isolate}
+#pad .pbg{position:absolute;inset:-60px;z-index:-1;background-size:cover;background-position:center;filter:blur(50px) brightness(.45) saturate(1.3)}
+#pad .pav{width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:24px}
+#pad .pav img{width:100%;height:100%;object-fit:cover}
+#padT{font-size:20px;font-weight:600;margin:14px 0 2px;letter-spacing:.04em}
+#padS{font-size:15px;color:rgba(255,255,255,.75);margin:0 0 22px;min-height:22px;text-align:center}
+.dots{display:flex;gap:22px;height:14px;align-items:center;margin-bottom:46px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;transition:background .12s}
+.dots i.f{background:#fff}
+.keys{display:grid;grid-template-columns:repeat(3,78px);gap:16px 26px}
+.keys button{width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.14);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);display:grid;place-content:center;line-height:1;transition:background .25s}
+.keys button:active{background:rgba(255,255,255,.42);transition:none}
+.keys b{font-size:36px;font-weight:400}
+.keys small{font-size:10px;letter-spacing:.2em;font-weight:600;margin-top:2px;min-height:12px}
+.keys .tx{background:none!important;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:17px}
+.shake{animation:sh .45s}@keyframes sh{15%,55%{transform:translateX(-14px)}35%,75%{transform:translateX(14px)}}
+.imp{display:grid;gap:12px;padding:18px;border-radius:22px;background:var(--bg2);border:1px solid var(--line);max-width:480px;width:100%;margin:auto}
 .imp p{margin:0;color:var(--mut);font-size:14px}
+.lnk{color:var(--mut);font-size:14px;min-height:44px;text-decoration:underline}
 .bar{height:6px;border-radius:9px;background:var(--chip);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--star);transition:width .3s}
+.av{display:grid;place-items:center;border-radius:50%;font-weight:800;color:#fff;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
 </style>
 <section id="lock">
-  <div class="brand"><h1>Наш <span>Оскар</span></h1><p id="lockSub">Кинопремия на двоих · 2026</p></div>
+  <div class="whoq" id="lockSub">Кто смотрит?</div>
   <div id="importBox" class="imp" hidden>
     <b>Первый запуск</b>
     <p>Перенеси PIN-коды, оценки и постеры из прошлой версии приложения: там во вкладке «Постеры» нажми «Перенести в новое приложение» и выбери сохранённый файл здесь.</p>
@@ -77,11 +97,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <button class="lnk" id="impSkip">Начать с нуля</button>
   </div>
   <div class="profiles" id="profiles"></div>
-  <div class="pad" id="pad" hidden>
-    <h2 id="padT" style="font-size:22px"></h2><p id="padS" style="margin:-8px 0 0;color:var(--mut);font-size:14px"></p>
+  <div id="pad" hidden>
+    <div class="pbg" id="padBg"></div>
+    <div class="pav" id="padAv"></div>
+    <div id="padT"></div><p id="padS"></p>
     <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
     <div class="keys" id="keys"></div>
-    <button class="lnk" id="padBack">Назад</button>
   </div>
 </section>
 
@@ -89,25 +110,22 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #app{max-width:560px;margin:0 auto;padding:calc(10px + var(--sat)) 0 calc(110px + var(--sab))}
 .hdr{display:flex;align-items:center;gap:12px;padding:8px 20px 4px}
 .hdr .av{width:38px;height:38px;font-size:16px}
-.hdr b{font-size:17px}.hdr small{display:block;color:var(--mut);font-size:12px;font-weight:500}
-.hdr .prog{margin-left:auto;text-align:right;font-size:12px;color:var(--mut)}
-.hdr .prog b{display:block;color:var(--ink);font-size:16px}
-.cats{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:14px 20px 6px}
-.cats::-webkit-scrollbar{display:none}
-.cats button{flex:none;font-size:15px;font-weight:600;color:var(--mut);white-space:nowrap;min-height:36px;position:relative}
-.cats button[aria-pressed=true]{color:var(--ink)}
-.cats button[aria-pressed=true]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:3px;background:var(--star)}
-.car{position:relative;height:min(118vw,520px);margin-top:10px;perspective:1200px;touch-action:pan-y;user-select:none;overflow:hidden}
-.car .it{position:absolute;left:50%;top:0;width:min(62vw,280px);margin-left:calc(min(62vw,280px)/-2);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;will-change:transform}
+.hdr b{font-size:17px;letter-spacing:.06em}
+.hdr .prog{margin-left:auto;font-size:15px;font-weight:700;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#app{position:relative;z-index:1}
+#bg div{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.25) brightness(.5);transform:scale(1.1);opacity:0;transition:opacity .7s ease}
+#bg div.on{opacity:1}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(26,33,37,.15),rgba(26,33,37,.35) 55%,var(--bg) 92%)}
+.car{position:relative;height:calc(min(62vw,280px)*1.5 + 26px);margin-top:14px;perspective:1200px;touch-action:pan-y;user-select:none;overflow:hidden}
+.car .it{position:absolute;left:50%;top:4px;width:min(62vw,280px);margin-left:calc(min(62vw,280px)/-2);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;will-change:transform}
 .car .it .poster{box-shadow:0 28px 60px -20px rgba(0,0,0,.7);border-radius:26px}
 .car.drag .it{transition:none}
 .info{text-align:center;padding:0 20px}
-.info .yr{color:var(--mut);font-size:13px;font-weight:600}
-.info h2{font-size:26px;margin:4px 0 12px;min-height:30px}
+.info h2{font-size:24px;margin:0 0 10px;min-height:28px}
 .info .chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;min-height:32px}
-.pgd{display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
-.pgd i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:.3s}.pgd i.on{width:22px;background:var(--ink)}
-.cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px 0}
+.info .chip{background:rgba(255,255,255,.1);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.cta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:18px 20px 0}
 .row{margin-top:26px}
 .row .rh{display:flex;align-items:baseline;justify-content:space-between;padding:0 20px 12px}
 .row h3{font-size:20px}.row .rh small{color:var(--mut);font-size:13px}
@@ -127,15 +145,14 @@ nav.nb button[aria-selected=true]{background:rgba(255,255,255,.1);color:#fff}
 .grid .poster{border-radius:14px}.grid .poster .pt{font-size:12px;padding:8px}
 .grid small{font-size:12px;color:var(--mut);line-height:1.25}
 </style>
+<div id="bg"><div></div><div></div></div>
 <section id="app" hidden>
-  <div class="hdr"><span class="av" id="hAv"></span><div><b id="hName"></b><small>Наш Оскар · 2026</small></div><div class="prog"><b id="hProg"></b>оценено</div></div>
+  <div class="hdr"><span class="av" id="hAv"></span><b id="hName"></b><div class="prog" id="hProg"></div></div>
 
   <div id="vHome" class="view">
-    <div class="cats" id="cats"></div>
     <div class="car" id="car"></div>
-    <div class="info"><div class="yr" id="iYr"></div><h2 id="iT"></h2><div class="chips" id="iC"></div></div>
-    <div class="pgd" id="pgd"></div>
-    <div class="cta"><button class="btn" id="cTr"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>Трейлер</button><button class="btn p" id="cRate">Оценить</button></div>
+    <div class="info"><h2 id="iT"></h2><div class="chips" id="iC"></div></div>
+    <div class="cta"><button class="btn gl" id="cAbout">Про фильм</button><button class="gold" id="cRate">Оценить</button></div>
     <div id="rows"></div>
   </div>
 
@@ -154,43 +171,37 @@ nav.nb button[aria-selected=true]{background:rgba(255,255,255,.1);color:#fff}
 <style>
 #det{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 #det.on{transform:none}
-.dh{position:relative;height:min(118vw,540px);overflow:hidden;border-radius:0 0 34px 34px}
-.dh .bgp{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(34px) saturate(1.3) brightness(.7);transform:scale(1.15)}
-.dh .bgp.gen{filter:brightness(.8)}
-.dh::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(26,33,37,.1),rgba(26,33,37,.15) 55%,var(--bg))}
-.dh .pw{position:absolute;z-index:1;left:50%;top:calc(64px + var(--sat));width:min(54vw,250px);transform:translateX(-50%)}
-.dh .pw .poster{box-shadow:0 30px 60px -18px rgba(0,0,0,.8)}
-.dh .back,.dh .lt{position:absolute;z-index:2;top:calc(14px + var(--sat));width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(10px)}
-.dh .back{left:16px}.dh .lt{right:16px}
-.dh .lt[aria-pressed=true]{color:var(--acc)}
-.play{position:absolute;z-index:3;left:50%;bottom:6px;transform:translateX(-50%);width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 0 8px var(--bg)}
-.play svg{width:28px;height:28px;margin-left:4px}
-.db{padding:18px 20px calc(40px + var(--sab))}
-.db .dd{color:var(--mut);font-size:13px;font-weight:600}
-.db h1{font-size:30px;margin:4px 0 14px}
-.db .chips{display:flex;flex-wrap:wrap;gap:8px}
-.rt{display:flex;align-items:center;gap:10px;margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
-.rt .st{font-size:22px;font-weight:800}.rt .st i{font-style:normal;color:var(--star)}.rt small{color:var(--mut);font-size:13px}
-.rt .my{margin-left:auto;text-align:right;font-size:12px;color:var(--mut)}.rt .my b{display:block;color:var(--ink);font-size:18px}
-.acts{display:grid;grid-template-columns:2fr 1fr;gap:10px}
-.sec{margin-top:26px}.sec>h3{font-size:19px;margin-bottom:12px}
+.dbar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:calc(6px + var(--sat)) 10px 6px;background:#000}
+.dbar button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.dbar .lt[aria-pressed=true]{color:#f3d585}
+.tv{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.tv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tv .tb{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(24px) brightness(.5)}
+.tv .tm{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:rgba(255,255,255,.8);font-size:14px;padding:20px}
+.tv .tm a{color:#f3d585;font-weight:600}
+.db{max-width:640px;margin:0 auto;padding:22px 20px calc(40px + var(--sab))}
+.hd{display:flex;gap:16px;align-items:flex-end}
+.hd .pw{width:112px;flex:none}
+.hd .pw .poster{border-radius:14px;box-shadow:0 18px 36px -14px rgba(0,0,0,.8)}.hd .pw .poster .pt{display:none}
+.hd h1{font-size:24px;margin:0 0 6px}
+.hd .mt{color:var(--mut);font-size:13px;line-height:1.45}
+.hd .im{margin-top:8px;font-weight:700;font-size:15px}.hd .im i{font-style:normal;color:var(--star)}.hd .im small{color:var(--mut);font-weight:500}
+.hd .im button{color:var(--mut);font-size:13px;font-weight:500;text-decoration:underline}
+.myr{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#f3d585;padding:4px 10px;border-radius:99px;background:rgba(212,175,55,.12)}
+.sec{margin-top:26px}.sec>h3{font-size:18px;margin-bottom:10px}
 .cast{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 20px}
 .cast::-webkit-scrollbar{display:none}
-.cast div{flex:none;width:92px;text-align:center;font-size:12px;line-height:1.25}
-.cast .av{width:92px;height:112px;border-radius:22px;font-size:26px;margin-bottom:8px}
+.cast div{flex:none;width:76px;text-align:center;font-size:12px;line-height:1.25}
+.cast .av{width:64px;height:64px;font-size:20px;margin:0 auto 8px}
 .plot{color:#d5dde1;font-size:15px;line-height:1.65;margin:0}
 .plot.en{color:var(--mut);font-size:14px}
 .lab{font-size:12px;color:var(--mut);margin-top:6px}
-details.fx{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+.dgo{display:flex;width:100%;margin-top:30px;min-height:56px;font-size:16px}
+details.fx{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 details.fx summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:36px}
 .fld{display:grid;gap:6px;margin-top:12px}.fld label{font-size:13px;color:var(--mut);font-weight:600}
-#pl{position:fixed;inset:0;z-index:70;background:#000;display:grid;place-items:center}
-#pl iframe{width:100%;height:100%;border:0}
-#pl .x{position:absolute;z-index:2;top:calc(12px + var(--sat));right:12px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);font-size:24px}
-#pl .yt{position:absolute;z-index:2;bottom:calc(14px + var(--sab));left:50%;transform:translateX(-50%);color:#ccc;font-size:13px}
 </style>
-<div id="det" role="dialog" aria-modal="true"></div>
-<div id="pl" hidden></div>
+<div id="det" role="dialog" aria-modal="true"><div class="dbar"><button id="dBack" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="lt" id="dLater" aria-label="Смотреть позже"></button></div><div class="tv" id="dTv"></div><div class="db" id="dBody"></div></div>
 
 <style>
 .stage{position:relative;width:min(80vw,320px,calc((100svh - 330px)*.6667));aspect-ratio:2/3;margin:16px auto 0}
@@ -237,9 +248,7 @@ input[type=range]{padding:0;border:0;background:none;height:38px;accent-color:va
 .pr{padding:6px 20px}
 .pcard{display:flex;align-items:center;gap:16px;padding:18px;border-radius:24px;background:var(--bg2)}
 .pcard .av{width:64px;height:64px;font-size:26px}
-.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent}
-.sw button[aria-pressed=true]{border-color:#fff}
+.pcard .av{border-radius:20px}
 .li{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 4px;border-bottom:1px solid var(--line);text-align:left;font-weight:600}
 .li small{margin-left:auto;color:var(--mut);font-weight:500;font-size:13px}
 .tg{margin-left:auto;width:50px;height:30px;border-radius:99px;background:var(--chip);position:relative;flex:none;transition:.2s}
@@ -267,7 +276,7 @@ input[type=range]{padding:0;border:0;background:none;height:38px;accent-color:va
 <script>
 {
 /* ================= ДАННЫЕ ================= */
-const NAMES={nepo:'Непо',dana:'Дана'},COLORS=['#e5383b','#f08c00','#f5c518','#2fbf7a','#1c7ed6','#7048e8','#d6336c','#0ca678'];
+const NAMES={nepo:'NEPO',dana:'DANA'},COLORS=['#e5383b','#f08c00','#f5c518','#2fbf7a','#1c7ed6','#7048e8','#d6336c','#0ca678'];
 const G={hor:['Хоррор и триллер',[['#2b070e','#8f1324'],['#120a16','#62173a'],['#1d0b09','#7d2c12']]],dra:['Драма',[['#1b1830','#5c4c82'],['#14202a','#45677d'],['#25161d','#7b4a5c']]],act:['Боевик',[['#141414','#c24519'],['#1a1210','#9b2f1b'],['#10161c','#b8571b']]],mel:['Мелодрама',[['#3b0e2f','#e05a7c'],['#2a1030','#b04a8a'],['#40141d','#d0636b']]],ani:['Мультфильм',[['#0e6e6a','#e0a52c'],['#2d4fb0','#36b3a0'],['#7a3fb3','#e06b8a']]],com:['Комедия',[['#b3361a','#ef8a1f'],['#a3164f','#ef6a2a'],['#4b2fa8','#d94a7a']]],sci:['Фантастика и приключения',[['#05121e','#1e5577'],['#0a0f24','#3a3f8f'],['#141008','#7a5a1e']]],sup:['Супергеройский',[['#150d30','#c2262f'],['#0b1530','#2a5cc4'],['#1a0d20','#7a24a8']]],ser:['Сериал / дорама',[['#0d1f19','#2f7a5d'],['#14142a','#5a4fa8'],['#1c1414','#8a4a3a']]]};
 // [№, название, год, жанр, Казахстан, актёры, скоро, оригинальное название, IMDb, сюжет]
 const BASE=[
@@ -375,6 +384,9 @@ const ls={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)};
 const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const avColor=n=>COLORS[hs(n)%COLORS.length];
+const DEFC={nepo:'#1c7ed6',dana:'#d6336c'};
+const pname=(w,p)=>String((p&&p.name)||NAMES[w]).toUpperCase();
+const avIn=(w,p)=>p&&p.av?`<img src="/api/avatar/${w}?v=${esc(p.av)}" alt="">`:esc(initials(pname(w,p)));
 
 let S={token:ls.get('osc_t'),me:null,ratings:{},progress:{},posters:{},notes:{},custom:[],profiles:{},later:[]},META=ls.get('osc_meta')||{};
 async function api(path,opt={}){
@@ -435,27 +447,30 @@ const hideImdb=()=>!!(S.profiles[S.me]||{}).hideImdb;
 
 /* ================= ВХОД ================= */
 let status=null,pinWho='',pinBuf='',pinFirst='',pinMode='';
-$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" aria-label="${k==='⌫'?'Стереть':k}">${k}</button>`:'<span></span>').join('');
-const dotsP=()=>[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
+const LET=['','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ'];
+$('keys').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" aria-label="${n}"><b>${n}</b><small>${LET[n-1]}</small></button>`).join('')+`<span></span><button data-k="0" aria-label="0"><b>0</b><small></small></button><button class="tx" data-k="x" id="kX">Отмена</button>`;
+const dotsP=()=>{[...$('dots').children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));$('kX').textContent=pinBuf.length?'Удалить':'Отмена'};
 async function boot(){
  try{status=await api('status',{noOut:1})}catch(e){$('lockSub').textContent='Нет связи с сервером. Обнови страницу.';return}
  if(S.token){try{await loadState();return enterApp()}catch(e){S.token=null;ls.del('osc_t')}}
  paintLock();
 }
 function paintLock(){
- $('lock').hidden=false;$('app').hidden=true;$('nav').hidden=true;
+ $('lock').hidden=false;$('app').hidden=true;$('nav').hidden=true;$('bg').hidden=true;
  const none=!status.pins.nepo&&!status.pins.dana&&!ls.get('osc_skipimp');
- $('importBox').hidden=!none;$('profiles').hidden=none;$('pad').hidden=true;
- $('profiles').innerHTML=['nepo','dana'].map(w=>{const p=status.profiles[w]||{},n=p.name||NAMES[w];return `<button class="prof" data-w="${w}"><span class="av" style="background:${esc(p.color||(w==='nepo'?'#1c7ed6':'#d6336c'))}">${esc(initials(n))}</span><b>${esc(n)}</b><small>${status.pins[w]?'Войти по PIN':'Придумать PIN'}</small></button>`}).join('');
+ $('importBox').hidden=!none;$('profiles').hidden=none;$('pad').hidden=true;$('lockSub').hidden=none;
+ const card=(w,n)=>{const p=status.profiles[w]||{};return `<button class="prof" data-w="${w}" style="--c:${esc(p.color||DEFC[w])}">${p.av?`<img src="/api/avatar/${w}?v=${esc(p.av)}" alt="">`:`<span class="big">${esc(pname(w,p)[0])}</span>`}<span class="tag">NOMINEE · 0${n}</span><span class="nm">${esc(pname(w,p))}</span><span class="sub">${status.pins[w]?'Войти по коду':'Придумать код'}</span></button>`};
+ $('profiles').innerHTML=card('dana',1)+'<span class="vs">VS</span>'+card('nepo',2);
 }
-$('profiles').addEventListener('click',e=>{const b=e.target.closest('.prof');if(!b)return;ac();SND.tick();pinWho=b.dataset.w;pinBuf='';pinFirst='';dotsP();pinMode=status.pins[pinWho]?'login':'new';
- $('padT').textContent=(status.profiles[pinWho]||{}).name||NAMES[pinWho];$('padS').textContent=pinMode==='login'?'Введи свой PIN':'Придумай PIN из 4 цифр';$('profiles').hidden=true;$('pad').hidden=false});
-$('padBack').onclick=()=>{$('pad').hidden=true;$('profiles').hidden=false};
+$('profiles').addEventListener('click',e=>{const b=e.target.closest('.prof');if(!b)return;ac();pinWho=b.dataset.w;pinBuf='';pinFirst='';dotsP();pinMode=status.pins[pinWho]?'login':'new';
+ const p=status.profiles[pinWho]||{};$('padT').textContent=pname(pinWho,p);$('padAv').innerHTML=avIn(pinWho,p);$('padAv').style.background=p.color||DEFC[pinWho];
+ $('padBg').style.background=p.av?`center/cover url('/api/avatar/${pinWho}?v=${p.av}')`:`linear-gradient(160deg,${p.color||DEFC[pinWho]},#0b0e10)`;
+ $('padS').textContent=pinMode==='login'?'Введите код-пароль':'Придумайте код из 4 цифр';$('pad').hidden=false});
 function badPin(m){$('padS').textContent=m;const d=$('dots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');pinBuf='';dotsP()}
-$('keys').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!pinMode)return;SND.tick();const k=b.dataset.k;if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;dotsP();if(pinBuf.length<4)return;
+$('keys').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!pinMode)return;const k=b.dataset.k;if(k==='x'){if(!pinBuf){$('pad').hidden=true;pinMode='';return}pinBuf=pinBuf.slice(0,-1)}else if(pinBuf.length<4)pinBuf+=k;dotsP();if(pinBuf.length<4)return;
  try{
-  if(pinMode==='new'&&!pinFirst){pinFirst=pinBuf;pinBuf='';dotsP();$('padS').textContent='Повтори PIN';return}
-  if(pinMode==='new'&&pinFirst!==pinBuf){pinFirst='';return badPin('Не совпало. Придумай заново')}
+  if(pinMode==='new'&&!pinFirst){pinFirst=pinBuf;pinBuf='';dotsP();$('padS').textContent='Повторите код';return}
+  if(pinMode==='new'&&pinFirst!==pinBuf){pinFirst='';return badPin('Коды не совпали. Придумайте заново')}
   const d=await api(pinMode==='new'?'setup':'login',{method:'POST',json:{who:pinWho,pin:pinBuf},noOut:1});
   S.token=d.token;ls.set('osc_t',d.token);await loadState();enterApp();
  }catch(err){badPin(err.message)}});
@@ -473,29 +488,27 @@ $('impFile').addEventListener('change',async()=>{const file=$('impFile').files[0
    const b64=String(data.posters[id]).split(',').pop(),bin=atob(b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
    try{await api('poster/'+id,{method:'PUT',body:new Blob([u],{type:'image/jpeg'}),headers:{'content-type':'image/jpeg'}})}catch(e){}}
   tx.textContent=`Готово: перенесено оценок ${d.ratings}, постеров ${ids.length}. Теперь войди по своему старому PIN.`;
-  S.token=null;SND.fanfare();status=await api('status',{noOut:1});setTimeout(paintLock,2200);
+  S.token=null;status=await api('status',{noOut:1});setTimeout(paintLock,2200);
  }catch(e){tx.textContent='Не получилось: '+e.message}});
 
 /* ================= ПРИЛОЖЕНИЕ ================= */
 async function loadState(){const d=await api('state');Object.assign(S,d);rebuild()}
 function enterApp(){
  $('lock').hidden=true;$('app').hidden=false;$('nav').hidden=false;
- const p=S.profiles[S.me]||{},n=p.name||NAMES[S.me];$('hName').textContent=n;$('hAv').textContent=initials(n);$('hAv').style.background=p.color||(S.me==='nepo'?'#1c7ed6':'#d6336c');
- paintProg();show('Home');F.forEach(f=>meta(f));
+ enterHdr();paintProg();show('Home');F.forEach(f=>meta(f));
 }
 function paintProg(){const nw=F.filter(f=>{const r=myR(f);return r&&r.nw}).length;$('hProg').textContent=`${F.filter(rated).length} / ${F.length-nw}`}
-function show(v){['Home','Rate','Later','Prof'].forEach(x=>{$('v'+x).hidden=x!==v});[...$('nav').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+function show(v){['Home','Rate','Later','Prof'].forEach(x=>{$('v'+x).hidden=x!==v});$('bg').hidden=v!=='Home';[...$('nav').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
  if(v==='Home')paintHome();if(v==='Rate')paintRate(true);if(v==='Later')paintLater();if(v==='Prof')paintProf();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SND.tick();show(b.dataset.v)}});
 
 /* ---------- главная: карусель ---------- */
-let cat='all',list=[],cur=null,idx=0;
-$('cats').innerHTML=CATS.map(([k,l])=>`<button data-c="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
-$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));SND.whoosh();idx=0;paintHome()});
-function catList(){return F.filter(f=>cat==='all'||(cat==='y26'&&f.y===2026&&f.g!=='ser')||(cat==='old'&&f.y<2026&&f.g!=='ser')||(cat==='kz'&&f.kz)||(cat==='ser'&&f.g==='ser')||(cat==='todo'&&!myR(f))||(cat==='later'&&S.later.includes(f.id)))}
-function paintHome(){list=catList();if(idx>=list.length)idx=0;renderCar();paintRows()}
+let list=[],cur=null,idx=0,bgOn=0,bgKey='';
+function paintHome(){list=F.slice();if(idx>=list.length)idx=0;renderCar();paintRows()}
+function setBg(f){const u=pUrl(f),p=G[f.g][1][hs(f.t)%3],key=u||p.join();if(key===bgKey)return;bgKey=key;
+ const L=$('bg').children;bgOn^=1;const el=L[bgOn];el.style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;el.classList.add('on');L[bgOn^1].classList.remove('on')}
 function renderCar(){const c=$('car');
- if(!list.length){c.innerHTML='<p class="empty" style="text-align:center;padding-top:40%">Здесь пока пусто</p>';$('iT').textContent='';$('iYr').textContent='';$('iC').innerHTML='';$('pgd').innerHTML='';cur=null;return}
+ if(!list.length){c.innerHTML='';$('iT').textContent='';$('iC').innerHTML='';cur=null;return}
  c.innerHTML=list.map((f,i)=>`<div class="it" data-i="${i}">${Math.abs(i-idx)<=3?poster(f):''}</div>`).join('');place(0);paintInfo()}
 function place(dx){const w=Math.min(innerWidth*.62,280),items=$('car').children;
  for(const el of items){const i=+el.dataset.i,d=i-idx+dx/w,a=Math.abs(d);
@@ -504,13 +517,12 @@ function place(dx){const w=Math.min(innerWidth*.62,280),items=$('car').children;
   el.style.pointerEvents='';el.style.opacity=a>2.6?0:1;el.style.zIndex=100-Math.round(a*10);
   el.style.transform=`translateX(${d*58}%) translateY(${a*6}%) scale(${1-Math.min(a,2)*.16}) rotateY(${-d*16}deg)`;el.style.filter=a>.5?`brightness(${1-Math.min(a,2)*.25})`:''}}
 function paintInfo(){cur=list[idx]?list[idx].id:null;if(!cur)return;const f=BY[cur],m=meta(f)||{};
- $('iYr').textContent=f.y;$('iT').textContent=f.t;
- const r=myR(f),ch=[`<span class="chip">${esc((m.genres&&m.genres[0])||G[f.g][0])}</span>`];
+ $('iT').textContent=f.t;setBg(f);
+ const ch=[`<span class="chip">${esc((m.genres&&m.genres[0])||G[f.g][0])}</span>`];
  if(m.runtime)ch.push(`<span class="chip">${esc(m.runtime)}</span>`);
  if(m.rating&&!hideImdb())ch.push(`<span class="chip"><b>★</b>${esc(m.rating)}</span>`);
- if(r&&!r.nw&&r.overall!=null)ch.push(`<span class="chip" style="background:rgba(245,197,24,.16)">Моя ${esc(r.overall)}/10</span>`);
  $('iC').innerHTML=ch.join('');
- const n=Math.min(list.length,7),st=Math.max(0,Math.min(idx-3,list.length-n));$('pgd').innerHTML=Array.from({length:n},(_,k)=>`<i class="${st+k===idx?'on':''}"></i>`).join('');
+ $('cAbout').textContent=f.type==='series'?'Про сериал':'Про фильм';
  $('cRate').textContent=rated(f)?'Изменить оценку':'Оценить';
  [idx+1,idx+2,idx-1].forEach(i=>list[i]&&meta(list[i]));
 }
@@ -523,56 +535,49 @@ function paintInfo(){cur=list[idx]?list[idx].id:null;if(!cur)return;const f=BY[c
  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',()=>{on=false;c.classList.remove('drag');place(0)});
  document.addEventListener('keydown',e=>{if($('vHome').hidden||detId||$('sheet').classList.contains('on'))return;if(e.key==='ArrowRight'&&idx<list.length-1){idx++;SND.whoosh();place(0);paintInfo()}if(e.key==='ArrowLeft'&&idx>0){idx--;SND.whoosh();place(0);paintInfo()}});
 })();
-$('cTr').onclick=()=>{if(cur)trailer(BY[cur])};$('cRate').onclick=()=>{if(cur)openSheet(cur)};
+$('cAbout').onclick=()=>{if(cur)openDet(cur)};$('cRate').onclick=()=>{if(cur)openSheet(cur)};
 function strip(title,sub,arr,score){if(!arr.length)return '';return `<div class="row"><div class="rh"><h3>${title}</h3><small>${sub}</small></div><div class="strip">${arr.slice(0,30).map(f=>{const r=myR(f);return `<button data-id="${f.id}" aria-label="${esc(f.t)}"><div style="position:relative">${poster(f)}${score&&r&&r.overall!=null?`<span class="sc">${esc(r.overall)}</span>`:''}</div><small>${esc(f.t)}</small></button>`}).join('')}</div></div>`}
-function paintRows(){const todo=F.filter(f=>!myR(f)),later=F.filter(f=>S.later.includes(f.id)),mine=F.filter(rated).sort((a,b)=>(myR(b).overall-myR(a).overall)),kz=F.filter(f=>f.kz);
- $('rows').innerHTML=strip('Для вас','ещё не оценены · '+todo.length,todo)+strip('Смотреть позже',later.length+'',later)+strip('Мои оценки','лучшие сверху',mine,1)+strip('Казахстанское кино',kz.length+'',kz,1)}
+function paintRows(){const todo=F.filter(f=>!myR(f)),mine=F.filter(rated).sort((a,b)=>(myR(b).overall-myR(a).overall)),kz=F.filter(f=>f.kz);
+ $('rows').innerHTML=strip('Не оценены',todo.length+'',todo)+strip('Казахстанское кино',kz.length+'',kz,1)+strip('Мои оценки','лучшие сверху',mine,1)}
 $('rows').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){SND.tick();openDet(b.dataset.id)}});
 
 /* ---------- карточка фильма ---------- */
-let detId=null;
-function openDet(id){detId=id;meta(BY[id]);paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
-function closeDet(){if(!detId)return;detId=null;$('det').classList.remove('on')}
-window.addEventListener('popstate',()=>{if($('pl').hidden===false){closePl();return}if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
-function paintDetail(){const f=BY[detId];if(!f)return;const m=meta(f)||{},n=note(f),r=myR(f),u=pUrl(f),p=G[f.g][1][hs(f.t)%3],lat=S.later.includes(f.id);
- const cast=f.cast.length?f.cast:(m.cast||[]),plotRu=n.plotRu||f.plot,genres=(m.genres&&m.genres.length?m.genres:[G[f.g][0]]);
- const chips=[m.runtime,...genres,f.type==='series'?'Сериал':'Фильм',f.kz?'Казахстан':'',f.soon?'Скоро в кино':''].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join('');
- const rating=m.rating?(hideImdb()?`<button class="st" id="dShow" style="font-size:15px;color:var(--mut)">★ Рейтинг скрыт · показать</button>`:`<span class="st"><i>★</i> ${esc(m.rating)}<small>/10</small></span><small>IMDb</small>`):`<small>${m.found===false?'Рейтинга IMDb нет':'Загружаю рейтинг…'}</small>`;
- $('det').innerHTML=`<div class="dh"><div class="bgp${u?'':' gen'}" style="${u?`background-image:url('${u}')`:`background:linear-gradient(165deg,${p[0]},${p[1]})`}"></div>
-  <button class="back" id="dBack" aria-label="Назад"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button class="lt" id="dLater" aria-pressed="${lat}" aria-label="Смотреть позже"><svg class="ico" viewBox="0 0 24 24" fill="${lat?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg></button>
-  <div class="pw">${poster(f)}</div>
-  <button class="play" id="dPlay" aria-label="Смотреть трейлер"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg></button></div>
- <div class="db"><div class="dd">${esc(m.year||f.y)}${m.director&&m.director.length?' · реж. '+esc(m.director.join(', ')):''}</div><h1>${esc(f.t)}</h1>
-  <div class="chips">${chips}</div>
-  <div class="rt">${rating}<div class="my">Моя оценка<b>${r&&!r.nw&&r.overall!=null?esc(r.overall)+'/10':'—'}</b></div></div>
-  <div class="acts"><button class="btn p" id="dRate">${rated(f)?'Изменить оценку':'Оценить'}</button><button class="btn" id="dTr"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>Трейлер</button></div>
+let detId=null,tvId=null;
+function openDet(id){detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
+function closeDet(){if(!detId)return;detId=null;$('det').classList.remove('on');setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null}},460)}
+window.addEventListener('popstate',()=>{if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
+$('dBack').onclick=()=>history.back();
+$('dLater').onclick=()=>{if(detId)toggleLater(detId)};
+function paintTv(){const f=BY[detId];if(!f)return;const m=meta(f),n=note(f),id=n.trailer||(m&&m.trailer)||'';
+ if(id===tvId)return;
+ if(!id&&!m){if(tvId===undefined){tvId='';$('dTv').innerHTML=tvBack(f)+'<div class="tm">Ищу трейлер…</div>'}return}
+ tvId=id;
+ $('dTv').innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="Трейлер: ${esc(f.t)}"></iframe>`
+  :tvBack(f)+`<div class="tm"><div>Трейлер не нашёлся<br><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.t+' '+f.y+' трейлер')}" target="_blank" rel="noopener">Найти на YouTube ↗</a></div></div>`}
+function tvBack(f){const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];return `<div class="tb" style="background:${u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`}"></div>`}
+function paintDetail(){const f=BY[detId];if(!f)return;paintTv();const m=meta(f)||{},n=note(f),r=myR(f),lat=S.later.includes(f.id);
+ $('dLater').setAttribute('aria-pressed',lat);$('dLater').innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="${lat?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
+ const cast=f.cast.length?f.cast:(m.cast||[]),plotRu=n.plotRu||f.plot,genre=(m.genres&&m.genres.length?m.genres.slice(0,2).join(', '):G[f.g][0]);
+ const mt=[m.year||f.y,genre,m.runtime,f.type==='series'?'Сериал':''].filter(Boolean).map(esc).join(' · ');
+ const im=m.rating?(hideImdb()?`<div class="im"><button id="dShow">Показать рейтинг IMDb</button></div>`:`<div class="im"><i>★</i> ${esc(m.rating)} <small>IMDb</small></div>`):'';
+ $('dBody').innerHTML=`<div class="hd"><div class="pw">${poster(f)}</div><div><h1>${esc(f.t)}</h1><div class="mt">${mt}${m.director&&m.director.length?'<br>Режиссёр: '+esc(m.director.join(', ')):''}</div>${im}${r&&!r.nw&&r.overall!=null?`<span class="myr">Моя оценка ${esc(r.overall)}/10</span>`:''}</div></div>
+  <div class="sec"><h3>${f.type==='series'?'О сериале':'О фильме'}</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:m.plot?`<p class="plot en">${esc(m.plot)}</p><div class="lab">Описание из IMDb на английском — своё можно написать ниже.</div>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
   ${cast.length?`<div class="sec"><h3>В ролях</h3><div class="cast">${cast.map(c=>`<div><span class="av" style="background:${avColor(c)}">${esc(initials(c))}</span>${esc(c)}</div>`).join('')}</div></div>`:''}
-  <div class="sec"><h3>Сюжет</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:m.plot?`<p class="plot en">${esc(m.plot)}</p><div class="lab">Описание из IMDb на английском — можно написать своё ниже.</div>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
-  <details class="fx"><summary>Наше описание, ссылка IMDb, свой трейлер</summary>
+  <button class="gold dgo" id="dRate">${rated(f)?'Изменить оценку':'Оценить'}</button>
+  <details class="fx"><summary>Своё описание, ссылка IMDb, другой трейлер</summary>
    <div class="fld"><label for="nP">Наше описание</label><textarea id="nP" rows="4" placeholder="Своими словами, без спойлеров">${esc(n.plotRu||'')}</textarea></div>
    <div class="fld"><label for="nI">Ссылка IMDb (если рейтинг не тот или не нашёлся)</label><input id="nI" placeholder="https://www.imdb.com/title/tt…" value="${esc(n.imdb||'')}"></div>
    <div class="fld"><label for="nT">Ссылка на трейлер YouTube (если нашёлся не тот)</label><input id="nT" placeholder="https://youtu.be/…" value="${esc(n.trailer?'https://youtu.be/'+n.trailer:'')}"></div>
    <button class="btn w" id="nSave" style="width:100%;margin-top:14px">Сохранить</button>
    ${m.imdb?`<p style="margin:14px 0 0"><a href="https://www.imdb.com/title/${esc(m.imdb)}/" target="_blank" rel="noopener" style="color:var(--star)">Открыть на IMDb ↗</a></p>`:''}
    ${f.custom?`<button class="lnk" id="nDel" style="margin-top:8px">Удалить этот фильм</button>`:''}
-  </details></div>`;
- $('dBack').onclick=()=>history.back();$('dPlay').onclick=$('dTr').onclick=()=>trailer(f);$('dRate').onclick=()=>openSheet(f.id);
- $('dLater').onclick=()=>toggleLater(f.id);if($('dShow'))$('dShow').onclick=()=>{$('dShow').outerHTML=`<span class="st"><i>★</i> ${esc(m.rating)}<small>/10</small></span><small>IMDb</small>`};
- $('nSave').onclick=async()=>{try{const d=await api('note/'+f.id,{method:'PUT',json:{plotRu:$('nP').value,imdb:$('nI').value,trailer:$('nT').value}});S.notes[f.id]=d.note;if('imdb' in d.note){delete META[f.id];ls.set('osc_meta',META)}SND.tada();toast('Сохранено');meta(f);paintDetail()}catch(e){toast(e.message)}};
+  </details>`;
+ $('dRate').onclick=()=>openSheet(f.id);
+ if($('dShow'))$('dShow').onclick=()=>{$('dShow').parentNode.innerHTML=`<i>★</i> ${esc(m.rating)} <small>IMDb</small>`};
+ $('nSave').onclick=async()=>{try{const d=await api('note/'+f.id,{method:'PUT',json:{plotRu:$('nP').value,imdb:$('nI').value,trailer:$('nT').value}});S.notes[f.id]=d.note;delete META[f.id];ls.set('osc_meta',META);SND.tada();toast('Сохранено');meta(f);paintDetail()}catch(e){toast(e.message)}};
  if($('nDel'))$('nDel').onclick=()=>confirmBox(`Удалить «${f.t}»?`,'Фильм пропадёт у вас обоих вместе с постером.',async()=>{await api('film/'+f.id,{method:'DELETE'});S.custom=S.custom.filter(c=>c.id!==f.id);rebuild();history.back();refreshAll();toast('Удалено')});
 }
 async function toggleLater(id){const on=S.later.includes(id);try{const d=await api('later/'+id,{method:on?'DELETE':'PUT'});S.later=d.later;SND.tick();toast(on?'Убрано из «Смотреть позже»':'Добавлено в «Смотреть позже»');if(detId)paintDetail();refreshAll()}catch(e){toast(e.message)}}
-
-/* ---------- трейлер ---------- */
-function trailer(f){const m=meta(f)||{},n=note(f),id=n.trailer||m.trailer;
- if(!id){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(f.t+' '+f.y+' трейлер'),'_blank','noopener');return}
- SND.boom();const pl=$('pl');pl.hidden=false;
- pl.innerHTML=`<button class="x" id="plX" aria-label="Закрыть">×</button><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen title="Трейлер: ${esc(f.t)}"></iframe><a class="yt" href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener">Открыть на YouTube</a>`;
- $('plX').onclick=()=>history.back();history.pushState({p:1},'');
- try{const el=pl;(el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el);screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
-}
-function closePl(){const pl=$('pl');pl.innerHTML='';pl.hidden=true;try{document.fullscreenElement&&document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}}
 
 /* ---------- колода «Оценивать» ---------- */
 let skipped=[],rendered='',drag=false;
@@ -636,29 +641,30 @@ function paintLater(){const l=F.filter(f=>S.later.includes(f.id));
 $('vLater').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
 
 /* ---------- профиль ---------- */
-function paintProf(){const p=S.profiles[S.me]||{},n=p.name||NAMES[S.me],o=S.me==='nepo'?'dana':'nepo',on=(S.profiles[o]||{}).name||NAMES[o];
+function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
  const nP=Object.keys(S.posters).length;
  $('vProf').innerHTML=`<div class="pr"><h2 class="vt" style="padding-inline:0">Профиль</h2>
- <div class="pcard"><span class="av" style="background:${esc(p.color||'#1c7ed6')}">${esc(initials(n))}</span><div><b style="font-size:20px">${esc(n)}</b><div style="color:var(--mut);font-size:13px">Оценено ${F.filter(rated).length} · ${esc(on)}: ${S.progress[o]||0}</div></div></div>
- <div class="fld"><label for="pN">Имя</label><input id="pN" value="${esc(n)}" maxlength="30"></div>
- <div class="sw" id="pSw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Цвет" aria-pressed="${c===(p.color||'')}"></button>`).join('')}</div>
+ <div class="pcard"><span class="av" style="width:84px;height:84px;font-size:30px;background:${esc(p.color||DEFC[S.me])}">${avIn(S.me,p)}</span><div><b style="font-size:22px;letter-spacing:.06em">${esc(pname(S.me,p))}</b><div style="color:var(--mut);font-size:13px">Оценено ${F.filter(rated).length} · ${esc(pname(o,S.profiles[o]))}: ${S.progress[o]||0}</div><label class="btn gl" for="avFile" style="min-height:40px;margin-top:10px;font-size:14px">Сменить фото</label></div></div>
+ <input type="file" id="avFile" accept="image/*" hidden>
+ <div class="fld"><label for="pN">Имя</label><input id="pN" value="${esc(pname(S.me,p))}" maxlength="30" style="text-transform:uppercase"></div>
  <div style="margin-top:14px">
   <button class="li" id="tImdb">Скрыть рейтинги IMDb<span class="tg${p.hideImdb?' on':''}"></span></button>
   <button class="li" id="tSnd">Кинозвуки<span class="tg${p.sound!==false?' on':''}"></span></button>
   <button class="li" id="pAdd">Добавить фильм<small>＋</small></button>
   ${S.me==='nepo'?`<button class="li" id="pPost">Постеры<small>${nP} из ${F.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button>`:''}
-  <button class="li" id="pPin">Сменить PIN<small>›</small></button>
+  <button class="li" id="pPin">Сменить код<small>›</small></button>
   <button class="li" id="pOut" style="color:#ff6b6b">Выйти</button>
  </div><div id="pGrid"></div></div>`;
- const save=async patch=>{const np={...(S.profiles[S.me]||{}),name:$('pN').value.trim()||NAMES[S.me],...patch};try{const d=await api('profile',{method:'PUT',json:np});S.profiles[S.me]=d.profile;enterHdr();paintProf()}catch(e){toast(e.message)}};
+ const save=async patch=>{const np={...(S.profiles[S.me]||{}),name:$('pN').value.trim().toUpperCase()||NAMES[S.me],...patch};try{const d=await api('profile',{method:'PUT',json:np});S.profiles[S.me]=d.profile;enterHdr();paintProf()}catch(e){toast(e.message)}};
  $('pN').onchange=()=>save({});
- $('pSw').onclick=e=>{const b=e.target.closest('button');if(b){SND.tick();save({color:b.dataset.c})}};
  $('tImdb').onclick=()=>{SND.tick();save({hideImdb:!p.hideImdb})};$('tSnd').onclick=()=>save({sound:p.sound===false});
+ $('avFile').onchange=async()=>{const file=$('avFile').files[0];if(!file)return;try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u),sz=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=640;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.naturalWidth-sz)/2,(im.naturalHeight-sz)/2,sz,sz,0,0,640,640);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}finally{URL.revokeObjectURL(u)}
+  const d=await api('avatar',{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.profiles[S.me]=d.profile;enterHdr();paintProf();toast('Фото обновлено')}catch(e){toast(e.message||'Не получилось')}};
  $('pAdd').onclick=addFilm;$('pPin').onclick=changePin;$('pOut').onclick=()=>logout();
  if($('pExp'))$('pExp').onclick=async()=>{try{const d=await api('export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='oscar-ocenki.json';document.body.appendChild(a);a.click();a.remove();toast('Файл сохранён — отправь его Claude')}catch(e){toast(e.message)}};
  if($('pPost'))$('pPost').onclick=paintPosters;
 }
-function enterHdr(){const p=S.profiles[S.me]||{},n=p.name||NAMES[S.me];$('hName').textContent=n;$('hAv').textContent=initials(n);$('hAv').style.background=p.color||'#1c7ed6'}
+function enterHdr(){const p=S.profiles[S.me]||{};$('hName').textContent=pname(S.me,p);$('hAv').innerHTML=avIn(S.me,p);$('hAv').style.background=p.color||DEFC[S.me]}
 
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
@@ -695,12 +701,12 @@ function addFilm(){openMod(`<h2>Добавить фильм</h2>
  <div class="row2"><button class="btn" id="aN">Отмена</button><button class="btn p" id="aY2">Добавить</button></div>`);
  let kz=0;$('aK').onclick=()=>{kz=!kz;$('aK').lastChild.classList.toggle('on',kz)};$('aN').onclick=closeMod;
  $('aY2').onclick=async()=>{try{const d=await api('film',{method:'POST',json:{t:$('aT').value,en:$('aE').value,y:$('aY').value,g:$('aG').value,kz,imdb:$('aI').value}});S.custom.push(d.film);const st=await api('state');Object.assign(S,st);rebuild();closeMod();SND.tada();toast('Фильм добавлен');refreshAll();openDet(d.film.id)}catch(e){toast(e.message)}}}
-function changePin(){openMod(`<h2>Сменить PIN</h2><div class="fld"><label for="cO">Старый PIN</label><input id="cO" inputmode="numeric" type="password" maxlength="8"></div><div class="fld"><label for="cN">Новый PIN (4–8 цифр)</label><input id="cN" inputmode="numeric" type="password" maxlength="8"></div><div class="row2"><button class="btn" id="cX">Отмена</button><button class="btn p" id="cY">Сохранить</button></div>`);
- $('cX').onclick=closeMod;$('cY').onclick=async()=>{try{await api('pin',{method:'POST',json:{old:$('cO').value,pin:$('cN').value},noOut:1});closeMod();toast('PIN изменён')}catch(e){toast(e.message)}}}
+function changePin(){openMod(`<h2>Сменить код</h2><div class="fld"><label for="cO">Старый PIN</label><input id="cO" inputmode="numeric" type="password" maxlength="8"></div><div class="fld"><label for="cN">Новый PIN (4–8 цифр)</label><input id="cN" inputmode="numeric" type="password" maxlength="8"></div><div class="row2"><button class="btn" id="cX">Отмена</button><button class="btn p" id="cY">Сохранить</button></div>`);
+ $('cX').onclick=closeMod;$('cY').onclick=async()=>{try{await api('pin',{method:'POST',json:{old:$('cO').value,pin:$('cN').value},noOut:1});closeMod();toast('Код изменён')}catch(e){toast(e.message)}}}
 
-function refreshAll(){paintProg();if(!$('vHome').hidden){list=catList();if(idx>=list.length)idx=Math.max(0,list.length-1);renderCar();paintRows()}if(!$('vRate').hidden)paintRate(true);if(!$('vLater').hidden)paintLater();if(detId)paintDetail()}
-function closeAll(){closeSheet();closeMod();closeDet();closePl()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(detId||$('sheet').classList.contains('on')||!$('pl').hidden))history.back()});
+function refreshAll(){paintProg();if(!$('vHome').hidden){list=F.slice();if(idx>=list.length)idx=Math.max(0,list.length-1);renderCar();paintRows()}if(!$('vRate').hidden)paintRate(true);if(!$('vLater').hidden)paintLater();if(detId)paintDetail()}
+function closeAll(){closeSheet();closeMod();closeDet()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(detId||$('sheet').classList.contains('on')))history.back()});
 boot();
 }
 </script>
