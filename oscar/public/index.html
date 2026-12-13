@@ -282,66 +282,60 @@ input.other{margin-top:8px;min-height:44px;font-size:15px;background:transparent
 .rvS .pad{padding:0 18px}
 .rvH{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:50px;font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.005em;color:var(--cream);margin:0}
 .rvSub{margin:10px 0 0;color:rgba(239,229,207,.6);font-size:14px;line-height:1.4;max-width:30ch}
-/* плёнка */
-.stw{position:relative;overflow:hidden}
-.strip{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+/* цифры-свайп */
+.stw{position:relative}
+.strip{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .strip::-webkit-scrollbar{display:none}
-.frs{display:flex;width:max-content;padding:0 calc(50vw - var(--fw)/2)}
+.frs{display:flex;align-items:center;width:max-content;padding:0 calc(50vw - var(--fw)/2)}
 @media (min-width:640px){.frs{padding:0 calc(320px - var(--fw)/2)}}
-.fc{flex:none;width:var(--fw);height:var(--fh);scroll-snap-align:center;position:relative;cursor:pointer;
- background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14'%3E%3Crect x='5' y='3' width='10' height='8' rx='2' fill='%23120c09'/%3E%3C/svg%3E") repeat-x 0 0/var(--hp) var(--hh),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14'%3E%3Crect x='5' y='3' width='10' height='8' rx='2' fill='%23120c09'/%3E%3C/svg%3E") repeat-x 0 100%/var(--hp) var(--hh),linear-gradient(180deg,var(--base),var(--base2))}
-.fc .win{position:absolute;left:5px;right:5px;top:var(--hh);bottom:var(--hh);border-radius:3px;background:rgba(14,9,6,.62);display:grid;place-items:center;overflow:hidden}
-.fc .win b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:900;font-size:var(--fs);line-height:1;color:rgba(239,229,207,.32);transition:color .2s}
-.fc .ec{position:absolute;left:8px;top:calc(var(--hh) + 4px);font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:11px;font-weight:700;color:var(--edge);opacity:.75}
-.fc.on .win{background:rgba(14,9,6,.28)}
-.fc.on .win b{color:var(--cream);text-shadow:0 0 24px rgba(255,214,160,.45)}
-.gate{position:absolute;top:0;bottom:0;left:50%;width:var(--fw);transform:translateX(-50%);pointer-events:none;box-shadow:0 0 0 100vmax rgba(10,6,4,.42),inset 0 0 34px rgba(255,190,120,.22);border-left:1px solid rgba(255,214,160,.35);border-right:1px solid rgba(255,214,160,.35)}
-.stw.unset .gate{box-shadow:0 0 0 100vmax rgba(10,6,4,.5);border-color:rgba(239,229,207,.15)}
-.stw.unset .fc.on .win b{color:rgba(239,229,207,.4);text-shadow:none}
-.stw.big{--fw:150px;--fh:236px;--fs:190px;--hh:22px;--hp:37.5px;margin-top:26px}
-.stw.sm{--fw:66px;--fh:96px;--fs:56px;--hh:14px;--hp:16.5px}
+.fc{flex:none;width:var(--fw);height:var(--fh);scroll-snap-align:center;display:grid;place-items:center;cursor:pointer}
+.fc b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:900;font-size:var(--fs);line-height:1;color:var(--cream);opacity:.2;will-change:transform,opacity}
+.fc.on b{text-shadow:0 0 30px rgba(255,226,180,.35)}
+.stw.unset .fc b{color:rgba(239,229,207,.7)}
+.stw.unset .fc.on b{text-shadow:none}
+.stw.big{--fw:128px;--fh:230px;--fs:210px;margin-top:22px}
+.stw.sm{--fw:58px;--fh:70px;--fs:56px}
 .stw.need{animation:shk .45s}
 @keyframes shk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-.capt{margin:14px 18px 0;color:rgba(239,229,207,.55);font-size:13px;text-align:center}
-.dRow{margin-top:18px}
-.dRow .lb{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 8px}
+.capt{margin:6px 18px 0;color:rgba(239,229,207,.6);font-size:14px;text-align:center}
+.dRow{margin-top:16px}
+.dRow .lb{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 2px}
 .dRow .lb span{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:26px;font-weight:800;text-transform:uppercase;color:var(--cream);line-height:1}
 .dRow output{font-family:Caveat,cursive;font-size:30px;font-weight:700;color:var(--grease);line-height:1}
-/* контактный лист */
-.cs{margin:22px 18px 0;padding:14px 26px;border-radius:4px;position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20'%3E%3Crect x='3' y='5' width='8' height='10' rx='2' fill='%23120c09'/%3E%3C/svg%3E") repeat-y 4px 0/14px 20px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20'%3E%3Crect x='3' y='5' width='8' height='10' rx='2' fill='%23120c09'/%3E%3C/svg%3E") repeat-y calc(100% - 4px) 0/14px 20px,linear-gradient(160deg,var(--base),var(--base2))}
-.cg{display:grid;gap:8px}
-.cg.c3{grid-template-columns:repeat(3,1fr)}.cg.c2{grid-template-columns:repeat(2,1fr)}.cg.c4{grid-template-columns:repeat(4,1fr)}
-.cf{position:relative;border-radius:3px;background:rgba(14,9,6,.66);color:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px 6px;transition:background .25s}
-.cf .no{position:absolute;left:5px;top:3px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:10px;font-weight:700;color:var(--edge);opacity:.8}
-.cf[aria-pressed=true]{background:rgba(14,9,6,.3)}
-.gp{position:absolute;inset:-6px -8px;width:calc(100% + 16px);height:calc(100% + 12px);pointer-events:none;overflow:visible}
-.gp path{fill:none;stroke:var(--grease);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.92;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
-[aria-pressed=true]>.gp path{transition:stroke-dashoffset .5s cubic-bezier(.4,0,.2,1);stroke-dashoffset:0}
-.ef{aspect-ratio:1}
-.ef .em{font-size:32px;line-height:1;display:block}
-.ef .nm{font-size:11.5px;font-weight:600;line-height:1.2;color:rgba(239,229,207,.85)}
-.ef .lv{position:absolute;right:6px;top:0;font-family:Caveat,cursive;font-size:26px;font-weight:700;color:var(--grease);line-height:1}
+/* эмоции — прозрачные плитки */
+.eg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 18px 0}
+.ef{position:relative;aspect-ratio:1;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px 6px;color:var(--cream);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);transition:background .25s,border-color .25s}
+.ef .em{font-size:34px;line-height:1;display:block}
+.ef .nm{font-size:11.5px;font-weight:600;line-height:1.2;color:rgba(239,229,207,.8)}
+.ef .lv{position:absolute;right:10px;top:6px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:24px;font-weight:900;line-height:1;color:var(--cream)}
+.ef[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.55)}
+.ef[aria-pressed=true] .nm{color:#fff}
 .ef.boom .em{animation:emj .8s cubic-bezier(.3,1.6,.4,1)}
 @keyframes emj{0%{transform:scale(1)}30%{transform:scale(1.5) rotate(-14deg)}55%{transform:scale(.9) rotate(10deg)}78%{transform:scale(1.08) rotate(-4deg)}100%{transform:none}}
-.af{aspect-ratio:4/3;align-items:flex-start;justify-content:flex-end;text-align:left;padding:12px}
-.af b{font-size:15px;font-weight:800;line-height:1.15}
-.af small{font-size:12px;color:rgba(239,229,207,.6);line-height:1.2}
-.rf{min-height:58px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
-.sec4{margin-top:24px}
-.sec4>h3{padding:0 18px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:26px;font-weight:800;text-transform:uppercase;color:var(--cream);line-height:1}
-.sec4 .cs{margin-top:10px}
-.tape{display:inline-block;margin:12px 18px 0;padding:7px 16px 6px;background:#e8dcc0;color:#2a1d12;font-family:Caveat,cursive;font-size:21px;font-weight:700;transform:rotate(-2deg);clip-path:polygon(0 8%,4% 0,9% 6%,15% 1%,22% 7%,30% 0,38% 6%,46% 1%,55% 7%,63% 0,71% 6%,80% 1%,88% 7%,95% 0,100% 6%,100% 94%,96% 100%,90% 93%,83% 99%,75% 94%,67% 100%,58% 93%,50% 99%,41% 94%,33% 100%,24% 93%,16% 99%,8% 94%,3% 100%,0 92%)}
-input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:46px;font-size:15px;background:rgba(239,229,207,.06);border:1px solid rgba(239,229,207,.22);border-radius:4px;color:var(--cream)}
+/* лучшие — просто имена */
+.sec4{margin-top:30px}
+.sec4>h3{padding:0 18px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:15px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(239,229,207,.5);line-height:1}
+.nl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 18px 0}
+.nm2{display:flex;align-items:baseline;gap:10px;padding:8px 0;text-align:left;color:var(--cream);opacity:.45;transition:opacity .2s}
+.nm2 b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:34px;font-weight:800;line-height:1;text-transform:uppercase}
+.nm2 small{font-size:13px;color:rgba(239,229,207,.75)}
+.nm2[aria-pressed=true]{opacity:1}
+.nm2[aria-pressed=true] b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+.tape{display:inline-block;margin:10px 18px 0;padding:6px 16px 5px;background:rgba(255,255,255,.16);color:var(--cream);font-family:Caveat,cursive;font-size:22px;font-weight:700;transform:rotate(-2deg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);clip-path:polygon(0 8%,4% 0,9% 6%,15% 1%,22% 7%,30% 0,38% 6%,46% 1%,55% 7%,63% 0,71% 6%,80% 1%,88% 7%,95% 0,100% 6%,100% 94%,96% 100%,90% 93%,83% 99%,75% 94%,67% 100%,58% 93%,50% 99%,41% 94%,33% 100%,24% 93%,16% 99%,8% 94%,3% 100%,0 92%)}
+input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:46px;font-size:15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:12px;color:var(--cream)}
+.yn{display:flex;gap:26px;padding:10px 18px 0}
+.yn button{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:34px;font-weight:800;text-transform:uppercase;line-height:1;color:var(--cream);opacity:.35;transition:opacity .2s}
+.yn button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
 /* сила эмоции */
-#pw{position:fixed;inset:0;z-index:64;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(30px + var(--sat)) 18px calc(30px + var(--sab));background:rgba(17,11,8,.9);opacity:0;pointer-events:none;transition:opacity .3s;--base:#a9581f;--base2:#7c3d14;--cream:#efe5cf;--grease:#f6f2e6;--edge:#f0a64b}
+#pw{--emul:#17110d;position:fixed;inset:0;z-index:64;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(30px + var(--sat)) 0 calc(30px + var(--sab));background:rgba(17,11,8,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .3s;--cream:#efe5cf;--grease:#f6f2e6}
 #pw.on{opacity:1;pointer-events:auto}
 #pw .pwE{font-size:84px;line-height:1;animation:flt 2.6s ease-in-out infinite}
 @keyframes flt{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
-#pw .pwN{margin-top:16px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:46px;font-weight:900;text-transform:uppercase;color:var(--cream);line-height:.9;text-align:center}
+#pw .pwN{margin-top:16px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:46px;font-weight:900;text-transform:uppercase;color:var(--cream);line-height:.9;text-align:center;padding:0 18px}
 #pw .pwQ{margin-top:8px;color:rgba(239,229,207,.6);font-size:14px}
-#pw .cs{width:min(100%,380px);margin:22px 0 0}
-#pw .nf{aspect-ratio:1;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:40px;font-weight:900}
-#pwX{margin-top:18px;color:rgba(239,229,207,.5);font-size:14px;min-height:40px}
+#pw .stw{width:100%;max-width:640px;margin-top:6px}
+.pwB{display:flex;align-items:center;gap:22px;margin-top:10px}
+#pwX{color:rgba(239,229,207,.55);font-size:14px;min-height:42px}
 /* стрелки — как перфорация */
 .rvBot{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:640px;margin:0 auto;padding:8px 18px calc(16px + var(--sab))}
 .arr{width:58px;height:42px;border-radius:9px;display:grid;place-items:center;color:var(--cream);border:1.5px solid rgba(239,229,207,.55);background:transparent;transition:opacity .25s,transform .15s}
@@ -350,11 +344,8 @@ input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:
 .arr.hid{opacity:0;pointer-events:none}
 .rvBot.hid{display:none}
 /* чат */
-.chd{display:flex;align-items:center;gap:12px;margin:0 18px;padding-bottom:12px;border-bottom:1px solid rgba(239,229,207,.12)}
-.chd .bav{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--base);color:var(--cream);font-family:"Sofia Sans Extra Condensed",sans-serif;font-weight:900;font-size:20px}
-.chd b{font-size:15px;font-weight:700;color:var(--cream)}.chd small{display:block;color:rgba(239,229,207,.5);font-size:12px;margin-top:1px}
-.chd .bk{margin-left:auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--cream);border:1px solid rgba(239,229,207,.3)}
 .chat{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:16px 18px 10px}
+.chat-x{display:none}
 .chat>:first-child{margin-top:auto}
 .msg{max-width:80%;padding:10px 14px 8px;border-radius:20px;font-size:15px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;animation:min .3s cubic-bezier(.2,.8,.2,1)}
 .msg.in{align-self:flex-start;background:#2a211b;color:var(--cream);border-bottom-left-radius:6px}
@@ -389,17 +380,16 @@ input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:
     <div class="sh"><div id="sP"></div><div><h2 id="sT"></h2><small id="sM"></small></div><button class="x" id="sX" aria-label="Закрыть"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </div>
   <div class="rvTrack" id="rvTrack">
-    <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Общая<br>оценка</h3><p class="rvSub">Протяните плёнку — в окне останется ваша цифра</p></div>
+    <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Общая<br>оценка</h3><p class="rvSub">Протяните цифры пальцем</p></div>
       <div id="gO"></div><p class="capt" id="oCap">Пока без оценки</p></div></section>
     <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Детали</h3><p class="rvSub">Можно пропустить любое</p></div><div id="gD"></div></div></section>
-    <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Эмоции</h3><p class="rvSub">Отметьте, что почувствовали, и насколько сильно</p></div><div class="cs"><div class="cg c3" id="emo"></div></div></div></section>
+    <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Эмоции</h3><p class="rvSub">Отметьте, что почувствовали, и насколько сильно</p></div><div class="eg" id="emo"></div></div></section>
     <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Лучшие<br>в фильме</h3></div>
-      <div class="sec4"><h3>Актёр</h3><div class="cs" id="pAw"><div class="cg c2" id="pA"></div></div><button class="tape" id="oA">другое имя</button><input id="fA" class="other" autocomplete="off" placeholder="Имя актёра" hidden></div>
-      <div class="sec4"><h3>Актриса</h3><div class="cs" id="pSw"><div class="cg c2" id="pS"></div></div><button class="tape" id="oS">другое имя</button><input id="fS" class="other" autocomplete="off" placeholder="Имя актрисы" hidden></div>
-      <div class="sec4"><h3>Пересмотрели бы?</h3><div class="cs"><div class="cg c3" id="rew"><button class="cf rf" data-v="yes" aria-pressed="false">Да<svg class="gp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 6C30 3 7 18 5 46c-2 28 18 48 46 49 29 1 46-18 45-45C95 22 74 5 45 8"/></svg></button><button class="cf rf" data-v="maybe" aria-pressed="false">Может<br>быть<svg class="gp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 6C30 3 7 18 5 46c-2 28 18 48 46 49 29 1 46-18 45-45C95 22 74 5 45 8"/></svg></button><button class="cf rf" data-v="no" aria-pressed="false">Нет<svg class="gp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 6C30 3 7 18 5 46c-2 28 18 48 46 49 29 1 46-18 45-45C95 22 74 5 45 8"/></svg></button></div></div></div>
+      <div class="sec4"><h3>Актёр</h3><div class="nl" id="pA"></div><button class="tape" id="oA">другое имя</button><input id="fA" class="other" autocomplete="off" placeholder="Имя актёра" hidden></div>
+      <div class="sec4"><h3>Актриса</h3><div class="nl" id="pS"></div><button class="tape" id="oS">другое имя</button><input id="fS" class="other" autocomplete="off" placeholder="Имя актрисы" hidden></div>
+      <div class="sec4"><h3>Пересмотрели бы?</h3><div class="yn" id="rew"><button data-v="yes" aria-pressed="false">Да</button><button data-v="maybe" aria-pressed="false">Может быть</button><button data-v="no" aria-pressed="false">Нет</button></div></div>
     </div></section>
     <section class="rvS"><div class="in">
-      <div class="chd"><span class="bav">НО</span><div><b>Наш Оскар</b><small>записывает ваши впечатления</small></div><button class="bk" id="chBack" aria-label="Назад"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button></div>
       <div class="chat" id="chat"></div>
       <button class="tkt" id="sSave" hidden><span class="t1" id="sSaveT">Сохранить оценку</span><span class="t2">★</span></button>
       <button class="skipL" id="sSkip">Сохранить без комментария</button>
@@ -409,7 +399,7 @@ input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:
   <div class="rvBot" id="rvBot"><button class="arr" id="rvPrev" aria-label="Назад"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button><button class="arr go" id="rvNext" aria-label="Дальше"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
   <datalist id="dl"></datalist>
 </div>
-<div id="pw" aria-hidden="true"><div class="pwE" id="pwE"></div><div class="pwN" id="pwN"></div><div class="pwQ">Насколько сильно?</div><div class="cs"><div class="cg c4" id="pwG"></div></div><button id="pwX">Отмена</button></div>
+<div id="pw" aria-hidden="true"><div class="pwE" id="pwE"></div><div class="pwN" id="pwN"></div><div class="pwQ">Протяните цифры и подтвердите</div><div id="pwG" style="width:100%"></div><div class="pwB"><button id="pwX">Отмена</button><button class="arr go" id="pwOk" aria-label="Готово"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>
 <div id="scorePop" aria-hidden="true"></div>
 <div class="mod" id="mod" role="dialog" aria-modal="true"></div>
 <input type="file" id="pFile" accept="image/png,image/jpeg,image/webp,image/*" hidden>
@@ -963,36 +953,38 @@ let sId=null,step=0;const NSTEP=5;
 const EMOI={'Смеялись':'😂','Плакали':'😢','Было страшно':'😱','Мурашки':'✨','Напряжение':'😬','Тепло на душе':'🥰','Шок':'😳','Вдохновило':'🔥','Грустно':'😔','Бесило':'😤','Скучали':'🥱'};
 const RV={},R={};let EM={},MSG=[];
 const DET=SL.filter(([k])=>k!=='overall'&&k!=='emoPow');
-const ruler=(k,big)=>`<div class="stw unset ${big?'big':'sm'}" id="rw_${k}"><div class="strip" data-k="${k}"><div class="frs">${[...Array(11)].map((_,i)=>`<div class="fc" data-n="${i}"><div class="win"><b>${i}</b></div>${big?`<span class="ec">${i}A</span>`:''}</div>`).join('')}</div></div><i class="gate"></i></div>`;
+const ruler=(k,big)=>`<div class="stw unset ${big?'big':'sm'}" id="rw_${k}"><div class="strip" data-k="${k}"><div class="frs">${[...Array(11)].map((_,i)=>`<div class="fc" data-n="${i}"><b>${i}</b></div>`).join('')}</div></div></div>`;
 $('gO').innerHTML=ruler('overall',1);
+$('pwG').innerHTML=ruler('_pw',1);
 $('gD').innerHTML=DET.map(([k,l])=>`<div class="dRow"><div class="lb"><span>${l}</span><output id="o_${k}">—</output></div>${ruler(k,0)}</div>`).join('');
-function paintRuler(k){const st=R[k],el=st.el,fw=st.cells[0].offsetWidth||1,n=Math.max(0,Math.min(10,Math.round(el.scrollLeft/fw)));
+function paintRuler(k){const st=R[k],el=st.el,fw=st.cells[0].offsetWidth||1,x=el.scrollLeft/fw,n=Math.max(0,Math.min(10,Math.round(x))),un=$('rw_'+k).classList.contains('unset');
+ st.cells.forEach((c,i)=>{const d=Math.abs(i-x),b=c.firstChild;b.style.opacity=(un?Math.max(.08,.3-d*.1):Math.max(.1,1-d*.5)).toFixed(3);b.style.transform=`scale(${Math.max(.5,1-d*.2).toFixed(3)})`});
  if(st.cur!==n){if(st.cur!=null)st.cells[st.cur].classList.remove('on');st.cells[n].classList.add('on');if(st.cur!=null&&st.user)SND.tick();st.cur=n}
  if(st.user&&RV[k]!==n){RV[k]=n;$('rw_'+k).classList.remove('unset','need');showVal(k,n,true)}}
-document.querySelectorAll('#sheet .strip').forEach(el=>{const k=el.dataset.k,st={el,user:false,cur:null,cells:[...el.querySelectorAll('.fc')]};R[k]=st;
+document.querySelectorAll('.strip').forEach(el=>{const k=el.dataset.k,st={el,user:false,cur:null,cells:[...el.querySelectorAll('.fc')]};R[k]=st;
  const mark=()=>{st.user=true};['pointerdown','touchstart','wheel'].forEach(t=>el.addEventListener(t,mark,{passive:true}));
  let raf=0;el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintRuler(k)})},{passive:true});
  el.addEventListener('click',e=>{const c=e.target.closest('.fc');if(!c)return;st.user=true;el.scrollTo({left:+c.dataset.n*c.offsetWidth,behavior:'smooth'})})});
 const SAY=['Ноль. Совсем мимо','Очень слабо','Слабо','Так себе','Ниже среднего','Средне','Неплохо','Хорошо','Отлично','Великолепно','Шедевр'];
-function showVal(k,v){if(k==='overall')$('oCap').textContent=v==null?'Пока без оценки':`${v} из 10 — ${SAY[v]}`;else{const o=$('o_'+k);if(o)o.textContent=v==null?'—':v}}
+function showVal(k,v){if(k[0]==='_')return;if(k==='overall')$('oCap').textContent=v==null?'Пока без оценки':`${v} из 10 — ${SAY[v]}`;else{const o=$('o_'+k);if(o)o.textContent=v==null?'—':v}}
 function setRuler(k,v){const st=R[k];st.user=false;RV[k]=v==null?null:v;$('rw_'+k).classList.toggle('unset',v==null);const fw=st.cells[0].offsetWidth||0;st.el.scrollLeft=(v==null?5:v)*fw;st.cur=null;st.cells.forEach(c=>c.classList.remove('on'));paintRuler(k);showVal(k,RV[k])}
 /* эмоции */
 const GP=`<svg class="gp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 6C30 3 7 18 5 46c-2 28 18 48 46 49 29 1 46-18 45-45C95 22 74 5 45 8"/></svg>`;
-$('emo').innerHTML=EMO.map((e,i)=>`<button class="cf ef" data-e="${e}" aria-pressed="false"><span class="no">${i+1}A</span><span class="lv"></span><span class="em">${EMOI[e]||'•'}</span><span class="nm">${e}</span>${GP}</button>`).join('');
+$('emo').innerHTML=EMO.map(e=>`<button class="ef" data-e="${e}" aria-pressed="false"><span class="lv"></span><span class="em">${EMOI[e]||'•'}</span><span class="nm">${e}</span></button>`).join('');
 function paintEmo(){[...$('emo').children].forEach(b=>{const e=b.dataset.e,on=e in EM;b.setAttribute('aria-pressed',on);b.querySelector('.lv').textContent=on&&EM[e]!=null?EM[e]:''})}
 let pwFor=null;
-$('pwG').innerHTML=[...Array(11)].map((_,i)=>`<button class="cf nf" data-n="${i}" aria-pressed="false">${i}${GP}</button>`).join('');
-function pwOpen(e){pwFor=e;$('pwE').textContent=EMOI[e]||'•';$('pwN').textContent=e;[...$('pwG').children].forEach(b=>b.setAttribute('aria-pressed',EM[e]!=null&&+b.dataset.n===EM[e]));$('pw').classList.add('on')}
+function pwOpen(e){pwFor=e;$('pwE').textContent=EMOI[e]||'•';$('pwN').textContent=e;$('pw').classList.add('on');setRuler('_pw',EM[e]??null)}
 function pwClose(){$('pw').classList.remove('on');pwFor=null}
 $('emo').addEventListener('click',e=>{const b=e.target.closest('.ef');if(!b)return;const em=b.dataset.e;
  if(em in EM){delete EM[em];paintEmo();SND.tick();return}
  b.classList.remove('boom');void b.offsetWidth;b.classList.add('boom');SND.tick();setTimeout(()=>pwOpen(em),380)});
-$('pwG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!pwFor)return;EM[pwFor]=+b.dataset.n;[...$('pwG').children].forEach(x=>x.setAttribute('aria-pressed',x===b));SND.tada();const em=pwFor;setTimeout(()=>{pwClose();paintEmo();const t=$('emo').querySelector(`[data-e="${em}"]`);if(t){t.classList.remove('boom');void t.offsetWidth;t.classList.add('boom')}},560)});
+$('pwOk').onclick=()=>{if(!pwFor)return;if(RV._pw==null){const w=$('rw__pw');w.classList.remove('need');void w.offsetWidth;w.classList.add('need');return}
+ const em=pwFor;EM[em]=RV._pw;SND.tada();pwClose();paintEmo();const t=$('emo').querySelector(`[data-e="${em}"]`);if(t){t.classList.remove('boom');void t.offsetWidth;t.classList.add('boom')}};
 $('pwX').onclick=pwClose;
 /* актёры */
-function tiles(list,cur){return list.map(([n,r],i)=>`<button class="cf af" data-n="${esc(n)}" aria-pressed="${n===cur}"><span class="no">${i+1}</span><b>${esc(n)}</b>${r?`<small>${esc(r)}</small>`:''}${GP}</button>`).join('')}
+function tiles(list,cur){return list.map(([n,r])=>`<button class="nm2" data-n="${esc(n)}" aria-pressed="${n===cur}"><b>${esc(n)}</b>${r?`<small>${esc(r)}</small>`:''}</button>`).join('')}
 for(const [box,inp,lnk] of [['pA','fA','oA'],['pS','fS','oS']]){
- $(box).addEventListener('click',e=>{const b=e.target.closest('.af');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',on&&x===b));if(on)$(inp).value='';SND.tick()});
+ $(box).addEventListener('click',e=>{const b=e.target.closest('.nm2');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',on&&x===b));if(on)$(inp).value='';SND.tick()});
  $(inp).addEventListener('input',()=>{if($(inp).value.trim())[...$(box).children].forEach(x=>x.setAttribute('aria-pressed','false'))});
  $(lnk).onclick=()=>{$(lnk).hidden=true;$(inp).hidden=false;$(inp).focus()}}
 const pickVal=(box,inp)=>{const b=$(box).querySelector('[aria-pressed=true]');return(b?b.dataset.n:$(inp).value.trim()).slice(0,80)};
@@ -1017,10 +1009,12 @@ $('fSend').onclick=sendMsg;
 function go(n,instant){const tr=$('rvTrack');step=Math.max(0,Math.min(NSTEP-1,n));if(instant){tr.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>tr.style.transition=''))}
  tr.style.transform=`translateX(${-step*100}%)`;[...$('rvProg').children].forEach((x,i)=>x.classList.toggle('on',i<=step));
  $('rvPrev').classList.toggle('hid',step===0);$('rvBot').classList.toggle('hid',step===NSTEP-1)}
-function needOverall(){if(RV.overall!=null)return false;if(step!==0)go(0);const el=$('rw_overall');el.classList.remove('need');void el.offsetWidth;el.classList.add('need');toast('Сначала протяните плёнку до своей оценки');return true}
+function needOverall(){if(RV.overall!=null)return false;if(step!==0)go(0);const el=$('rw_overall');el.classList.remove('need');void el.offsetWidth;el.classList.add('need');toast('Сначала выберите общую оценку');return true}
 function next(){if(step===0&&needOverall())return;SND.whoosh();go(step+1)}
 function prev(){if(step>0){SND.whoosh();go(step-1)}}
-$('rvNext').onclick=next;$('rvPrev').onclick=prev;$('chBack').onclick=prev;
+$('rvNext').onclick=next;$('rvPrev').onclick=prev;
+[...$('rvProg').children].forEach((b,i)=>{b.style.cursor='pointer';b.onclick=()=>{if(i===step)return;if(i>0&&needOverall())return;SND.whoosh();go(i)}});
+$('rvProg').style.padding='8px 0';
 (()=>{const tr=$('rvTrack');let sx=0,sy=0,on=false;
  tr.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,.strip,.chat'))return;on=true;sx=e.clientX;sy=e.clientY});
  tr.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.4)return;if(dx<0&&step<NSTEP-1)next();if(dx>0)prev()});
@@ -1030,12 +1024,12 @@ function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
  $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${G[f.g][0]} · ${f.y}${f.soon?' · оцените после просмотра':''}`;
  const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];$('rvBg').style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;
  $('sheet').classList.add('on');
- for(const k of Object.keys(R))setRuler(k,d.nw?null:(d[k]??null));showVal('overall',RV.overall);
+ for(const k of Object.keys(R))if(k[0]!=='_')setRuler(k,d.nw?null:(d[k]??null));showVal('overall',RV.overall);
  EM={};if(!d.nw)(d.emo||[]).forEach(e=>{EM[e]=(d.emoLv&&d.emoLv[e]!=null)?d.emoLv[e]:(d.emoPow??null)});paintEmo();
  rewBtns().forEach(b=>b.setAttribute('aria-pressed',!!d.rewatch&&b.dataset.v===d.rewatch));
  const cs=CAST[f.id]||{a:[],s:[]};
  for(const [box,inp,lnk,list,cur] of [['pA','fA','oA',cs.a,d.actor],['pS','fS','oS',cs.s,d.actress]]){
-  $(box).innerHTML=tiles(list,cur);$(box+'w').hidden=!list.length;
+  $(box).innerHTML=tiles(list,cur);$(box).hidden=!list.length;
   const custom=cur&&!list.some(([n])=>n===cur);$(inp).value=custom?cur:'';$(inp).hidden=!(custom||!list.length);$(lnk).hidden=!$(inp).hidden}
  MSG=d.comment?String(d.comment).split('\n').filter(Boolean):[];$('fC').value='';growC();chatInit(f);
  $('sSave').disabled=false;document.querySelectorAll('.rvS').forEach(x=>x.scrollTop=0);go(0,true);
@@ -1050,7 +1044,7 @@ async function doSave(){if(!sId)return;const f=BY[sId];if(needOverall())return;
  const d={title:f.t,year:f.y,genre:f.g,kz:f.kz,nw:false,emo:Object.keys(EM),emoLv:{...EM},emoPow:lv.length?Math.max(...lv):null,
   rewatch:(rewBtns().find(b=>b.getAttribute('aria-pressed')==='true')||{dataset:{}}).dataset.v||null,
   actor:pickVal('pA','fA'),actress:pickVal('pS','fS'),comment:MSG.join('\n').slice(0,3000)};
- for(const k of Object.keys(R))d[k]=RV[k]??null;
+ for(const k of Object.keys(R))if(k[0]!=='_')d[k]=RV[k]??null;
  const b=$('sSave');b.disabled=true;b.textContent='Сохраняю…';
  try{await saveR(f.id,d);history.back();scorePop(d.overall);
   const t=topC();if(!$('vRate').hidden&&t&&t.dataset.id===f.id)fly(t,1);else refreshAll();
