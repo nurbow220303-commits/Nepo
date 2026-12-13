@@ -115,6 +115,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #bg>div::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim,.15));pointer-events:none}
 #bg>div>.bgi{position:absolute;inset:0;background:inherit}
 .bgv.on{opacity:1}
+.bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}.bgvid.on{opacity:1}
 .vt{padding-top:6px!important}
 #nav{position:fixed;inset:0;z-index:30;pointer-events:none}
 #nav button{pointer-events:auto;display:flex;align-items:center;gap:12px;min-height:46px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45))}
@@ -307,13 +308,31 @@ input.other{margin-top:8px;min-height:44px;font-size:15px;background:transparent
 .cTop small{display:block;font-size:12px;color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0;margin-top:4px}
 .cBar{position:absolute;left:0;right:0;bottom:calc(16px + var(--sab));display:flex;justify-content:space-between;padding:0 20px}
 .cBar button{min-height:46px;padding:0 22px;border-radius:99px;font-weight:700;font-size:15px}
-#cNo{background:rgba(255,255,255,.1)}#cYes{background:#fff;color:#111}
+#cNo,#vtNo{background:rgba(255,255,255,.1)}#cYes,#vtYes{background:#fff;color:#111}
 #cReset{background:none;color:var(--mut);font-size:14px}
 </style>
 <div id="crop" hidden><canvas id="cFill"></canvas><img id="cImg" alt=""><div id="cFrame"></div>
   <div class="cTop"><span id="cT"></span><small>Двигайте пальцем, увеличивайте двумя пальцами</small></div>
   <div class="cBar"><button id="cNo">Отмена</button><button id="cReset">Сбросить</button><button id="cYes">Готово</button></div>
 </div>
+<style>
+#vtrim{position:fixed;inset:0;z-index:72;background:#050607;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(70px + var(--sat)) 20px calc(84px + var(--sab))}
+#vtBox{position:relative;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+#vtBox video{width:100%;height:100%;object-fit:cover;display:block}
+.vtCtl{width:100%;max-width:420px;display:grid;gap:8px}
+.vtCtl input{padding:0;border:0;background:none;height:34px;accent-color:#f3d585}
+#vtL{text-align:center;font-weight:700;font-size:15px;letter-spacing:.02em}
+#vtL small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:2px}
+#vtrim .cTop{position:absolute}#vtrim .cBar{position:absolute}
+#vtYes[disabled],#vtNo[disabled]{opacity:.4}
+</style>
+<div id="vtrim" hidden>
+  <div class="cTop"><span id="vtT"></span><small>Двигайте ползунок — возьмём 15 секунд</small></div>
+  <div id="vtBox"><video id="vtV" muted playsinline loop preload="auto"></video></div>
+  <div class="vtCtl"><input type="range" id="vtS" min="0" max="0" step="0.1" value="0" aria-label="Начало отрывка"><div id="vtL"></div><div class="bar" id="vtPB" hidden><i id="vtBar"></i></div></div>
+  <div class="cBar"><button id="vtNo">Отмена</button><button id="vtYes">Готово</button></div>
+</div>
+<input type="file" id="vFile" accept="video/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -524,7 +543,7 @@ const DEFC={nepo:'#1c7ed6',dana:'#d6336c'};
 const pname=(w,p)=>String((p&&p.name)||NAMES[w]).toUpperCase();
 const avIn=(w,p)=>p&&p.av?`<img src="/api/avatar/${w}?v=${esc(p.av)}" alt="">`:esc(initials(pname(w,p)));
 
-let S={token:ls.get('osc_t'),me:null,ratings:{},progress:{},posters:{},backdrops:{},looks:{},cfg:null,notes:{},custom:[],profiles:{},later:[]},META=ls.get('osc_meta')||{};
+let S={token:ls.get('osc_t'),me:null,ratings:{},progress:{},posters:{},backdrops:{},bgvideos:{},looks:{},cfg:null,notes:{},custom:[],profiles:{},later:[]},META=ls.get('osc_meta')||{};
 async function api(path,opt={}){
  const h=opt.headers||{};if(S.token)h['x-token']=S.token;
  if(opt.json!==undefined){h['content-type']='application/json';opt.body=JSON.stringify(opt.json)}
@@ -650,14 +669,17 @@ const DEF_LOOK={blur:2,dim:15};const BG_VIDEO=false;
 const lookOf=f=>(S.looks&&S.looks[f.id])||S.cfg||DEF_LOOK;
 const trOf=f=>{const m=meta(f);return note(f).trailer||(m&&m.trailer)||''};
 function bgSpec(f,lk){const id=f.id,bv=(S.backdrops||{})[id],u=bv?`/api/backdrop/${id}?v=${bv}&t=${S.token}`:pUrl(f),p=G[f.g][1][hs(f.t)%3];lk=lk||lookOf(f);
- return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,tr:trOf(f),blur:lk.blur?`blur(${(lk.blur*.6).toFixed(1)}px)`:'',dim:(lk.dim/100).toFixed(2)}}
+ const vv=(S.bgvideos||{})[id];
+ return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,vid:vv?`/api/bgvideo/${id}?v=${vv}&t=${S.token}`:'',tr:trOf(f),blur:lk.blur?`blur(${(lk.blur*.6).toFixed(1)}px)`:'',dim:(lk.dim/100).toFixed(2)}}
 function applyLook(el,sp){el.style.setProperty('--dim',sp.dim);el.style.filter=el.querySelector('iframe.bgv')?'':sp.blur}
-function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+'|'+sp.tr,box=$('bg'),cur=box.lastElementChild;
+function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+'|'+sp.vid+'|'+sp.tr,box=$('bg'),cur=box.lastElementChild;
  if(cur&&cur.dataset.key===key){applyLook(cur,sp);return}
  const el=document.createElement('div');el.dataset.key=key;el.style.background=sp.img;applyLook(el,sp);box.appendChild(el);
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
- [...box.children].forEach(c=>{if(c!==el){c.classList.remove('on');c.querySelectorAll('iframe').forEach(x=>x.remove());setTimeout(()=>c.remove(),900)}});
- const my=++bgSeq;if(BG_VIDEO&&sp.tr)setTimeout(()=>{if(my===bgSeq&&el.isConnected)addVid(el,sp.tr)},live?0:450);
+ if(sp.vid){const v=document.createElement('video');v.className='bgvid';v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.autoplay=true;v.preload='auto';
+  v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src=sp.vid;el.appendChild(v);v.play().catch(()=>{})}
+ [...box.children].forEach(c=>{if(c!==el){c.classList.remove('on');c.querySelectorAll('iframe').forEach(x=>x.remove());setTimeout(()=>{c.querySelectorAll('video').forEach(x=>{x.pause();x.removeAttribute('src');x.load()});c.remove()},900)}});
+ const my=++bgSeq;if(BG_VIDEO&&!sp.vid&&sp.tr)setTimeout(()=>{if(my===bgSeq&&el.isConnected)addVid(el,sp.tr)},live?0:450);
 }
 function addVid(el,id){const fr=document.createElement('iframe'),e=encodeURIComponent(id);fr.className='bgv';fr.tabIndex=-1;fr.setAttribute('aria-hidden','true');fr.allow='autoplay; encrypted-media';
  fr.src=`https://www.youtube-nocookie.com/embed/${e}?autoplay=1&mute=1&loop=1&playlist=${e}&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -668,6 +690,8 @@ window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;le
  if(d.event==='onError'){fr._err=1;clearTimeout(fr._t);fr.remove();return}
  if(d.info&&d.info.playerState===1&&!fr.classList.contains('on')){clearTimeout(fr._t);setTimeout(()=>fr.classList.add('on'),350)}});
 document.addEventListener('visibilitychange',()=>bgCmd(document.hidden?'pauseVideo':'playVideo'));
+function bgVid(play){document.querySelectorAll('#bg video').forEach(v=>{try{play?v.play().catch(()=>{}):v.pause()}catch(_){}})}
+document.addEventListener('visibilitychange',()=>bgVid(!document.hidden));
 function bgCmd(func){document.querySelectorAll('iframe.bgv').forEach(fr=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*')}catch(_){}})}
 
 /* ---------- настройка фона ---------- */
@@ -677,12 +701,14 @@ function openLook(id){const t=topC(),f=id?BY[id]:(t?BY[t.dataset.id]:F[0]);if(!f
 function paintLook(){const {id,f,v}=lk,bv=(S.backdrops||{})[id];
  $('lkT').textContent=id?f.t:'Фон для всех фильмов';
  $('lookPrev').innerHTML=`<div><div class="dkh" style="min-height:0;margin-bottom:10px"><h2 style="font-size:17px">${esc(f.t)}</h2></div><div class="card">${poster(f)}</div></div>`;
- $('lkBtns').innerHTML=id?`<button class="btn gl" id="lkP">Сменить постер</button>${S.posters[id]?'<button class="btn gl" id="lkC">Поправить кадр</button>':''}<button class="btn gl" id="lkU">${bv?'Другое фото фона':'Фото для фона'}</button>${bv?'<button class="btn gl" id="lkBF">Поправить фон</button><button class="btn gl" id="lkDel">Убрать фото фона</button>':''}`:'';
+ $('lkBtns').innerHTML=id?`<button class="btn gl" id="lkP">Сменить постер</button>${S.posters[id]?'<button class="btn gl" id="lkC">Поправить кадр</button>':''}<button class="btn gl" id="lkU">${bv?'Другое фото фона':'Фото для фона'}</button>${bv?'<button class="btn gl" id="lkBF">Поправить фон</button><button class="btn gl" id="lkDel">Убрать фото фона</button>':''}<button class="btn gl" id="lkV">${(S.bgvideos||{})[id]?'Другое видео':'Видео для фона'}</button>${(S.bgvideos||{})[id]?'<button class="btn gl" id="lkVD">Убрать видео</button>':''}`:'';
  $('lkBtns').hidden=!id;$('lkR').hidden=!(id&&S.looks&&S.looks[id]);
  $('lkB').value=v.blur;$('lkD').value=v.dim;$('lkBo').textContent=v.blur+'%';$('lkDo').textContent=v.dim+'%';setBg(f,v,true);
  if(id){$('lkP').onclick=()=>{upFor=id;$('pFile').value='';$('pFile').click()};
   if($('lkC'))$('lkC').onclick=async()=>{try{const r=await fetch(pUrl(f));const u=URL.createObjectURL(await r.blob());try{const im=await loadImg(u);const bx=await cropUI(im,f.t,{full:1});if(!bx)return;busy.add(id);const blob=await posterFrom(im,bx);const d=await api('poster/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.posters[id]=d.v;toast('Кадр сохранён')}finally{URL.revokeObjectURL(u);busy.delete(id)}bgKey='';paintLook();paintPosters()}catch(e){toast(e.message||'Не получилось')}};$('lkU').onclick=()=>{$('bFile').value='';$('bFile').click()};
   if($('lkBF'))$('lkBF').onclick=()=>refitBackdrop(id);
+  $('lkV').onclick=()=>{$('vFile').value='';$('vFile').click()};
+  if($('lkVD'))$('lkVD').onclick=async()=>{try{await api('bgvideo/'+id,{method:'DELETE'});delete S.bgvideos[id];bgKey='';paintLook();toast('Видео убрано')}catch(e){toast(e.message)}};
   if($('lkDel'))$('lkDel').onclick=async()=>{try{await api('backdrop/'+id,{method:'DELETE'});delete S.backdrops[id];bgKey='';paintLook();toast('Фото фона убрано')}catch(e){toast(e.message)}}}
 }
 for(const [k,o,f] of [['lkB','lkBo','blur'],['lkD','lkDo','dim']])$(k).addEventListener('input',()=>{lk.v[f]=+$(k).value;lk.dirty=true;$(o).textContent=lk.v[f]+'%';setBg(lk.f,lk.v,true)});
@@ -693,14 +719,53 @@ $('lkX').onclick=async()=>{const {id,v,dirty}=lk;
 $('bFile').addEventListener('change',async()=>{const file=$('bFile').files[0];if(!file||!lk||!lk.id)return;const id=lk.id,f=BY[id];
  try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u),ar=scrAr(),bx=await cropUI(im,'Фон · '+f.t,{aspect:ar,full:1});if(!bx)return;toast('Сохраняю фон…');blob=await backdropFrom(im,bx,ar)}finally{URL.revokeObjectURL(u)}
   const d=await api('backdrop/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.backdrops[id]=d.v;bgKey='';if(lk&&lk.id===id)paintLook();toast('Фон сохранён')}catch(e){toast(e.message||'Не загрузилось')}});
+/* ---------- видео для фона: 15 секунд ---------- */
+const fmtT=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function trimUI(file,title){return new Promise(res=>{
+ const box=$('vtrim'),v=$('vtV'),sl=$('vtS'),url=URL.createObjectURL(file),ar=scrAr();
+ $('vtT').textContent=title;box.hidden=false;$('vtPB').hidden=true;$('vtYes').disabled=false;$('vtNo').disabled=false;$('vtYes').textContent='Готово';
+ const fw=Math.min(innerWidth*.62,(innerHeight-300)*ar,340);Object.assign($('vtBox').style,{width:fw+'px',height:fw/ar+'px'});
+ let start=0,dur=0;const lab=()=>{$('vtL').innerHTML=`${fmtT(start)} – ${fmtT(start+Math.min(15,dur-start))}<small>${dur>15?'видео '+fmtT(dur)+' · возьмём 15 секунд':'видео короче 15 секунд — возьмём целиком'}</small>`};
+ const loop=()=>{if(v.currentTime>=start+15||v.currentTime<start-.3){v.currentTime=start}};
+ v.onloadedmetadata=()=>{dur=v.duration||0;sl.max=Math.max(0,dur-15).toFixed(1);sl.value=0;sl.disabled=dur<=15;lab();v.currentTime=0;v.play().catch(()=>{})};
+ v.ontimeupdate=loop;v.onerror=()=>{toast('Это видео не открывается');done(null)};
+ sl.oninput=()=>{start=+sl.value;lab();v.currentTime=start;v.play().catch(()=>{})};
+ v.src=url;
+ const done=r=>{box.hidden=true;v.pause();v.removeAttribute('src');v.load();res(r)};
+ $('vtNo').onclick=()=>{URL.revokeObjectURL(url);done(null)};
+ $('vtYes').onclick=async()=>{$('vtYes').disabled=true;$('vtNo').disabled=true;v.pause();$('vtPB').hidden=false;
+  try{const blob=await record15(url,start,ar,k=>{$('vtBar').style.width=(k*100)+'%';$('vtYes').textContent='Записываю '+Math.round(k*100)+'%'});URL.revokeObjectURL(url);done(blob)}
+  catch(e){URL.revokeObjectURL(url);toast(e.message||'Не получилось');done(null)}};
+})}
+async function record15(url,start,ar,onProg){
+ const types=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+ const mt=window.MediaRecorder&&types.find(t=>MediaRecorder.isTypeSupported(t));if(!mt)throw new Error('Этот браузер не умеет записывать видео');
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.appendChild(v);
+ try{v.src=url;await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=()=>j(new Error('Видео не открывается'))});
+  const dur=Math.max(.5,Math.min(15,(v.duration||15)-start));v.currentTime=start;await new Promise(r=>{v.onseeked=r;setTimeout(r,1500)});
+  const OW=540,OH=Math.round(OW/ar/2)*2,c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d');
+  const draw=()=>{const vw=v.videoWidth||OW,vh=v.videoHeight||OH,k=Math.max(OW/vw,OH/vh),w=vw*k,h=vh*k;g.drawImage(v,(OW-w)/2,(OH-h)/2,w,h)};
+  draw();const rec=new MediaRecorder(c.captureStream(30),{mimeType:mt,videoBitsPerSecond:2200000}),parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  await v.play();rec.start(500);
+  await new Promise(res=>{let fin=false;const end=()=>{if(!fin){fin=true;res()}};v.onended=end;
+   const tick=()=>{if(fin)return;draw();const t=v.currentTime-start;onProg(Math.min(1,t/dur));if(t>=dur){end();return}requestAnimationFrame(tick)};tick();setTimeout(end,(dur+4)*1000)});
+  v.pause();await new Promise(r=>{rec.onstop=r;rec.stop()});
+  const blob=new Blob(parts,{type:mt.split(';')[0]});if(!blob.size)throw new Error('Запись не получилась');if(blob.size>20*1536*1024)throw new Error('Ролик получился слишком большим');return blob
+ }finally{v.pause();v.removeAttribute('src');v.load();v.remove()}}
+async function uploadVideo(id,blob){const CH=1536*1024,n=Math.ceil(blob.size/CH);let d;
+ for(let i=0;i<n;i++){d=await api('bgvideo/'+id,{method:'PUT',body:blob.slice(i*CH,Math.min(blob.size,(i+1)*CH)),headers:{'content-type':blob.type,'x-part':String(i),'x-parts':String(n)}})}
+ return d.v}
+$('vFile').addEventListener('change',async()=>{const file=$('vFile').files[0];if(!file||!lk||!lk.id)return;const id=lk.id,f=BY[id];
+ try{const blob=await trimUI(file,'Видео · '+f.t);if(!blob)return;toast('Загружаю видео…');S.bgvideos[id]=await uploadVideo(id,blob);bgKey='';if(lk&&lk.id===id)paintLook();toast(`Видео для фона готово · ${(blob.size/1048576).toFixed(1)} МБ`)}
+ catch(e){toast(e.message||'Не загрузилось')}});
 async function refitBackdrop(id){const f=BY[id];try{const r=await fetch(`/api/backdrop/${id}?v=${S.backdrops[id]}&t=${S.token}`);const u=URL.createObjectURL(await r.blob());
  try{const im=await loadImg(u),ar=scrAr(),bx=await cropUI(im,'Фон · '+f.t,{aspect:ar,full:1});if(!bx)return;toast('Сохраняю фон…');const blob=await backdropFrom(im,bx,ar);
   const d=await api('backdrop/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.backdrops[id]=d.v;bgKey='';if(lk&&lk.id===id)paintLook();toast('Фон сохранён')}finally{URL.revokeObjectURL(u)}}catch(e){toast(e.message||'Не получилось')}}
 
 /* ---------- карточка фильма ---------- */
 let detId=null,tvId=null;
-function openDet(id){bgCmd('pauseVideo');detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
-function closeDet(){if(!detId)return;detId=null;bgCmd('playVideo');$('det').classList.remove('on');setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null}},460)}
+function openDet(id){bgCmd('pauseVideo');bgVid(false);detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
+function closeDet(){if(!detId)return;detId=null;bgCmd('playVideo');bgVid(true);$('det').classList.remove('on');setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null}},460)}
 window.addEventListener('popstate',()=>{if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
 $('dBack').onclick=()=>history.back();
 $('dLater').onclick=()=>{if(detId)toggleLater(detId)};

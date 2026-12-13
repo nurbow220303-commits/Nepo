@@ -8,6 +8,8 @@ const META_TTL = 7 * 24 * 3600 * 1000;
 const MISS_TTL = 24 * 3600 * 1000;
 const MAX_POSTER = 1900 * 1024;
 const CINE = 'https://v3-cinemeta.strem.io';
+const VCH = 1536 * 1024;        // размер куска видео
+const VMAX_PARTS = 20;          // до ~30 МБ на ролик
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -197,12 +199,14 @@ export class Store extends DurableObject {
         for (const [k, v] of await st.list({ prefix: 'bmeta:' })) backdrops[k.slice(6)] = v.v;
         for (const [k, v] of await st.list({ prefix: 'look:' })) looks[k.slice(5)] = v;
         const cfg = (await st.get('cfg')) || null;
+        const bgvideos = {};
+        for (const [k, v] of await st.list({ prefix: 'vmeta:' })) bgvideos[k.slice(6)] = v.v;
         const notes = {};
         for (const [k, v] of await st.list({ prefix: 'note:' })) notes[k.slice(5)] = v;
         const custom = [...(await st.list({ prefix: 'film:' })).values()];
         const profiles = {};
         for (const w of WHO) profiles[w] = (await st.get('profile:' + w)) || {};
-        return json({ me, ratings, progress, posters, backdrops, looks, cfg, notes, custom, profiles, later: (await st.get('later:' + me)) || [] });
+        return json({ me, ratings, progress, posters, backdrops, bgvideos, looks, cfg, notes, custom, profiles, later: (await st.get('later:' + me)) || [] });
       }
 
       if (parts[1] === 'rate' && okId(id)) {
@@ -295,6 +299,59 @@ export class Store extends DurableObject {
           return json({ ok: true, v });
         }
         if (method === 'DELETE') { await st.delete(['bimg:' + id, 'bmeta:' + id]); return json({ ok: true }); }
+      }
+      // Видео для фона: хранится кусками, отдаётся с поддержкой Range (нужно iPhone).
+      if (parts[1] === 'bgvideo' && okId(id)) {
+        if (method === 'GET') {
+          const meta = await st.get('vmeta:' + id);
+          if (!meta) return new Response('Нет видео', { status: 404 });
+          const size = meta.size;
+          let a = 0, b = size - 1, partial = false;
+          const m = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('range') || '');
+          if (m) {
+            partial = true;
+            if (m[1] === '') { a = Math.max(0, size - (+m[2] || 0)); } else { a = +m[1]; if (m[2] !== '') b = Math.min(size - 1, +m[2]); }
+            if (a >= size || a > b) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+          }
+          const first = Math.floor(a / VCH), last = Math.floor(b / VCH);
+          const keys = []; for (let i = first; i <= last; i++) keys.push(`vchunk:${id}:${i}`);
+          const got = await st.get(keys);
+          const out = new Uint8Array(b - a + 1); let off = 0;
+          for (let i = first; i <= last; i++) {
+            const ch = got.get(`vchunk:${id}:${i}`); if (!ch) return new Response('Видео повреждено', { status: 500 });
+            const s0 = i === first ? a - i * VCH : 0, s1 = i === last ? b - i * VCH + 1 : ch.byteLength;
+            out.set(ch.subarray(s0, s1), off); off += s1 - s0;
+          }
+          const h = { 'content-type': meta.type, 'accept-ranges': 'bytes', 'content-length': String(out.byteLength), 'cache-control': 'private, max-age=31536000, immutable' };
+          if (partial) h['content-range'] = `bytes ${a}-${b}/${size}`;
+          return new Response(out, { status: partial ? 206 : 200, headers: h });
+        }
+        if (method === 'PUT') {
+          const type = (request.headers.get('content-type') || '').split(';')[0];
+          if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(type)) return json({ error: 'Нужно видео MP4 или WEBM' }, 415);
+          const part = +(request.headers.get('x-part') || 0), total = +(request.headers.get('x-parts') || 0);
+          if (!(total >= 1 && total <= VMAX_PARTS && part >= 0 && part < total)) return json({ error: 'Видео слишком большое' }, 413);
+          const buf = new Uint8Array(await request.arrayBuffer());
+          if (!buf.byteLength || buf.byteLength > VCH || (part < total - 1 && buf.byteLength !== VCH)) return json({ error: 'Плохой кусок видео' }, 400);
+          if (part === 0) {
+            const old = await st.get('vmeta:' + id);
+            await st.delete('vmeta:' + id);
+            if (old) { const ks = []; for (let i = 0; i < old.parts; i++) ks.push(`vchunk:${id}:${i}`); await st.delete(ks); }
+          }
+          await st.put(`vchunk:${id}:${part}`, buf);
+          if (part === total - 1) {
+            const v = Date.now().toString(36);
+            await st.put('vmeta:' + id, { type, v, parts: total, size: (total - 1) * VCH + buf.byteLength });
+            return json({ ok: true, v });
+          }
+          return json({ ok: true });
+        }
+        if (method === 'DELETE') {
+          const old = await st.get('vmeta:' + id);
+          await st.delete('vmeta:' + id);
+          if (old) { const ks = []; for (let i = 0; i < old.parts; i++) ks.push(`vchunk:${id}:${i}`); await st.delete(ks); }
+          return json({ ok: true });
+        }
       }
       const look = b => ({ blur: Math.max(0, Math.min(100, Math.round(+b?.blur || 0))), dim: Math.max(0, Math.min(100, Math.round(+b?.dim || 0))) });
       if (parts[1] === 'look' && okId(id)) {
