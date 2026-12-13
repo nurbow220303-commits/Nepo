@@ -1023,7 +1023,7 @@ if(window.visualViewport){const vv=visualViewport,fit=()=>{const sh=$('sheet');i
 function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
  $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${G[f.g][0]} · ${f.y}${f.soon?' · оцените после просмотра':''}`;
  const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];$('rvBg').style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;
- $('sheet').classList.add('on');
+ $('sheet').classList.add('on');go(0,true);
  for(const k of Object.keys(R))if(k[0]!=='_')setRuler(k,d.nw?null:(d[k]??null));showVal('overall',RV.overall);
  EM={};if(!d.nw)(d.emo||[]).forEach(e=>{EM[e]=(d.emoLv&&d.emoLv[e]!=null)?d.emoLv[e]:(d.emoPow??null)});paintEmo();
  rewBtns().forEach(b=>b.setAttribute('aria-pressed',!!d.rewatch&&b.dataset.v===d.rewatch));
@@ -1032,7 +1032,7 @@ function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
   $(box).innerHTML=tiles(list,cur);$(box).hidden=!list.length;
   const custom=cur&&!list.some(([n])=>n===cur);$(inp).value=custom?cur:'';$(inp).hidden=!(custom||!list.length);$(lnk).hidden=!$(inp).hidden}
  MSG=d.comment?String(d.comment).split('\n').filter(Boolean):[];$('fC').value='';growC();chatInit(f);
- $('sSave').disabled=false;document.querySelectorAll('.rvS').forEach(x=>x.scrollTop=0);go(0,true);
+ $('sSave').disabled=false;$('sSkip').disabled=false;document.querySelectorAll('.rvS').forEach(x=>x.scrollTop=0);go(0,true);
  history.pushState({s:1},'')}
 function closeSheet(){sId=null;pwClose();$('sheet').classList.remove('on');$('back2').classList.remove('on');$('sheet').style.height='';$('sheet').style.top=''}
 $('sX').onclick=()=>history.back();$('back2').onclick=()=>{if($('mod').classList.contains('on'))closeMod();else history.back()};
@@ -1045,11 +1045,11 @@ async function doSave(){if(!sId)return;const f=BY[sId];if(needOverall())return;
   rewatch:(rewBtns().find(b=>b.getAttribute('aria-pressed')==='true')||{dataset:{}}).dataset.v||null,
   actor:pickVal('pA','fA'),actress:pickVal('pS','fS'),comment:MSG.join('\n').slice(0,3000)};
  for(const k of Object.keys(R))if(k[0]!=='_')d[k]=RV[k]??null;
- const b=$('sSave');b.disabled=true;b.textContent='Сохраняю…';
+ const b=$('sSave');b.disabled=true;$('sSaveT').textContent='Сохраняю…';$('sSkip').disabled=true;
  try{await saveR(f.id,d);history.back();scorePop(d.overall);
   const t=topC();if(!$('vRate').hidden&&t&&t.dataset.id===f.id)fly(t,1);else refreshAll();
   if(!queue().length)setTimeout(()=>SND.fanfare(),500);
- }catch(e){b.disabled=false;chatBtns();toast(e.message)}}
+ }catch(e){b.disabled=false;$('sSkip').disabled=false;chatBtns();toast(e.message)}}
 $('sSave').onclick=doSave;$('sSkip').onclick=doSave;
 
 /* ---------- позже ---------- */
