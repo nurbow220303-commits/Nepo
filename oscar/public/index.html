@@ -297,6 +297,7 @@ input.other{margin-top:8px;min-height:44px;font-size:15px;background:transparent
 <input type="file" id="bFile" accept="image/png,image/jpeg,image/webp,image/*" hidden>
 <style>
 #crop{position:fixed;inset:0;z-index:72;background:#050607;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#cFill{position:absolute;border-radius:18px;filter:blur(10px);transform:scale(1);pointer-events:none}
 #crop img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;will-change:transform;pointer-events:none}
 #cFrame{position:absolute;border-radius:18px;box-shadow:0 0 0 200vmax rgba(5,6,7,.72);outline:1px solid rgba(255,255,255,.6);pointer-events:none}
 #cFrame::before,#cFrame::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
@@ -309,7 +310,7 @@ input.other{margin-top:8px;min-height:44px;font-size:15px;background:transparent
 #cNo{background:rgba(255,255,255,.1)}#cYes{background:#fff;color:#111}
 #cReset{background:none;color:var(--mut);font-size:14px}
 </style>
-<div id="crop" hidden><img id="cImg" alt=""><div id="cFrame"></div>
+<div id="crop" hidden><canvas id="cFill"></canvas><img id="cImg" alt=""><div id="cFrame"></div>
   <div class="cTop"><span id="cT"></span><small>Двигайте пальцем, увеличивайте двумя пальцами</small></div>
   <div class="cBar"><button id="cNo">Отмена</button><button id="cReset">Сбросить</button><button id="cYes">Готово</button></div>
 </div>
@@ -676,11 +677,12 @@ function openLook(id){const t=topC(),f=id?BY[id]:(t?BY[t.dataset.id]:F[0]);if(!f
 function paintLook(){const {id,f,v}=lk,bv=(S.backdrops||{})[id];
  $('lkT').textContent=id?f.t:'Фон для всех фильмов';
  $('lookPrev').innerHTML=`<div><div class="dkh" style="min-height:0;margin-bottom:10px"><h2 style="font-size:17px">${esc(f.t)}</h2></div><div class="card">${poster(f)}</div></div>`;
- $('lkBtns').innerHTML=id?`<button class="btn gl" id="lkP">Сменить постер</button>${S.posters[id]?'<button class="btn gl" id="lkC">Поправить кадр</button>':''}<button class="btn gl" id="lkU">${bv?'Другое фото фона':'Фото для фона'}</button>${bv?'<button class="btn gl" id="lkDel">Убрать фото фона</button>':''}`:'';
+ $('lkBtns').innerHTML=id?`<button class="btn gl" id="lkP">Сменить постер</button>${S.posters[id]?'<button class="btn gl" id="lkC">Поправить кадр</button>':''}<button class="btn gl" id="lkU">${bv?'Другое фото фона':'Фото для фона'}</button>${bv?'<button class="btn gl" id="lkBF">Поправить фон</button><button class="btn gl" id="lkDel">Убрать фото фона</button>':''}`:'';
  $('lkBtns').hidden=!id;$('lkR').hidden=!(id&&S.looks&&S.looks[id]);
  $('lkB').value=v.blur;$('lkD').value=v.dim;$('lkBo').textContent=v.blur+'%';$('lkDo').textContent=v.dim+'%';setBg(f,v,true);
  if(id){$('lkP').onclick=()=>{upFor=id;$('pFile').value='';$('pFile').click()};
-  if($('lkC'))$('lkC').onclick=async()=>{try{const r=await fetch(pUrl(f));const u=URL.createObjectURL(await r.blob());try{const im=await loadImg(u);const bx=await cropUI(im,f.t,1);if(!bx)return;busy.add(id);const blob=await enhance(im,bx);const d=await api('poster/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.posters[id]=d.v;toast('Кадр сохранён')}finally{URL.revokeObjectURL(u);busy.delete(id)}bgKey='';paintLook();paintPosters()}catch(e){toast(e.message||'Не получилось')}};$('lkU').onclick=()=>{$('bFile').value='';$('bFile').click()};
+  if($('lkC'))$('lkC').onclick=async()=>{try{const r=await fetch(pUrl(f));const u=URL.createObjectURL(await r.blob());try{const im=await loadImg(u);const bx=await cropUI(im,f.t,{full:1});if(!bx)return;busy.add(id);const blob=await posterFrom(im,bx);const d=await api('poster/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.posters[id]=d.v;toast('Кадр сохранён')}finally{URL.revokeObjectURL(u);busy.delete(id)}bgKey='';paintLook();paintPosters()}catch(e){toast(e.message||'Не получилось')}};$('lkU').onclick=()=>{$('bFile').value='';$('bFile').click()};
+  if($('lkBF'))$('lkBF').onclick=()=>refitBackdrop(id);
   if($('lkDel'))$('lkDel').onclick=async()=>{try{await api('backdrop/'+id,{method:'DELETE'});delete S.backdrops[id];bgKey='';paintLook();toast('Фото фона убрано')}catch(e){toast(e.message)}}}
 }
 for(const [k,o,f] of [['lkB','lkBo','blur'],['lkD','lkDo','dim']])$(k).addEventListener('input',()=>{lk.v[f]=+$(k).value;lk.dirty=true;$(o).textContent=lk.v[f]+'%';setBg(lk.f,lk.v,true)});
@@ -688,10 +690,12 @@ $('lkR').onclick=async()=>{try{await api('look/'+lk.id,{method:'DELETE'});delete
 $('lkX').onclick=async()=>{const {id,v,dirty}=lk;
  try{if(dirty){if(id){const d=await api('look/'+id,{method:'PUT',json:v});S.looks[id]=d.look}else{const d=await api('cfg',{method:'PUT',json:v});S.cfg=d.cfg}toast('Фон сохранён')}}catch(e){toast(e.message);return}
  lk=null;$('look').hidden=true;$('app').style.visibility='';$('nav').hidden=false;bgKey='';const t=topC();if(t)setBg(BY[t.dataset.id]);paintPosters()};
-$('bFile').addEventListener('change',async()=>{const file=$('bFile').files[0];if(!file||!lk||!lk.id)return;const id=lk.id;toast('Загружаю фото…');
- try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);
-  for(const q of [.86,.76,.66]){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&blob.size<1850*1024)break}}finally{URL.revokeObjectURL(u)}
-  const d=await api('backdrop/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.backdrops[id]=d.v;bgKey='';if(lk&&lk.id===id)paintLook();toast('Фото фона загружено')}catch(e){toast(e.message||'Не загрузилось')}});
+$('bFile').addEventListener('change',async()=>{const file=$('bFile').files[0];if(!file||!lk||!lk.id)return;const id=lk.id,f=BY[id];
+ try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u),ar=scrAr(),bx=await cropUI(im,'Фон · '+f.t,{aspect:ar,full:1});if(!bx)return;toast('Сохраняю фон…');blob=await backdropFrom(im,bx,ar)}finally{URL.revokeObjectURL(u)}
+  const d=await api('backdrop/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.backdrops[id]=d.v;bgKey='';if(lk&&lk.id===id)paintLook();toast('Фон сохранён')}catch(e){toast(e.message||'Не загрузилось')}});
+async function refitBackdrop(id){const f=BY[id];try{const r=await fetch(`/api/backdrop/${id}?v=${S.backdrops[id]}&t=${S.token}`);const u=URL.createObjectURL(await r.blob());
+ try{const im=await loadImg(u),ar=scrAr(),bx=await cropUI(im,'Фон · '+f.t,{aspect:ar,full:1});if(!bx)return;toast('Сохраняю фон…');const blob=await backdropFrom(im,bx,ar);
+  const d=await api('backdrop/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.backdrops[id]=d.v;bgKey='';if(lk&&lk.id===id)paintLook();toast('Фон сохранён')}finally{URL.revokeObjectURL(u)}}catch(e){toast(e.message||'Не получилось')}}
 
 /* ---------- карточка фильма ---------- */
 let detId=null,tvId=null;
@@ -871,32 +875,61 @@ async function enhance(src,bx){const im=typeof src==='string'?await loadImg(src)
  const step=(nw,nh)=>{const n=document.createElement('canvas');n.width=nw;n.height=nh;const ng=n.getContext('2d');ng.imageSmoothingEnabled=true;ng.imageSmoothingQuality='high';ng.drawImage(can,0,0,nw,nh);can=n};
  while(can.width<TW/1.6)step(Math.round(can.width*1.6),Math.round(can.width*1.6*1.5));while(can.width>TW*2)step(Math.round(can.width/2),Math.round(can.width/2*1.5));step(TW,TH);g=can.getContext('2d',{willReadFrequently:true});sharpen(g,TW,TH,up>1.3?.7:up>1.05?.45:.25);
  for(const q of [.9,.82,.72]){const out=await new Promise(r=>can.toBlob(r,'image/jpeg',q));if(out&&out.size<1850*1024)return out}throw new Error('Не удалось сжать')}
-/* ---------- ручная обрезка постера ---------- */
-function cropUI(im,title,full){return new Promise(res=>{
- const box=$('crop'),img=$('cImg'),fr=$('cFrame'),W=im.naturalWidth,H=im.naturalHeight;
+/* ---------- ручная обрезка (как обои на iPhone) ---------- */
+// Заливка пустых краёв: края картинки растягиваются и сильно размываются — цвет продолжается сам.
+function fillTiny(im,b,tw,th){const W=im.naturalWidth,H=im.naturalHeight,t=document.createElement('canvas');t.width=tw;t.height=th;const g=t.getContext('2d');g.imageSmoothingQuality='high';
+ const k=tw/b.w,dx=-b.x*k,dy=-b.y*k,dw=W*k,dh=H*k;g.drawImage(im,dx,dy,dw,dh);
+ const L=Math.max(0,Math.ceil(dx)),R=Math.min(tw,Math.floor(dx+dw)),T=Math.max(0,Math.ceil(dy)),B=Math.min(th,Math.floor(dy+dh));
+ if(R>L&&B>T){if(L>0)g.drawImage(t,L,T,1,B-T,0,T,L+1,B-T);if(R<tw)g.drawImage(t,R-1,T,1,B-T,R-1,T,tw-R+1,B-T);
+  if(T>0)g.drawImage(t,0,T,tw,1,0,0,tw,T+1);if(B<th)g.drawImage(t,0,B-1,tw,1,0,B-1,tw,th-B+1)}
+ return t}
+function renderBox(im,b,OW,OH){const W=im.naturalWidth,H=im.naturalHeight,c=document.createElement('canvas');c.width=OW;c.height=OH;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ const inside=b.x>=-.5&&b.y>=-.5&&b.x+b.w<=W+.5&&b.y+b.h<=H+.5;
+ if(!inside){const tw=28,th=Math.max(2,Math.round(28*OH/OW));let t=fillTiny(im,b,tw,th);
+  const m=document.createElement('canvas');m.width=Math.round(OW/6);m.height=Math.round(OH/6);const mg=m.getContext('2d');mg.imageSmoothingQuality='high';mg.drawImage(t,0,0,m.width,m.height);g.drawImage(m,0,0,OW,OH)}
+ const sx=OW/b.w,sy=OH/b.h,dx=-b.x*sx,dy=-b.y*sy,dw=W*sx,dh=H*sy;
+ if(inside){g.drawImage(im,b.x,b.y,b.w,b.h,0,0,OW,OH);return c}
+ const f=document.createElement('canvas');f.width=OW;f.height=OH;const fg=f.getContext('2d');fg.imageSmoothingQuality='high';fg.drawImage(im,dx,dy,dw,dh);
+ const fe=Math.round(Math.min(OW,OH)*.07);fg.globalCompositeOperation='destination-out';
+ const er=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const gr=fg.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=gr;fg.fillRect(rx,ry,rw,rh)};
+ if(dx>0)er(dx,0,dx+fe,0,dx-1,0,fe+1,OH);if(dx+dw<OW)er(dx+dw,0,dx+dw-fe,0,dx+dw-fe,0,fe+1,OH);
+ if(dy>0)er(0,dy,0,dy+fe,0,dy-1,OW,fe+1);if(dy+dh<OH)er(0,dy+dh,0,dy+dh-fe,0,dy+dh-fe,OW,fe+1);
+ g.drawImage(f,0,0);return c}
+async function toJpeg(c){for(const q of [.9,.82,.72,.62]){const out=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(out&&out.size<1850*1024)return out}throw new Error('Не удалось сжать')}
+// Постер 2:3: если кадр внутри картинки — прежнее улучшение качества, если увели за край — с заливкой.
+async function posterFrom(im,b){const W=im.naturalWidth,H=im.naturalHeight;if(b.x>=-.5&&b.y>=-.5&&b.x+b.w<=W+.5&&b.y+b.h<=H+.5)return enhance(im,b);
+ const c=renderBox(im,b,TW,TH);sharpen(c.getContext('2d',{willReadFrequently:true}),TW,TH,.3);return toJpeg(c)}
+function cropUI(im,title,opt){opt=opt||{};return new Promise(res=>{
+ const box=$('crop'),img=$('cImg'),fr=$('cFrame'),cf=$('cFill'),W=im.naturalWidth,H=im.naturalHeight,ar=opt.aspect||2/3;
  $('cT').textContent=title||'';img.src=im.src;img.style.width=W+'px';img.style.height=H+'px';box.hidden=false;
- const vw=innerWidth,vh=innerHeight,fw=Math.min(vw*.84,(vh-200)/1.5,520),fh=fw*1.5,fx=(vw-fw)/2,fy=(vh-fh)/2-6;
- Object.assign(fr.style,{left:fx+'px',top:fy+'px',width:fw+'px',height:fh+'px'});
- const minS=Math.max(fw/W,fh/H),maxS=minS*8;let s,x,y;
- const init=()=>{const b=full?{x:0,y:0,w:W,h:H}:frameBox(im);s=Math.max(minS,fw/b.w);x=-b.x*s;y=-b.y*s;if(full){x=(fw-W*s)/2;y=(fh-H*s)/2}clamp();draw()};
- const clamp=()=>{s=Math.min(maxS,Math.max(minS,s));x=Math.min(0,Math.max(fw-W*s,x));y=Math.min(0,Math.max(fh-H*s,y))};
- const draw=()=>{img.style.transform=`translate(${fx+x}px,${fy+y}px) scale(${s})`};
+ const vw=innerWidth,vh=innerHeight,fw=Math.min(vw*.84,(vh-200)*ar,520),fh=fw/ar,fx=(vw-fw)/2,fy=(vh-fh)/2-6;
+ for(const el of [fr,cf])Object.assign(el.style,{left:fx+'px',top:fy+'px',width:fw+'px',height:fh+'px'});
+ cf.width=28;cf.height=Math.max(2,Math.round(28/ar));
+ const cover=Math.max(fw/W,fh/H),minS=cover*.35,maxS=cover*8;let s,x,y,raf=0;
+ const init=()=>{if(opt.full){s=cover;x=(fw-W*s)/2;y=(fh-H*s)/2}else{const b=frameBox(im);s=Math.max(cover,fw/b.w);x=-b.x*s;y=-b.y*s}clamp();draw()};
+ // можно увести за край, но картинка всегда остаётся хотя бы наполовину в рамке
+ const clamp=()=>{s=Math.min(maxS,Math.max(minS,s));const w=W*s,h=H*s;x=Math.min(Math.max(0,fw-w)+fw*.45,Math.max(Math.min(0,fw-w)-fw*.45,x));y=Math.min(Math.max(0,fh-h)+fh*.45,Math.max(Math.min(0,fh-h)-fh*.45,y))};
+ const paintFill=()=>{raf=0;const t=fillTiny(im,{x:-x/s,y:-y/s,w:fw/s,h:fh/s},cf.width,cf.height),g=cf.getContext('2d');g.clearRect(0,0,cf.width,cf.height);g.drawImage(t,0,0)};
+ const draw=()=>{img.style.transform=`translate(${fx+x}px,${fy+y}px) scale(${s})`;if(!raf)raf=requestAnimationFrame(paintFill)};
  const zoomAt=(k,cx,cy)=>{const ns=Math.min(maxS,Math.max(minS,s*k)),px=cx-fx,py=cy-fy;x=px-(px-x)*ns/s;y=py-(py-y)*ns/s;s=ns;clamp();draw()};
  const pts=new Map();let last=null;
  const mid=()=>{const a=[...pts.values()];return a.length<2?a[0]:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
  const down=e=>{if(e.target.closest('button'))return;box.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});last=mid();box.classList.add('mv')};
  const move=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const m=mid();if(!last||!m){last=m;return}
-  if(pts.size>1&&last.d&&m.d){zoomAt(m.d/last.d,m.x,m.y)}x+=m.x-last.x;y+=m.y-last.y;clamp();draw();last=m};
+  if(pts.size>1&&last.d&&m.d)zoomAt(m.d/last.d,m.x,m.y);x+=m.x-last.x;y+=m.y-last.y;clamp();draw();last=m};
  const up=e=>{pts.delete(e.pointerId);last=mid();if(!pts.size)box.classList.remove('mv')};
  const wheel=e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)};
- let lastTap=0;const dbl=e=>{if(e.target.closest('button'))return;const t=Date.now();if(t-lastTap<300)zoomAt(s>minS*1.05?minS/s:2,e.clientX,e.clientY);lastTap=t};
- box.addEventListener('pointerdown',down);box.addEventListener('pointermove',move);box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);box.addEventListener('wheel',wheel,{passive:false});box.addEventListener('pointerup',dbl);
- const done=v=>{box.hidden=true;img.src='';box.removeEventListener('pointerdown',down);box.removeEventListener('pointermove',move);box.removeEventListener('pointerup',up);box.removeEventListener('pointercancel',up);box.removeEventListener('wheel',wheel);box.removeEventListener('pointerup',dbl);res(v)};
+ let lastTap=0;const dbl=e=>{if(e.target.closest('button'))return;const t=Date.now();if(t-lastTap<300)zoomAt(s>cover*1.05?cover/s:2,e.clientX,e.clientY);lastTap=t};
+ const ev=[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',up],['pointerup',dbl]];
+ ev.forEach(([n,h])=>box.addEventListener(n,h));box.addEventListener('wheel',wheel,{passive:false});
+ const done=v=>{box.hidden=true;img.src='';ev.forEach(([n,h])=>box.removeEventListener(n,h));box.removeEventListener('wheel',wheel);res(v)};
  $('cNo').onclick=()=>done(null);$('cReset').onclick=init;
  $('cYes').onclick=()=>done({x:-x/s,y:-y/s,w:fw/s,h:fh/s});
  init()})}
+const scrAr=()=>Math.min(.75,Math.max(.4,innerWidth/innerHeight));
+async function backdropFrom(im,b,ar){const OW=1080,OH=Math.min(2400,Math.round(OW/ar));return toJpeg(renderBox(im,b,OW,OH))}
 $('pFile').addEventListener('change',async()=>{const file=$('pFile').files[0],id=upFor;upFor=null;if(!file||!id)return;const f=BY[id];busy.add(id);paintPosters();
- try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u);const bx=await cropUI(im,f.t);if(!bx){busy.delete(id);paintPosters();return}blob=await enhance(im,bx)}finally{URL.revokeObjectURL(u)}
+ try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u);const bx=await cropUI(im,f.t);if(!bx){busy.delete(id);paintPosters();return}blob=await posterFrom(im,bx)}finally{URL.revokeObjectURL(u)}
   const d=await api('poster/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.posters[id]=d.v;SND.tada();toast(`Постер «${f.t}» загружен`)}catch(e){toast(e.message||'Не загрузилось')}
  busy.delete(id);paintPosters();if(lk&&lk.id===id){bgKey='';paintLook()}else refreshAll()});
 
