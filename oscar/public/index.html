@@ -864,10 +864,14 @@ async function refitBackdrop(id){const f=BY[id];try{const r=await fetch(`/api/ba
 
 /* ---------- карточка фильма ---------- */
 let detId=null,tvId=null;
-function openDet(id){bgCmd('pauseVideo');detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();history.pushState({d:1},'')}
+let navN=0,skipPop=0;
+function pushNav(t){try{history.pushState({o:t},'');navN++}catch(_){}}
+function goHome(){try{closeSheet()}catch(_){}try{closeDet()}catch(_){}try{pwClose()}catch(_){}
+ if(navN>0){skipPop++;const n=navN;navN=0;history.go(-n)}if($('vRate').hidden)show('Rate')}
+function openDet(id){if(detId===id&&$('det').classList.contains('on'))return;bgCmd('pauseVideo');detId=id;tvId=undefined;meta(BY[id]);paintTv();paintDetail();$('det').scrollTop=0;$('det').classList.add('on');SND.boom();pushNav('d')}
 function closeDet(){if(!detId)return;detId=null;bgCmd('playVideo');$('det').classList.remove('on');setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null}},460)}
-window.addEventListener('popstate',()=>{if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
-$('dBack').onclick=()=>history.back();
+window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(navN>0)navN--;if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
+$('dBack').onclick=goHome;
 $('dLater').onclick=()=>{if(detId)toggleLater(detId)};
 function paintTv(){const f=BY[detId];if(!f)return;const m=meta(f),n=note(f),id=n.trailer||(m&&m.trailer)||'';
  if(id===tvId)return;
@@ -964,7 +968,7 @@ function paintRuler(k){const st=R[k],el=st.el,fw=st.cells[0].offsetWidth||1,x=el
 document.querySelectorAll('.strip').forEach(el=>{const k=el.dataset.k,st={el,user:false,cur:null,cells:[...el.querySelectorAll('.fc')]};R[k]=st;
  const mark=()=>{st.user=true};['pointerdown','touchstart','wheel'].forEach(t=>el.addEventListener(t,mark,{passive:true}));
  let raf=0;el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintRuler(k)})},{passive:true});
- el.addEventListener('click',e=>{const c=e.target.closest('.fc');if(!c)return;st.user=true;el.scrollTo({left:+c.dataset.n*c.offsetWidth,behavior:'smooth'})})});
+ el.addEventListener('click',e=>{const c=e.target.closest('.fc');if(!c)return;st.user=true;const to=+c.dataset.n*c.offsetWidth;if(Math.abs(el.scrollLeft-to)<2)paintRuler(k);else el.scrollTo({left:to,behavior:'smooth'})})});
 const SAY=['Ноль. Совсем мимо','Очень слабо','Слабо','Так себе','Ниже среднего','Средне','Неплохо','Хорошо','Отлично','Великолепно','Шедевр'];
 function showVal(k,v){if(k[0]==='_')return;if(k==='overall')$('oCap').textContent=v==null?'Пока без оценки':`${v} из 10 — ${SAY[v]}`;else{const o=$('o_'+k);if(o)o.textContent=v==null?'—':v}}
 function setRuler(k,v){const st=R[k];st.user=false;RV[k]=v==null?null:v;$('rw_'+k).classList.toggle('unset',v==null);const fw=st.cells[0].offsetWidth||0;st.el.scrollLeft=(v==null?5:v)*fw;st.cur=null;st.cells.forEach(c=>c.classList.remove('on'));paintRuler(k);showVal(k,RV[k])}
@@ -1020,7 +1024,8 @@ $('rvProg').style.padding='8px 0';
  tr.addEventListener('pointerup',e=>{if(!on)return;on=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.4)return;if(dx<0&&step<NSTEP-1)next();if(dx>0)prev()});
  tr.addEventListener('pointercancel',()=>on=false)})();
 if(window.visualViewport){const vv=visualViewport,fit=()=>{const sh=$('sheet');if(!sh.classList.contains('on')){sh.style.height='';sh.style.top='';return}sh.style.height=vv.height+'px';sh.style.top=vv.offsetTop+'px';$('chat').scrollTop=1e6};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
-function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
+function openSheet(id){if($('sheet').classList.contains('on')||!BY[id])return;try{fillSheet(id)}catch(e){console.error(e);$('sheet').classList.add('on');go(0,true)}pushNav('s')}
+function fillSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
  $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${G[f.g][0]} · ${f.y}${f.soon?' · оцените после просмотра':''}`;
  const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];$('rvBg').style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;
  $('sheet').classList.add('on');go(0,true);
@@ -1032,10 +1037,9 @@ function openSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
   $(box).innerHTML=tiles(list,cur);$(box).hidden=!list.length;
   const custom=cur&&!list.some(([n])=>n===cur);$(inp).value=custom?cur:'';$(inp).hidden=!(custom||!list.length);$(lnk).hidden=!$(inp).hidden}
  MSG=d.comment?String(d.comment).split('\n').filter(Boolean):[];$('fC').value='';growC();chatInit(f);
- $('sSave').disabled=false;$('sSkip').disabled=false;document.querySelectorAll('.rvS').forEach(x=>x.scrollTop=0);go(0,true);
- history.pushState({s:1},'')}
+ $('sSave').disabled=false;$('sSkip').disabled=false;document.querySelectorAll('.rvS').forEach(x=>x.scrollTop=0);go(0,true)}
 function closeSheet(){sId=null;pwClose();$('sheet').classList.remove('on');$('back2').classList.remove('on');$('sheet').style.height='';$('sheet').style.top=''}
-$('sX').onclick=()=>history.back();$('back2').onclick=()=>{if($('mod').classList.contains('on'))closeMod();else history.back()};
+$('sX').onclick=goHome;$('back2').onclick=()=>{if($('mod').classList.contains('on'))closeMod();else goHome()};
 document.addEventListener('keydown',e=>{if(!$('sheet').classList.contains('on')||e.target.closest('input,textarea'))return;if(e.key==='Escape'&&$('pw').classList.contains('on')){e.stopImmediatePropagation();pwClose();return}if(e.key==='ArrowRight'&&step<NSTEP-1)next();if(e.key==='ArrowLeft')prev()},true);
 function scorePop(v){const el=$('scorePop');el.innerHTML=`${v}/10<small>${SAY[v]||''}</small>`;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');setTimeout(()=>SND.stamp(),180)}
 async function saveR(id,data){await api('rate/'+id,{method:'PUT',json:data});S.ratings[id]={...data,who:S.me,id};if(data.overall!=null||data.nw)S.progress[S.me]=F.filter(rated).length;paintProg()}
@@ -1046,7 +1050,7 @@ async function doSave(){if(!sId)return;const f=BY[sId];if(needOverall())return;
   actor:pickVal('pA','fA'),actress:pickVal('pS','fS'),comment:MSG.join('\n').slice(0,3000)};
  for(const k of Object.keys(R))if(k[0]!=='_')d[k]=RV[k]??null;
  const b=$('sSave');b.disabled=true;$('sSaveT').textContent='Сохраняю…';$('sSkip').disabled=true;
- try{await saveR(f.id,d);history.back();scorePop(d.overall);
+ try{await saveR(f.id,d);goHome();scorePop(d.overall);
   const t=topC();if(!$('vRate').hidden&&t&&t.dataset.id===f.id)fly(t,1);else refreshAll();
   if(!queue().length)setTimeout(()=>SND.fanfare(),500);
  }catch(e){b.disabled=false;$('sSkip').disabled=false;chatBtns();toast(e.message)}}
