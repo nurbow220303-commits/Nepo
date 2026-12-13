@@ -119,13 +119,21 @@ export class Store extends DurableObject {
       }
 
       // Перенос из первой версии: только пока ни одного PIN нет.
+      // Пока PIN нет — перенос открыт всем; потом — только NEPO после входа.
+      // Уже заданные PIN-коды не перезаписываются.
       if (path === '/api/import' && method === 'POST') {
-        for (const w of WHO) if (await st.get('pin:' + w)) return json({ error: 'Данные уже перенесены' }, 409);
+        let any = false;
+        for (const w of WHO) if (await st.get('pin:' + w)) any = true;
+        if (any) {
+          const t = request.headers.get('x-token') || '';
+          const ss = /^[0-9a-f]{48}$/.test(t) ? await st.get('sess:' + t) : null;
+          if (!ss || ss.who !== 'nepo') return json({ error: 'Перенос делает NEPO после входа' }, 403);
+        }
         const body = await request.json();
         let n = 0;
         for (const w of WHO) {
           const h = body?.pins?.[w];
-          if (typeof h === 'string' && /^[0-9a-fh]{6,80}$/.test(h)) await st.put('pin:' + w, h);
+          if (typeof h === 'string' && /^[0-9a-fh]{6,80}$/.test(h) && !(await st.get('pin:' + w))) await st.put('pin:' + w, h);
         }
         for (const r of body?.ratings || []) {
           if (!r || !WHO.includes(r.who) || !okId(r.id)) continue;

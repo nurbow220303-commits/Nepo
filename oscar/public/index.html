@@ -111,7 +111,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 #bg>div{position:absolute;inset:-24px;background-size:cover;background-position:center;opacity:0;transition:opacity .8s ease;overflow:hidden;container-type:size}
 #bg>div.on{opacity:1}
-.bgv{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%) scale(1.18);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+.bgv{position:absolute;top:50%;left:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+#bg>div::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim,.15));pointer-events:none}
+#bg>div>.bgi{position:absolute;inset:0;background:inherit}
 .bgv.on{opacity:1}
 .vt{padding-top:6px!important}
 #nav{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--sat)) 16px 8px;pointer-events:none}
@@ -488,16 +490,19 @@ async function logout(silent){try{if(!silent)await api('logout',{method:'POST',n
 
 /* перенос из первой версии */
 $('impSkip').onclick=()=>{ls.set('osc_skipimp',1);paintLock()};
+async function doImport(file,say,inApp){
+ const data=JSON.parse(await file.text());
+ const d=await api('import',{method:'POST',json:{pins:data.pins,ratings:data.ratings},noOut:1});if(!inApp)S.token=d.token;
+ const ids=Object.keys(data.posters||{}).filter(id=>/^m\d+$/.test(id)&&id!=='m25');let i=0;
+ for(const id of ids){i++;say(`Переношу постеры: ${i} из ${ids.length}`,i/ids.length);
+  const b64=String(data.posters[id]).split(',').pop(),bin=atob(b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+  try{await api('poster/'+id,{method:'PUT',body:new Blob([u],{type:'image/jpeg'}),headers:{'content-type':'image/jpeg'}})}catch(e){}
+  data.posters[id]=null}
+ return {ratings:d.ratings,posters:ids.length}}
 $('impFile').addEventListener('change',async()=>{const file=$('impFile').files[0];if(!file)return;
  $('impProg').hidden=false;const bar=$('impBar'),tx=$('impTxt');tx.textContent='Читаю файл…';
- try{const data=JSON.parse(await file.text());
-  const d=await api('import',{method:'POST',json:{pins:data.pins,ratings:data.ratings},noOut:1});S.token=d.token;
-  const ids=Object.keys(data.posters||{});let i=0;
-  for(const id of ids){i++;tx.textContent=`Переношу постеры: ${i} из ${ids.length}`;bar.style.width=(i/ids.length*100)+'%';
-   if(!/^m\d+$/.test(id)||id==='m25')continue;
-   const b64=String(data.posters[id]).split(',').pop(),bin=atob(b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
-   try{await api('poster/'+id,{method:'PUT',body:new Blob([u],{type:'image/jpeg'}),headers:{'content-type':'image/jpeg'}})}catch(e){}}
-  tx.textContent=`Готово: перенесено оценок ${d.ratings}, постеров ${ids.length}. Теперь войди по своему старому PIN.`;
+ try{const r=await doImport(file,(t,k)=>{tx.textContent=t;bar.style.width=(k*100)+'%'},false);
+  tx.textContent=`Готово: оценок ${r.ratings}, постеров ${r.posters}. Теперь войди по своему старому коду.`;
   S.token=null;status=await api('status',{noOut:1});setTimeout(paintLock,2200);
  }catch(e){tx.textContent='Не получилось: '+e.message}});
 
@@ -520,22 +525,24 @@ const DEF_LOOK={blur:2,dim:15};
 const lookOf=f=>(S.looks&&S.looks[f.id])||S.cfg||DEF_LOOK;
 const trOf=f=>{const m=meta(f);return note(f).trailer||(m&&m.trailer)||''};
 function bgSpec(f,lk){const id=f.id,bv=(S.backdrops||{})[id],u=bv?`/api/backdrop/${id}?v=${bv}&t=${S.token}`:pUrl(f),p=G[f.g][1][hs(f.t)%3];lk=lk||lookOf(f);
- return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,tr:trOf(f),filter:`blur(${(lk.blur*.6).toFixed(1)}px) brightness(${(1-lk.dim/100).toFixed(2)})`}}
+ return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,tr:trOf(f),blur:lk.blur?`blur(${(lk.blur*.6).toFixed(1)}px)`:'',dim:(lk.dim/100).toFixed(2)}}
+function applyLook(el,sp){el.style.setProperty('--dim',sp.dim);el.style.filter=el.querySelector('iframe.bgv')?'':sp.blur}
 function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+'|'+sp.tr,box=$('bg'),cur=box.lastElementChild;
- if(cur&&cur.dataset.key===key){cur.style.filter=sp.filter;return}
- const el=document.createElement('div');el.dataset.key=key;el.style.background=sp.img;el.style.filter=sp.filter;box.appendChild(el);
+ if(cur&&cur.dataset.key===key){applyLook(cur,sp);return}
+ const el=document.createElement('div');el.dataset.key=key;el.style.background=sp.img;applyLook(el,sp);box.appendChild(el);
  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
- [...box.children].forEach(c=>{if(c!==el){c.classList.remove('on');setTimeout(()=>c.remove(),900)}});
+ [...box.children].forEach(c=>{if(c!==el){c.classList.remove('on');c.querySelectorAll('iframe').forEach(x=>x.remove());setTimeout(()=>c.remove(),900)}});
  const my=++bgSeq;if(sp.tr)setTimeout(()=>{if(my===bgSeq&&el.isConnected)addVid(el,sp.tr)},live?0:450);
 }
 function addVid(el,id){const fr=document.createElement('iframe'),e=encodeURIComponent(id);fr.className='bgv';fr.tabIndex=-1;fr.setAttribute('aria-hidden','true');fr.allow='autoplay; encrypted-media';
  fr.src=`https://www.youtube-nocookie.com/embed/${e}?autoplay=1&mute=1&loop=1&playlist=${e}&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
  fr.onload=()=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(_){}fr._t=setTimeout(()=>{if(!fr._err)fr.classList.add('on')},5000)};
- el.appendChild(fr)}
+ el.style.filter='';el.appendChild(fr)}
 window.addEventListener('message',e=>{if(!/youtube/.test(e.origin||''))return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(_){return}if(!d)return;
  const fr=[...document.querySelectorAll('iframe.bgv')].find(x=>x.contentWindow===e.source);if(!fr)return;
  if(d.event==='onError'){fr._err=1;clearTimeout(fr._t);fr.remove();return}
  if(d.info&&d.info.playerState===1&&!fr.classList.contains('on')){clearTimeout(fr._t);setTimeout(()=>fr.classList.add('on'),350)}});
+document.addEventListener('visibilitychange',()=>bgCmd(document.hidden?'pauseVideo':'playVideo'));
 function bgCmd(func){document.querySelectorAll('iframe.bgv').forEach(fr=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),'*')}catch(_){}})}
 
 /* ---------- настройка фона ---------- */
@@ -695,7 +702,7 @@ function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
   <button class="li" id="tImdb">Скрыть рейтинги IMDb<span class="tg${p.hideImdb?' on':''}"></span></button>
   <button class="li" id="tSnd">Кинозвуки<span class="tg${p.sound!==false?' on':''}"></span></button>
   <button class="li" id="pAdd">Добавить фильм<small>＋</small></button>
-  ${S.me==='nepo'?`<button class="li" id="pLook">Фон для всех фильмов<small>›</small></button><button class="li" id="pPost">Постеры и фоны<small>${nP} из ${F.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button>`:''}
+  ${S.me==='nepo'?`<button class="li" id="pLook">Фон для всех фильмов<small>›</small></button><button class="li" id="pPost">Постеры и фоны<small>${nP} из ${F.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button><button class="li" id="pImp">Перенести из старого приложения<small id="pImpS">›</small></button><input type="file" id="impFile2" accept=".json,application/json" hidden>`:''}
   <button class="li" id="pPin">Сменить код<small>›</small></button>
   <button class="li" id="pOut" style="color:#ff6b6b">Выйти</button>
  </div><div id="pGrid"></div></div>`;
@@ -708,6 +715,9 @@ function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
  if($('pExp'))$('pExp').onclick=async()=>{try{const d=await api('export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='oscar-ocenki.json';document.body.appendChild(a);a.click();a.remove();toast('Файл сохранён — отправь его Claude')}catch(e){toast(e.message)}};
  if($('pPost'))$('pPost').onclick=paintPosters;
  if($('pLook'))$('pLook').onclick=()=>openLook(null);
+ if($('pImp')){$('pImp').onclick=()=>{$('impFile2').value='';$('impFile2').click()};
+  $('impFile2').onchange=async()=>{const file=$('impFile2').files[0];if(!file)return;const say=t=>{const e=$('pImpS');if(e)e.textContent=t};
+   try{say('Читаю файл…');const r=await doImport(file,t=>say(t),true);await loadState();refreshAll();paintProf();toast(`Перенесено: оценок ${r.ratings}, постеров ${r.posters}`)}catch(e){say('›');toast('Не получилось: '+e.message)}}}
 }
 function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(S.me,p);$('navAv').innerHTML=avIn(S.me,p);$('navAv').style.background=p.color||DEFC[S.me]}
 
