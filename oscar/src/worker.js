@@ -185,12 +185,16 @@ export class Store extends DurableObject {
         }
         const posters = {};
         for (const [k, v] of await st.list({ prefix: 'pmeta:' })) posters[k.slice(6)] = v.v;
+        const backdrops = {}, looks = {};
+        for (const [k, v] of await st.list({ prefix: 'bmeta:' })) backdrops[k.slice(6)] = v.v;
+        for (const [k, v] of await st.list({ prefix: 'look:' })) looks[k.slice(5)] = v;
+        const cfg = (await st.get('cfg')) || null;
         const notes = {};
         for (const [k, v] of await st.list({ prefix: 'note:' })) notes[k.slice(5)] = v;
         const custom = [...(await st.list({ prefix: 'film:' })).values()];
         const profiles = {};
         for (const w of WHO) profiles[w] = (await st.get('profile:' + w)) || {};
-        return json({ me, ratings, progress, posters, notes, custom, profiles, later: (await st.get('later:' + me)) || [] });
+        return json({ me, ratings, progress, posters, backdrops, looks, cfg, notes, custom, profiles, later: (await st.get('later:' + me)) || [] });
       }
 
       if (parts[1] === 'rate' && okId(id)) {
@@ -263,6 +267,33 @@ export class Store extends DurableObject {
         }
         if (method === 'DELETE') { await st.delete(['poster:' + id, 'pmeta:' + id]); return json({ ok: true }); }
       }
+
+      // Свой фон для фильма: фото и настройки размытия/затемнения.
+      if (parts[1] === 'backdrop' && okId(id)) {
+        if (method === 'GET') {
+          const meta = await st.get('bmeta:' + id);
+          const data = meta && await st.get('bimg:' + id);
+          if (!data) return new Response('Нет фона', { status: 404 });
+          return new Response(data, { headers: { 'content-type': meta.type, 'cache-control': 'private, max-age=31536000, immutable' } });
+        }
+        if (method === 'PUT') {
+          const type = (request.headers.get('content-type') || '').split(';')[0];
+          if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) return json({ error: 'Нужен JPG, PNG или WEBP' }, 415);
+          const buf = await request.arrayBuffer();
+          if (!buf.byteLength || buf.byteLength > MAX_POSTER) return json({ error: 'Файл слишком большой' }, 413);
+          await st.put('bimg:' + id, new Uint8Array(buf));
+          const v = Date.now().toString(36);
+          await st.put('bmeta:' + id, { type, v });
+          return json({ ok: true, v });
+        }
+        if (method === 'DELETE') { await st.delete(['bimg:' + id, 'bmeta:' + id]); return json({ ok: true }); }
+      }
+      const look = b => ({ blur: Math.max(0, Math.min(100, Math.round(+b?.blur || 0))), dim: Math.max(0, Math.min(100, Math.round(+b?.dim || 0))) });
+      if (parts[1] === 'look' && okId(id)) {
+        if (method === 'PUT') { const l = look(await request.json()); await st.put('look:' + id, l); return json({ ok: true, look: l }); }
+        if (method === 'DELETE') { await st.delete('look:' + id); return json({ ok: true }); }
+      }
+      if (path === '/api/cfg' && method === 'PUT') { const l = look(await request.json()); await st.put('cfg', l); return json({ ok: true, cfg: l }); }
 
       if (path === '/api/film' && method === 'POST') {
         const b = await request.json();

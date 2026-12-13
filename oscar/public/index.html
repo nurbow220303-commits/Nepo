@@ -109,9 +109,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 <style>
 #app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 0 calc(110px + var(--sab))}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
-#bg div{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.15);transform:scale(1.1);opacity:0;transition:opacity .8s ease}
+#bg div{position:absolute;inset:-80px;background-size:cover;background-position:center;transform:scale(1.1);opacity:0;transition:opacity .8s ease}
 #bg div.on{opacity:1}
-#bg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
 .vt{padding-top:calc(16px + var(--sat))!important}
 nav.nb{position:fixed;left:50%;bottom:calc(14px + var(--sab));transform:translateX(-50%);z-index:30;display:flex;gap:4px;padding:6px;border-radius:32px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(0,0,0,.14);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 1px rgba(255,255,255,.06),0 20px 44px -16px rgba(0,0,0,.6)}
 nav.nb button{width:66px;height:50px;border-radius:26px;display:grid;place-items:center;color:rgba(255,255,255,.6);transition:background .35s,color .35s,box-shadow .35s}
@@ -248,6 +247,31 @@ input[type=range]{padding:0;border:0;background:none;height:38px;accent-color:va
 </div>
 <div class="mod" id="mod" role="dialog" aria-modal="true"></div>
 <input type="file" id="pFile" accept="image/png,image/jpeg,image/webp,image/*" hidden>
+<style>
+#look{position:fixed;inset:0;z-index:66;display:flex;flex-direction:column;gap:14px;padding:calc(18px + var(--sat)) 16px calc(16px + var(--sab))}
+#lookPrev{flex:1;min-height:0;display:grid;place-items:center}
+#lookPrev .card{position:relative;inset:auto;width:min(50vw,220px,calc((100svh - 440px)/1.5));height:calc(min(50vw,220px,calc((100svh - 440px)/1.5))*1.5 + 52px);transition:none}
+#lookPrev .ttl span{font-size:14px}
+.lp{width:100%;max-width:520px;margin:0 auto;padding:16px 18px 10px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(0,0,0,.3);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 20px 44px -16px rgba(0,0,0,.6)}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:12px}.lh b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh button{flex:none;min-height:40px;padding:0 18px;border-radius:99px;background:#fff;color:#111;font-weight:700;font-size:14px}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.lbtns .btn{min-height:40px;padding:0 14px;font-size:13px;border-radius:14px}
+.lsl{display:grid;grid-template-columns:100px 1fr 46px;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:600}
+.lsl output{text-align:right;color:#f3d585;font-weight:700}
+#lkR{display:block;margin:2px auto 0}
+#look:not([hidden]) ~ .toast{bottom:auto;top:calc(16px + var(--sat))}
+</style>
+<div id="look" hidden>
+  <div id="lookPrev"></div>
+  <div class="lp">
+    <div class="lh"><b id="lkT"></b><button id="lkX">Готово</button></div>
+    <div class="lbtns" id="lkBtns"></div>
+    <div class="lsl"><label for="lkB">Размытие</label><input type="range" id="lkB" min="0" max="100" step="1"><output id="lkBo"></output></div>
+    <div class="lsl"><label for="lkD">Затемнение</label><input type="range" id="lkD" min="0" max="100" step="1"><output id="lkDo"></output></div>
+    <button class="lnk" id="lkR">Вернуть как у всех</button>
+  </div>
+</div>
+<input type="file" id="bFile" accept="image/png,image/jpeg,image/webp,image/*" hidden>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -365,7 +389,7 @@ const DEFC={nepo:'#1c7ed6',dana:'#d6336c'};
 const pname=(w,p)=>String((p&&p.name)||NAMES[w]).toUpperCase();
 const avIn=(w,p)=>p&&p.av?`<img src="/api/avatar/${w}?v=${esc(p.av)}" alt="">`:esc(initials(pname(w,p)));
 
-let S={token:ls.get('osc_t'),me:null,ratings:{},progress:{},posters:{},notes:{},custom:[],profiles:{},later:[]},META=ls.get('osc_meta')||{};
+let S={token:ls.get('osc_t'),me:null,ratings:{},progress:{},posters:{},backdrops:{},looks:{},cfg:null,notes:{},custom:[],profiles:{},later:[]},META=ls.get('osc_meta')||{};
 async function api(path,opt={}){
  const h=opt.headers||{};if(S.token)h['x-token']=S.token;
  if(opt.json!==undefined){h['content-type']='application/json';opt.body=JSON.stringify(opt.json)}
@@ -481,8 +505,36 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S
 
 /* ---------- размытый фон ---------- */
 let bgOn=0,bgKey='';
-function setBg(f){if(!f)return;const u=pUrl(f),p=G[f.g][1][hs(f.t)%3],key=u||p.join();if(key===bgKey)return;bgKey=key;
- const L=$('bg').children;bgOn^=1;const el=L[bgOn];el.style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;el.classList.add('on');L[bgOn^1].classList.remove('on')}
+const DEF_LOOK={blur:100,dim:35};
+const lookOf=f=>(S.looks&&S.looks[f.id])||S.cfg||DEF_LOOK;
+function bgSpec(f,lk){const id=f.id,bv=(S.backdrops||{})[id],u=bv?`/api/backdrop/${id}?v=${bv}&t=${S.token}`:pUrl(f),p=G[f.g][1][hs(f.t)%3];lk=lk||lookOf(f);
+ return {img:u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`,filter:`blur(${(lk.blur*.6).toFixed(1)}px) brightness(${(1-lk.dim/100).toFixed(2)})`}}
+function setBg(f,lk,live){if(!f)return;const sp=bgSpec(f,lk),key=sp.img+sp.filter;if(key===bgKey)return;const L=$('bg').children;
+ if(live&&L[bgOn].dataset.img===sp.img){L[bgOn].style.filter=sp.filter;bgKey=key;return}
+ bgKey=key;bgOn^=1;const el=L[bgOn];el.style.background=sp.img;el.dataset.img=sp.img;el.style.filter=sp.filter;el.classList.add('on');L[bgOn^1].classList.remove('on')}
+
+/* ---------- настройка фона ---------- */
+let lk=null;
+function openLook(id){const t=topC(),f=id?BY[id]:(t?BY[t.dataset.id]:F[0]);if(!f)return;
+ lk={id,f,v:{...(id?lookOf(f):(S.cfg||DEF_LOOK))},dirty:false};$('app').style.visibility='hidden';$('nav').hidden=true;$('look').hidden=false;paintLook()}
+function paintLook(){const {id,f,v}=lk,bv=(S.backdrops||{})[id];
+ $('lkT').textContent=id?f.t:'Фон для всех фильмов';
+ $('lookPrev').innerHTML=`<div class="card">${poster(f)}<div class="ttl"><span>${esc(f.t)}</span></div></div>`;
+ $('lkBtns').innerHTML=id?`<button class="btn gl" id="lkP">Сменить постер</button><button class="btn gl" id="lkU">${bv?'Другое фото фона':'Фото для фона'}</button>${bv?'<button class="btn gl" id="lkDel">Убрать фото фона</button>':''}`:'';
+ $('lkBtns').hidden=!id;$('lkR').hidden=!(id&&S.looks&&S.looks[id]);
+ $('lkB').value=v.blur;$('lkD').value=v.dim;$('lkBo').textContent=v.blur+'%';$('lkDo').textContent=v.dim+'%';setBg(f,v,true);
+ if(id){$('lkP').onclick=()=>{upFor=id;$('pFile').value='';$('pFile').click()};$('lkU').onclick=()=>{$('bFile').value='';$('bFile').click()};
+  if($('lkDel'))$('lkDel').onclick=async()=>{try{await api('backdrop/'+id,{method:'DELETE'});delete S.backdrops[id];bgKey='';paintLook();toast('Фото фона убрано')}catch(e){toast(e.message)}}}
+}
+for(const [k,o,f] of [['lkB','lkBo','blur'],['lkD','lkDo','dim']])$(k).addEventListener('input',()=>{lk.v[f]=+$(k).value;lk.dirty=true;$(o).textContent=lk.v[f]+'%';setBg(lk.f,lk.v,true)});
+$('lkR').onclick=async()=>{try{await api('look/'+lk.id,{method:'DELETE'});delete S.looks[lk.id];lk.v={...(S.cfg||DEF_LOOK)};lk.dirty=false;paintLook();toast('Как у всех')}catch(e){toast(e.message)}};
+$('lkX').onclick=async()=>{const {id,v,dirty}=lk;
+ try{if(dirty){if(id){const d=await api('look/'+id,{method:'PUT',json:v});S.looks[id]=d.look}else{const d=await api('cfg',{method:'PUT',json:v});S.cfg=d.cfg}toast('Фон сохранён')}}catch(e){toast(e.message);return}
+ lk=null;$('look').hidden=true;$('app').style.visibility='';$('nav').hidden=false;bgKey='';const t=topC();if(t)setBg(BY[t.dataset.id]);paintPosters()};
+$('bFile').addEventListener('change',async()=>{const file=$('bFile').files[0];if(!file||!lk||!lk.id)return;const id=lk.id;toast('Загружаю фото…');
+ try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);
+  for(const q of [.86,.76,.66]){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&blob.size<1850*1024)break}}finally{URL.revokeObjectURL(u)}
+  const d=await api('backdrop/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.backdrops[id]=d.v;bgKey='';if(lk&&lk.id===id)paintLook();toast('Фото фона загружено')}catch(e){toast(e.message||'Не загрузилось')}});
 
 /* ---------- карточка фильма ---------- */
 let detId=null,tvId=null;
@@ -610,7 +662,7 @@ function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
   <button class="li" id="tImdb">Скрыть рейтинги IMDb<span class="tg${p.hideImdb?' on':''}"></span></button>
   <button class="li" id="tSnd">Кинозвуки<span class="tg${p.sound!==false?' on':''}"></span></button>
   <button class="li" id="pAdd">Добавить фильм<small>＋</small></button>
-  ${S.me==='nepo'?`<button class="li" id="pPost">Постеры<small>${nP} из ${F.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button>`:''}
+  ${S.me==='nepo'?`<button class="li" id="pLook">Фон для всех фильмов<small>›</small></button><button class="li" id="pPost">Постеры и фоны<small>${nP} из ${F.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button>`:''}
   <button class="li" id="pPin">Сменить код<small>›</small></button>
   <button class="li" id="pOut" style="color:#ff6b6b">Выйти</button>
  </div><div id="pGrid"></div></div>`;
@@ -622,14 +674,15 @@ function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
  $('pAdd').onclick=addFilm;$('pPin').onclick=changePin;$('pOut').onclick=()=>logout();
  if($('pExp'))$('pExp').onclick=async()=>{try{const d=await api('export');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='oscar-ocenki.json';document.body.appendChild(a);a.click();a.remove();toast('Файл сохранён — отправь его Claude')}catch(e){toast(e.message)}};
  if($('pPost'))$('pPost').onclick=paintPosters;
+ if($('pLook'))$('pLook').onclick=()=>openLook(null);
 }
 function enterHdr(){const p=S.profiles[S.me]||{};$('navAv').innerHTML=avIn(S.me,p);$('navAv').style.background=p.color||DEFC[S.me]}
 
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
 function paintPosters(){const g=$('pGrid');if(!g)return;
- g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм и выбери картинку. Лишние поля обрежутся, постер выровняется в 2:3 и станет чётче.</p><div class="grid" style="padding:12px 0">${F.map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${esc(f.t)}</small></button>`).join('')}</div>`}
-$('vProf').addEventListener('click',e=>{const b=e.target.closest('#pGrid button[data-id]');if(b&&!busy.has(b.dataset.id)){upFor=b.dataset.id;$('pFile').value='';$('pFile').click()}});
+ g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${F.map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${(S.backdrops||{})[f.id]||(S.looks||{})[f.id]?'🖼 ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
+$('vProf').addEventListener('click',e=>{const b=e.target.closest('#pGrid button[data-id]');if(b&&!busy.has(b.dataset.id))openLook(b.dataset.id)});
 const TW=1200,TH=1800;
 async function loadImg(src){const im=new Image();im.src=src;await im.decode();return im}
 function trimBox(im){const s=Math.min(1,400/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(2,Math.round(im.naturalWidth*s)),h=Math.max(2,Math.round(im.naturalHeight*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
@@ -645,7 +698,7 @@ async function enhance(src){const im=await loadImg(src),b=frameBox(im),up=TW/b.w
 $('pFile').addEventListener('change',async()=>{const file=$('pFile').files[0],id=upFor;upFor=null;if(!file||!id)return;const f=BY[id];busy.add(id);paintPosters();
  try{const u=URL.createObjectURL(file);let blob;try{blob=await enhance(u)}finally{URL.revokeObjectURL(u)}
   const d=await api('poster/'+id,{method:'PUT',body:blob,headers:{'content-type':'image/jpeg'}});S.posters[id]=d.v;SND.tada();toast(`Постер «${f.t}» загружен`)}catch(e){toast(e.message||'Не загрузилось')}
- busy.delete(id);paintPosters();refreshAll()});
+ busy.delete(id);paintPosters();if(lk&&lk.id===id){bgKey='';paintLook()}else refreshAll()});
 
 /* модальные окна */
 function openMod(html){$('mod').innerHTML=html;$('mod').classList.add('on');$('back2').classList.add('on')}
