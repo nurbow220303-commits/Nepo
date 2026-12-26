@@ -756,7 +756,7 @@ async function api(path,opt={}){
  if(!r.ok)throw Object.assign(new Error(d.error||'Ошибка сети'),{status:r.status});
  return d;
 }
-function rebuild(){F=BASE.map(mk).concat((S.custom||[]).map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));BY=Object.fromEntries(F.concat(UP).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
+function rebuild(){F=BASE.map(mk).concat((S.custom||[]).map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));F.sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));BY=Object.fromEntries(F.concat(UP).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
 rebuild();
 const note=f=>S.notes[f.id]||{};
 const myR=f=>S.ratings[f.id];
@@ -1185,7 +1185,7 @@ function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
 function paintPosters(){const g=$('pGrid');if(!g)return;
- g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${[...UP].sort((x,y)=>x.rel<y.rel?-1:1).concat(F).map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${(S.backdrops||{})[f.id]||(S.looks||{})[f.id]?'🖼 ':''}${f.up?'2027 · ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
+ g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${[...UP].sort((x,y)=>x.rel<y.rel?-1:1).concat(F).map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${f.up?'2027 · ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
 $('vProf').addEventListener('click',e=>{const b=e.target.closest('#pGrid button[data-id]');if(b&&!busy.has(b.dataset.id))openLook(b.dataset.id)});
 const TW=1200,TH=1800;
 async function loadImg(src){const im=new Image();im.src=src;await im.decode();return im}
