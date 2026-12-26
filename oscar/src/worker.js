@@ -202,7 +202,9 @@ export class Store extends DurableObject {
         const custom = [...(await st.list({ prefix: 'film:' })).values()];
         const profiles = {};
         for (const w of WHO) profiles[w] = (await st.get('profile:' + w)) || {};
-        return json({ me, ratings, progress, posters, backdrops, looks, cfg, notes, custom, profiles, later: (await st.get('later:' + me)) || [] });
+        const waits = { nepo: {}, dana: {} };
+        for (const [k, v] of await st.list({ prefix: 'wait:' })) { const [, w, fid] = k.split(':'); if (waits[w] && v) waits[w][fid] = v.v; }
+        return json({ me, ratings, progress, posters, backdrops, looks, cfg, notes, custom, profiles, waits, later: (await st.get('later:' + me)) || [] });
       }
 
       if (parts[1] === 'rate' && okId(id)) {
@@ -213,6 +215,17 @@ export class Store extends DurableObject {
           return json({ ok: true });
         }
         if (method === 'DELETE') { await st.delete(`rate:${me}:${id}`); return json({ ok: true }); }
+      }
+
+      if (parts[1] === 'wait' && okId(id)) {
+        if (method === 'PUT') {
+          const b = await request.json().catch(() => ({}));
+          const v = Number(b && b.v);
+          if (!Number.isInteger(v) || v < 0 || v > 10) return json({ error: 'Ожидание — число от 0 до 10' }, 400);
+          await st.put(`wait:${me}:${id}`, { v, ts: Date.now() });
+          return json({ ok: true, v });
+        }
+        if (method === 'DELETE') { await st.delete(`wait:${me}:${id}`); return json({ ok: true }); }
       }
 
       if (parts[1] === 'later' && okId(id)) {
@@ -356,7 +369,8 @@ export class Store extends DurableObject {
         const notes = Object.fromEntries([...(await st.list({ prefix: 'note:' }))].map(([k, v]) => [k.slice(5), v]));
         const custom = [...(await st.list({ prefix: 'film:' })).values()];
         const metas = Object.fromEntries([...(await st.list({ prefix: 'meta:' }))].map(([k, v]) => [k.slice(5), v.data]));
-        return json({ exported: new Date().toISOString(), ratings, notes, custom, metas });
+        const waits = [...(await st.list({ prefix: 'wait:' }))].map(([k, v]) => { const [, who, id] = k.split(':'); return { who, id, v: v.v, ts: v.ts }; });
+        return json({ exported: new Date().toISOString(), ratings, notes, custom, metas, waits });
       }
 
       return json({ error: 'Не найдено' }, 404);

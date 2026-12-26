@@ -138,11 +138,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #nL{width:46px;justify-content:center}
 #nD{gap:6px!important;padding:0 4px}
 #nD svg{width:27px;height:27px}
+#n27{padding:0 2px}
+#n27 b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:25px;font-weight:900;line-height:1;letter-spacing:.02em;color:rgba(255,255,255,.62);transition:color .25s,text-shadow .25s}
+#n27.on b{color:#f3d585;text-shadow:0 0 14px rgba(243,213,133,.55)}
 #nD b{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:24px;font-weight:900;line-height:1}
 #nR{position:absolute;bottom:calc(10px + var(--sab));left:50%;transform:translateX(-50%);white-space:nowrap}
 #nL svg{width:28px;height:28px}
 #nR b{font-size:24px;font-weight:800;letter-spacing:.16em;line-height:1;padding-left:.16em}
 .nav-av{width:42px;height:42px;font-size:16px;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.u27{padding:calc(70px + var(--sat)) 20px calc(90px + var(--sab));max-width:640px;margin:0 auto}
+.u27 h2{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:46px;font-weight:900;text-transform:uppercase;line-height:.9;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.u27s{margin-top:10px;font-size:14px;color:rgba(255,255,255,.62);line-height:1.4}
+.u27l{display:grid;gap:14px;margin-top:22px}
+.u27l>button{display:grid;grid-template-columns:92px 1fr;gap:16px;align-items:center;text-align:left;padding:10px;border-radius:18px;background:rgba(0,0,0,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.u27p .poster{border-radius:12px}.u27p .poster .pt{font-size:11px;padding:6px}
+.u27t h3{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:26px;font-weight:900;text-transform:uppercase;line-height:.95;color:#fff}
+.u27d{margin-top:8px;font-size:15px;font-weight:700;color:#f3d585}.u27d span{display:block;font-weight:500;font-size:13px;color:rgba(255,255,255,.6);margin-top:2px}
+.u27w{margin-top:8px;font-size:13px;color:rgba(255,255,255,.72)}.u27w b{color:#fff;font-size:15px}.u27w i,.myr.wt i{font-style:normal;opacity:.45;margin:0 7px}
+.myr.wt{margin-right:6px}
 .view{animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
 .vt{font-size:28px;padding:16px 20px 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;padding:10px 20px}
@@ -161,7 +174,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
 <nav id="nav" hidden>
   <button id="nR" data-v="Prof" aria-label="Настройки"><b id="navName"></b></button>
-  <div id="nTop"><button id="nL" data-v="Later" aria-label="Смотреть позже"></button><button id="nD" data-v="Done" aria-label="Оценённые"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg><b id="nDc"></b></button></div>
+  <div id="nTop"><button id="nL" data-v="Later" aria-label="Смотреть позже"></button><button id="nD" data-v="Done" aria-label="Оценённые"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg><b id="nDc"></b></button><button id="n27" aria-pressed="false" aria-label="Фильмы 2027 года"><b>2027</b></button></div>
 </nav>
 
 <style>
@@ -674,7 +687,10 @@ m103:{a:[['Хью Джекман','пастух Джордж Харди'],['Бр
 m104:{a:[['Том Харди','Гарри Да Соуза'],['Пирс Броснан','Конрад Харриган']],s:[['Хелен Миррен','Мэв Харриган']]},
 m105:{a:[['Том Харди','Гарри Да Соуза'],['Пирс Броснан','Конрад Харриган']],s:[['Хелен Миррен','Мэв Харриган']]},
 m106:{a:[['Джейсон Шварцман','Джеспер'],['Дж. К. Симмонс','Клаус']],s:[['Рашида Джонс','Альва'],['Джоан Кьюсак','миссис Крам']]},
-m107:{a:[['Энсел Элгорт','Малыш'],['Джейми Фокс','Бэтс']],s:[['Лили Джеймс','Дебора'],['Эйса Гонсалес','Дарлинг']]}
+m107:{a:[['Энсел Элгорт','Малыш'],['Джейми Фокс','Бэтс']],s:[['Лили Джеймс','Дебора'],['Эйса Гонсалес','Дарлинг']]},
+u1:{a:[['Николас Кейдж','Юрий Орлов'],['Билл Скарсгард','Антон']],s:[['Лора Харриер',''],['Сильвия Хукс','']]},
+u2:{a:[['Тео Ю',''],['Джанкарло Эспозито','']],s:[['Синтия Эриво',''],['Изабель Мэй','']]},
+u3:{a:[['Энди Серкис','Голлум']],s:[]}
 };
 // Описания 2026 года — своими словами, без спойлеров.
 const PLOT26={
@@ -699,6 +715,20 @@ m89:'Талантливый настройщик фортепиано с нев�
 };
 const mk=r=>({id:'m'+r[0],t:r[1],y:r[2],g:r[3],kz:r[4],cast:r[5]?r[5].split(';'):[],soon:r[6]||0,en:r[7]||'',imdb:r[8]||'',plot:r[9]||PLOT26['m'+r[0]]||'',type:r[3]==='ser'?'series':'movie'});
 let F=BASE.map(mk),BY={};
+/* ---------- 2027: фильмы, которые ждём ---------- */
+const U27=[
+ ['u1','Оружейный барон 2','2027-01-22','act','Lords of War','','Спустя годы торговец оружием Юрий Орлов узнаёт, что у него есть взрослый сын Антон. Тот пошёл по стопам отца, но продаёт уже не стволы, а целые армии наёмников, — и становится его главным соперником.'],
+ ['u2','Кароси','2027-02-05','act','Karoshi','','Манхэттен недалёкого будущего: верность корпорации и японские традиции решают всё, а тот, кто работает на большую компанию, принадлежит ей целиком. Мрачный боевик от команды «Джона Уика».'],
+ ['u3','Властелин колец: Охота на Голлума','2027-12-17','sci','The Lord of the Rings: The Hunt for Gollum','','Время между «Хоббитом» и «Братством Кольца». Арагорну поручают выследить Голлума раньше, чем Саурон узнает от него, где спрятано Кольцо Всевластия.']];
+const UP=U27.map(r=>({id:r[0],t:r[1],y:2027,rel:r[2],g:r[3],kz:0,cast:[],soon:0,en:r[4],imdb:r[5],plot:r[6],type:'movie',up:1}));
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const fmtRel=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${d} ${MON[m-1]} ${y}`};
+const plural=(n,a,b,c)=>{const t=n%100,o=n%10;return t>10&&t<20?c:o===1?a:o>=2&&o<=4?b:c};
+const daysTo=iso=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date();return Math.round((Date.UTC(y,m-1,d)-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const leftTxt=iso=>{const n=daysTo(iso);return n>1?`через ${n} ${plural(n,'день','дня','дней')}`:n===1?'завтра':n===0?'сегодня':'уже вышел'};
+const WSAY=['Совсем не ждём','Почти не ждём','Слабо','Так себе','Можно глянуть','Интересно','Ждём','Очень ждём','Сильно ждём','Считаем дни','Ждём больше всего'];
+const myW=f=>((S.waits||{})[S.me]||{})[f.id];
+let MODE='26',skip27=[];
 const SL=[['overall','Общая оценка','обязательно','gM'],['plot','Сюжет','','gM'],['music','Музыка','саундтрек, песни','gM'],['spect','Зрелищность','картинка, эффекты','gM'],['vibe','Вайб','атмосфера','gM'],['emoPow','Сила эмоций','насколько пробрало','gP']];
 const EMO=['Смеялись','Плакали','Было страшно','Мурашки','Напряжение','Тепло на душе','Шок','Вдохновило','Грустно','Бесило','Скучали'];
 const CATS=[['all','Все'],['y26','2026'],['old','Классика'],['kz','Казахстан'],['ser','Сериалы'],['todo','Не оценены'],['later','Позже']];
@@ -726,7 +756,7 @@ async function api(path,opt={}){
  if(!r.ok)throw Object.assign(new Error(d.error||'Ошибка сети'),{status:r.status});
  return d;
 }
-function rebuild(){F=BASE.map(mk).concat((S.custom||[]).map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));BY=Object.fromEntries(F.map(f=>[f.id,f]))}
+function rebuild(){F=BASE.map(mk).concat((S.custom||[]).map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));BY=Object.fromEntries(F.concat(UP).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
 rebuild();
 const note=f=>S.notes[f.id]||{};
 const myR=f=>S.ratings[f.id];
@@ -834,15 +864,15 @@ $('impFile').addEventListener('change',async()=>{const file=$('impFile').files[0
 async function loadState(){const d=await api('state');Object.assign(S,d);rebuild()}
 function enterApp(){
  $('lock').hidden=true;$('app').hidden=false;$('nav').hidden=false;$('bg').hidden=false;
- enterHdr();show('Rate');F.forEach(f=>meta(f));
+ enterHdr();show('Rate');F.concat(UP).forEach(f=>meta(f));
 }
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
-function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate';paintDoneCount();
+function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
  $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
-$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){SND.tick();show(b.dataset.v)}});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}show(b.dataset.v)});
 
 /* ---------- фон: трейлер без звука ---------- */
 let bgKey='',bgSeq=0;
@@ -925,12 +955,12 @@ function tvBack(f){const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];return `<div class="tb
 function paintDetail(){const f=BY[detId];if(!f)return;paintTv();const m=meta(f)||{},n=note(f),r=myR(f),lat=S.later.includes(f.id);
  $('dLater').setAttribute('aria-pressed',lat);$('dLater').innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="${lat?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
  const cs=CAST[f.id],roles=cs?[...cs.a,...cs.s]:(f.cast.length?f.cast:(m.cast||[])).map(x=>[x,'']),plotRu=n.plotRu||f.plot,genre=(m.genres&&m.genres.length?m.genres.slice(0,2).join(', '):G[f.g][0]);
- const mt=[m.year||f.y,genre,m.runtime,f.type==='series'?'Сериал':''].filter(Boolean).map(esc).join(' · ');
+ const mt=[f.up?'Выйдет '+fmtRel(f.rel):(m.year||f.y),genre,m.runtime,f.type==='series'?'Сериал':''].filter(Boolean).map(esc).join(' · ');
  const im=m.rating?(hideImdb()?`<div class="im"><button id="dShow">Показать рейтинг IMDb</button></div>`:`<div class="im"><i>★</i> ${esc(m.rating)} <small>IMDb</small></div>`):'';
- $('dBody').innerHTML=`<div class="hd"><div class="pw">${poster(f)}</div><div><h1>${esc(f.t)}</h1><div class="mt">${mt}${m.director&&m.director.length?'<br>Режиссёр: '+esc(m.director.join(', ')):''}</div>${im}${r&&!r.nw&&r.overall!=null?`<span class="myr">Моя оценка ${esc(r.overall)}/10</span>`:''}</div></div>
+ $('dBody').innerHTML=`<div class="hd"><div class="pw">${poster(f)}</div><div><h1>${esc(f.t)}</h1><div class="mt">${mt}${m.director&&m.director.length?'<br>Режиссёр: '+esc(m.director.join(', ')):''}</div>${im}${f.up?`<span class="myr wt">Ожидание: ${waitLine(f)}</span><span class="myr wt">${esc(leftTxt(f.rel))}</span>`:(r&&!r.nw&&r.overall!=null?`<span class="myr">Моя оценка ${esc(r.overall)}/10</span>`:'')}</div></div>
   <div class="sec"><h3>${f.type==='series'?'О сериале':'О фильме'}</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
   ${roles.length?`<div class="sec"><h3>В ролях</h3><div class="roles">${roles.map(([n,r])=>`<div><b>${esc(n)}</b>${r?`<span>${esc(r)}</span>`:''}</div>`).join('')}</div></div>`:''}
-  <button class="gold dgo" id="dRate">${rated(f)?'Изменить оценку':'Оценить'}</button>
+  <button class="gold dgo" id="dRate">${f.up?(myW(f)!=null?'Изменить ожидание':'Как сильно ждём?'):(rated(f)?'Изменить оценку':'Оценить')}</button>
   <details class="fx"><summary>Своё описание, ссылка IMDb, другой трейлер</summary>
    <div class="fld"><label for="nP">Наше описание</label><textarea id="nP" rows="4" placeholder="Своими словами, без спойлеров">${esc(n.plotRu||'')}</textarea></div>
    <div class="fld"><label for="nI">Ссылка IMDb (если рейтинг не тот или не нашёлся)</label><input id="nI" placeholder="https://www.imdb.com/title/tt…" value="${esc(n.imdb||'')}"></div>
@@ -939,7 +969,7 @@ function paintDetail(){const f=BY[detId];if(!f)return;paintTv();const m=meta(f)|
    ${m.imdb?`<p style="margin:14px 0 0"><a href="https://www.imdb.com/title/${esc(m.imdb)}/" target="_blank" rel="noopener" style="color:var(--star)">Открыть на IMDb ↗</a></p>`:''}
    ${f.custom?`<button class="lnk" id="nDel" style="margin-top:8px">Удалить этот фильм</button>`:''}
   </details>`;
- $('dRate').onclick=()=>openSheet(f.id);
+ $('dRate').onclick=()=>act(f.id);
  if($('dShow'))$('dShow').onclick=()=>{$('dShow').parentNode.innerHTML=`<i>★</i> ${esc(m.rating)} <small>IMDb</small>`};
  $('nSave').onclick=async()=>{try{const d=await api('note/'+f.id,{method:'PUT',json:{plotRu:$('nP').value,imdb:$('nI').value,trailer:$('nT').value}});S.notes[f.id]=d.note;delete META[f.id];ls.set('osc_meta',META);SND.tada();toast('Сохранено');meta(f);paintDetail()}catch(e){toast(e.message)}};
  if($('nDel'))$('nDel').onclick=()=>confirmBox(`Удалить «${f.t}»?`,'Фильм пропадёт у вас обоих вместе с постером.',async()=>{await api('film/'+f.id,{method:'DELETE'});S.custom=S.custom.filter(c=>c.id!==f.id);rebuild();history.back();refreshAll();toast('Удалено')});
@@ -948,25 +978,29 @@ async function toggleLater(id){const on=S.later.includes(id);try{const d=await a
 
 /* ---------- колода «Оценивать» ---------- */
 let skipped=[],drag=false;
-function queue(){const q=F.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!skipped.includes(i)).concat(skipped.filter(i=>q.includes(i)))}
+function queue(){if(MODE==='27'){const q=UP.filter(f=>myW(f)==null).map(f=>f.id);return q.filter(i=>!skip27.includes(i)).concat(skip27.filter(i=>q.includes(i)))}
+ const q=F.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!skipped.includes(i)).concat(skipped.filter(i=>q.includes(i)))}
+const act=id=>BY[id]&&BY[id].up?openWait(id):openSheet(id);
+const deckMeta=f=>f.up?`${G[f.g][0]} · выйдет ${fmtRel(f.rel)}`:`${G[f.g][0]} · ${f.y}`;
 const live=()=>$('stage')?[...$('stage').children].filter(c=>!c.classList.contains('gone')):[];
 const topC=()=>{const a=live();return a[a.length-1]||null};
 function cardEl(id){const f=BY[id],d=document.createElement('div');d.className='card b3';d.dataset.id=id;
- d.innerHTML=`${poster(f)}<span class="stp r">ОЦЕНИТЬ</span><span class="stp l">ПОЗЖЕ</span>`;return d}
+ d.innerHTML=`${poster(f)}<span class="stp r">${f.up?'ЖДЁМ':'ОЦЕНИТЬ'}</span><span class="stp l">${f.up?'ДАЛЬШЕ':'ПОЗЖЕ'}</span>`;return d}
 const FIN=`<div class="fin"><h2>Всё оценено 🏆</h2><p>Когда вы оба закончите, Непо выгрузит оценки в профиле, а Claude посчитает победителей и соберёт конверты.</p><p>Оценки можно поправить: «Смотреть позже» и карточки фильмов никуда не делись.</p></div>`;
 function paintRate(){const v=$('vRate');
- if(!queue().length){v.innerHTML=FIN;return}
+ if(!queue().length){if(MODE==='27')paint27(v);else v.innerHTML=FIN;return}
  v.innerHTML=`<div class="dkh" id="dkh"><h2 id="dkT"></h2><p id="dkM"></p></div><div class="stage" id="stage"></div>
  <div class="dact"><button class="starb" id="bR" aria-label="Оценить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div>`;
+ if(MODE==='27'){$('bR').innerHTML=HOURG;$('bR').setAttribute('aria-label','Как сильно ждём')}
  restack();
- $('bR').onclick=()=>{const t=topC();if(!t)return;starBurst();setTimeout(()=>openSheet(t.dataset.id),520)};
+ $('bR').onclick=()=>{const t=topC();if(!t)return;starBurst();setTimeout(()=>act(t.dataset.id),520)};
 }
 function restack(){const st=$('stage');if(!st)return;const a=live(),ids=a.map(c=>c.dataset.id);
  while(a.length<3){const nx=queue().find(i=>!ids.includes(i));if(!nx)break;ids.push(nx);const el=cardEl(nx);st.insertBefore(el,st.firstChild);a.unshift(el)}
  void st.offsetWidth;
  a.forEach((c,i)=>{const d=a.length-1-i;c.className='card'+(d?' b'+d:'');c.style.transition='';c.style.transform='';c.style.opacity=''});
  const t=a[a.length-1];if(t){if(!t._b){bindTop(t);t._b=1}const f=BY[t.dataset.id];setBg(f);
-  if($('dkT').dataset.id!==f.id){const h=$('dkh');h.classList.add('fade');setTimeout(()=>{$('dkT').textContent=f.t;$('dkT').dataset.id=f.id;$('dkM').textContent=`${G[f.g][0]} · ${f.y}`;h.classList.remove('fade')},$('dkT').dataset.id?220:0)}}
+  if($('dkT').dataset.id!==f.id){const h=$('dkh');h.classList.add('fade');setTimeout(()=>{$('dkT').textContent=f.t;$('dkT').dataset.id=f.id;$('dkM').textContent=deckMeta(f);h.classList.remove('fade')},$('dkT').dataset.id?220:0)}}
 }
 function bindTop(el){let sx=0,sy=0,dx=0,on=false,mv=false,nx=null;const id=el.dataset.id,r=el.querySelector('.stp.r'),l=el.querySelector('.stp.l');
  el.addEventListener('pointerdown',e=>{if(el.classList.contains('gone')||el!==topC())return;on=true;drag=true;mv=false;dx=0;sx=e.clientX;sy=e.clientY;try{el.setPointerCapture(e.pointerId)}catch(_){}el.style.transition='none';const a=live();nx=a[a.length-2]||null;if(nx)nx.style.transition='none'});
@@ -975,17 +1009,28 @@ function bindTop(el){let sx=0,sy=0,dx=0,on=false,mv=false,nx=null;const id=el.da
   if(nx){const k=Math.min(1,Math.abs(dx)/150);nx.style.transform=`translateY(${16*(1-k)}px) scale(${.95+.05*k})`;nx.style.opacity=.8+.2*k}});
  const up=e=>{if(!on)return;on=false;drag=false;
   const back=()=>{el.style.transition='';el.style.transform='';r.style.opacity=0;l.style.opacity=0;if(nx){nx.style.transition='';nx.style.transform='';nx.style.opacity=''}};
-  if(dx>110){back();openSheet(id)}else if(dx<-110){r.style.opacity=0;later(id,el)}else{back();if(!mv&&e.type==='pointerup')openDet(id)}};
+  if(dx>110){back();act(id)}else if(dx<-110){r.style.opacity=0;later(id,el)}else{back();if(!mv&&e.type==='pointerup')openDet(id)}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function fly(el,dir){if(!el)return;SND.whoosh();el.classList.add('gone');
  el.style.transition='transform .55s cubic-bezier(.3,.7,.3,1),opacity .55s ease';
  requestAnimationFrame(()=>{el.style.transform=`translate(${dir*125}vw,-40px) rotate(${dir*22}deg)`;el.style.opacity=0});
  restack();setTimeout(()=>{el.remove();if(!live().length)paintRate()},560)}
+const HOURG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h11M6.5 21h11"/><path d="M7.5 3c0 4.6 4.5 6.2 4.5 9s-4.5 4.4-4.5 9M16.5 3c0 4.6-4.5 6.2-4.5 9s4.5 4.4 4.5 9"/><path d="M9.6 18.6c.8-1.3 1.6-1.9 2.4-1.9s1.6.6 2.4 1.9z" fill="currentColor" stroke="none"/><path d="M9.4 6.8h5.2c-.6 1-1.5 1.7-2.6 2.4-1.1-.7-2-1.4-2.6-2.4z" fill="currentColor" stroke="none"/></svg>';
+function waitLine(f){return ['nepo','dana'].map(w=>{const v=((S.waits||{})[w]||{})[f.id];return `${esc(pname(w,S.profiles[w]))} <b>${v==null?'—':v}</b>`}).join('<i>·</i>')}
+function paint27(v){const l=[...UP].sort((a,b)=>a.rel<b.rel?-1:1);
+ v.innerHTML=`<div class="u27"><h2>Ждём в 2027</h2><p class="u27s">Ожидание от 0 до 10. Нажмите на фильм, чтобы открыть трейлер или поменять оценку.</p>
+  <div class="u27l">${l.map(f=>`<button data-id="${f.id}"><div class="u27p">${poster(f)}</div><div class="u27t"><h3>${esc(f.t)}</h3><p class="u27d">${fmtRel(f.rel)}<span>${leftTxt(f.rel)}</span></p><p class="u27w">${waitLine(f)}</p></div></button>`).join('')}</div></div>`;
+ v.querySelector('.u27l').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)};
+ if(l[0])setBg(l[0])}
+function openWait(id){const f=BY[id];if(!f)return;pwFor='#w:'+id;$('pwE').textContent='⏳';$('pwN').textContent=f.t;$('pw').querySelector('.pwQ').textContent='Как сильно ждём?';$('pw').classList.add('on');setRuler('_pw',myW(f)??null)}
+function waitPop(v){const el=$('scorePop');el.innerHTML=`${v}/10<small>${WSAY[v]||''}</small>`;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');setTimeout(()=>SND.stamp(),180)}
+async function saveWait(id,v){try{await api('wait/'+id,{method:'PUT',json:{v}});(S.waits[S.me]=S.waits[S.me]||{})[id]=v;waitPop(v);
+ const t=topC();if(MODE==='27'&&!$('vRate').hidden&&t&&t.dataset.id===id)fly(t,1);else if(MODE==='27'&&!$('vRate').hidden&&!topC())paintRate();if(detId)paintDetail()}catch(e){toast(e.message)}}
 function starBurst(){const b=$('bR');if(!b)return;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');SND.tada();
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.3,r=46+Math.random()*30,sp=document.createElement('span');sp.className='spark';sp.style.setProperty('--x',Math.cos(a)*r+'px');sp.style.setProperty('--y',Math.sin(a)*r+'px');sp.style.width=sp.style.height=(8+Math.random()*9)+'px';sp.style.animationDelay=(i%3)*40+'ms';sp.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';b.appendChild(sp);setTimeout(()=>sp.remove(),1100)}}
-function later(id,el){skipped=skipped.filter(i=>i!==id);skipped.push(id);fly(el,-1)}
+function later(id,el){if(MODE==='27'){skip27=skip27.filter(i=>i!==id);skip27.push(id)}else{skipped=skipped.filter(i=>i!==id);skipped.push(id)}fly(el,-1)}
 document.addEventListener('keydown',e=>{if($('vRate').hidden||detId||$('sheet').classList.contains('on')||$('mod').classList.contains('on'))return;const t=topC();if(!t)return;
- if(e.key==='ArrowLeft')later(t.dataset.id,t);if(e.key==='ArrowRight')openSheet(t.dataset.id)});
+ if(e.key==='ArrowLeft')later(t.dataset.id,t);if(e.key==='ArrowRight')act(t.dataset.id)});
 
 /* ---------- окно оценки: 5 шагов ---------- */
 let sId=null,step=0;const NSTEP=5;
@@ -1005,19 +1050,20 @@ document.querySelectorAll('.strip').forEach(el=>{const k=el.dataset.k,st={el,use
  let raf=0;el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintRuler(k)})},{passive:true});
  el.addEventListener('click',e=>{const c=e.target.closest('.fc');if(!c)return;st.user=true;const to=+c.dataset.n*c.offsetWidth;if(Math.abs(el.scrollLeft-to)<2)paintRuler(k);else el.scrollTo({left:to,behavior:'smooth'})})});
 const SAY=['Ноль. Совсем мимо','Очень слабо','Слабо','Так себе','Ниже среднего','Средне','Неплохо','Хорошо','Отлично','Великолепно','Шедевр'];
-function showVal(k,v){if(k[0]==='_')return;if(k==='overall')$('oCap').textContent=v==null?'Пока без оценки':`${v} из 10 — ${SAY[v]}`;else{const o=$('o_'+k);if(o)o.textContent=v==null?'—':v}}
+function showVal(k,v){if(k==='_pw'&&pwFor&&pwFor.startsWith('#w:')){$('pw').querySelector('.pwQ').textContent=v==null?'Как сильно ждём?':`${v} из 10 — ${WSAY[v]}`;return}if(k[0]==='_')return;if(k==='overall')$('oCap').textContent=v==null?'Пока без оценки':`${v} из 10 — ${SAY[v]}`;else{const o=$('o_'+k);if(o)o.textContent=v==null?'—':v}}
 function setRuler(k,v){const st=R[k];st.user=false;RV[k]=v==null?null:v;$('rw_'+k).classList.toggle('unset',v==null);const fw=st.cells[0].offsetWidth||0;st.el.scrollLeft=(v==null?5:v)*fw;st.cur=null;st.cells.forEach(c=>c.classList.remove('on'));paintRuler(k);showVal(k,RV[k])}
 /* эмоции */
 const GP=`<svg class="gp" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 6C30 3 7 18 5 46c-2 28 18 48 46 49 29 1 46-18 45-45C95 22 74 5 45 8"/></svg>`;
 $('emo').innerHTML=EMO.map(e=>`<button class="ef" data-e="${e}" aria-pressed="false"><span class="lv"></span><span class="em">${EMOI[e]||'•'}</span><span class="nm">${e}</span></button>`).join('');
 function paintEmo(){[...$('emo').children].forEach(b=>{const e=b.dataset.e,on=e in EM;b.setAttribute('aria-pressed',on);b.querySelector('.lv').textContent=on&&EM[e]!=null?EM[e]:''})}
 let pwFor=null;
-function pwOpen(e){pwFor=e;$('pwE').textContent=EMOI[e]||'•';$('pwN').textContent=e;$('pw').classList.add('on');setRuler('_pw',EM[e]??null)}
+function pwOpen(e){pwFor=e;$('pw').querySelector('.pwQ').textContent='Протяните цифры и подтвердите';$('pwE').textContent=EMOI[e]||'•';$('pwN').textContent=e;$('pw').classList.add('on');setRuler('_pw',EM[e]??null)}
 function pwClose(){$('pw').classList.remove('on');pwFor=null}
 $('emo').addEventListener('click',e=>{const b=e.target.closest('.ef');if(!b)return;const em=b.dataset.e;
  if(em in EM){delete EM[em];paintEmo();SND.tick();return}
  b.classList.remove('boom');void b.offsetWidth;b.classList.add('boom');SND.tick();setTimeout(()=>pwOpen(em),380)});
 $('pwOk').onclick=()=>{if(!pwFor)return;if(RV._pw==null){const w=$('rw__pw');w.classList.remove('need');void w.offsetWidth;w.classList.add('need');return}
+ if(pwFor.startsWith('#w:')){const id=pwFor.slice(3),v=RV._pw;pwClose();saveWait(id,v);return}
  const em=pwFor;EM[em]=RV._pw;SND.tada();pwClose();paintEmo();const t=$('emo').querySelector(`[data-e="${em}"]`);if(t){t.classList.remove('boom');void t.offsetWidth;t.classList.add('boom')}};
 $('pwX').onclick=pwClose;
 /* актёры */
@@ -1102,7 +1148,7 @@ function paintDone(){const all=F.filter(rated),nw=F.filter(f=>{const r=myR(f);re
   <div class="dnG">${list.map(f=>tile(f,myR(f).overall)).join('')}</div>`:`<p class="dnE">Здесь появятся фильмы, которые вы оценили. Нажмите на любой, чтобы посмотреть или изменить оценку.</p>`}
   ${nw.length?`<div class="dnSub">Ещё не смотрели</div><div class="dnG">${nw.map(f=>tile(f,null)).join('')}</div>`:''}`}
 $('vDone').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){dnSort=s.dataset.s;SND.tick();paintDone();return}const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
-function paintLater(){const l=F.filter(f=>S.later.includes(f.id));
+function paintLater(){const l=F.concat(UP).filter(f=>S.later.includes(f.id));
  $('vLater').innerHTML=`<h2 class="vt">Смотреть позже</h2>${l.length?`<div class="grid">${l.map(f=>`<button data-id="${f.id}">${poster(f)}<small>${esc(f.t)}</small></button>`).join('')}</div>`:`<p class="empty">Нажми ♡ в карточке фильма, чтобы добавить его сюда.</p>`}`}
 $('vLater').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
 
