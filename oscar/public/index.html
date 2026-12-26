@@ -1163,7 +1163,7 @@ function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
   <button class="li" id="tImdb">Скрыть рейтинги IMDb<span class="tg${p.hideImdb?' on':''}"></span></button>
   <button class="li" id="tSnd">Кинозвуки<span class="tg${p.sound!==false?' on':''}"></span></button>
   <button class="li" id="pAdd">Добавить фильм<small>＋</small></button>
-  ${S.me==='nepo'?`<button class="li" id="pLook">Фон для всех фильмов<small>›</small></button><button class="li" id="pPost">Постеры и фоны<small>${nP} из ${F.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button><button class="li" id="pImp">Перенести из старого приложения<small id="pImpS">›</small></button><input type="file" id="impFile2" accept=".json,application/json" hidden>`:''}
+  ${S.me==='nepo'?`<button class="li" id="pLook">Фон для всех фильмов<small>›</small></button><button class="li" id="pPost">Постеры и фоны<small>${nP} из ${F.length+UP.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button><button class="li" id="pImp">Перенести из старого приложения<small id="pImpS">›</small></button><input type="file" id="impFile2" accept=".json,application/json" hidden>`:''}
   <button class="li" id="pPin">Сменить код<small>›</small></button>
   <button class="li" id="pOut" style="color:#ff6b6b">Выйти</button>
  </div><div id="pGrid"></div></div>`;
@@ -1185,7 +1185,7 @@ function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
 function paintPosters(){const g=$('pGrid');if(!g)return;
- g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${F.map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${(S.backdrops||{})[f.id]||(S.looks||{})[f.id]?'🖼 ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
+ g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${[...UP].sort((x,y)=>x.rel<y.rel?-1:1).concat(F).map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${(S.backdrops||{})[f.id]||(S.looks||{})[f.id]?'🖼 ':''}${f.up?'2027 · ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
 $('vProf').addEventListener('click',e=>{const b=e.target.closest('#pGrid button[data-id]');if(b&&!busy.has(b.dataset.id))openLook(b.dataset.id)});
 const TW=1200,TH=1800;
 async function loadImg(src){const im=new Image();im.src=src;await im.decode();return im}
