@@ -96,21 +96,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return env.STORE.get(env.STORE.idFromName('main')).fetch(request);
-    // видео заставки: iPhone требует ответы по частям (Range / 206)
-    if (url.pathname === '/v/intro.mp4') {
-      const a = await env.ASSETS.fetch(new Request(new URL('/intro.mp4', url), { method: 'GET' }));
-      if (!a.ok) return a;
-      const buf = await a.arrayBuffer(), size = buf.byteLength;
-      const h = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=604800' };
-      const m = /bytes=(\d*)-(\d*)/.exec(request.headers.get('Range') || '');
-      if (m && (m[1] || m[2])) {
-        let st = m[1] ? +m[1] : size - +m[2], en = m[1] && m[2] ? +m[2] : size - 1;
-        en = Math.min(en, size - 1);
-        if (st >= size || st > en) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
-        return new Response(buf.slice(st, en + 1), { status: 206, headers: { ...h, 'Content-Range': `bytes ${st}-${en}/${size}`, 'Content-Length': String(en - st + 1) } });
-      }
-      return new Response(request.method === 'HEAD' ? null : buf, { headers: { ...h, 'Content-Length': String(size) } });
-    }
     return env.ASSETS.fetch(request);
   },
 };

@@ -47,22 +47,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </style>
 </head>
 <body>
-<!-- заставка NWRLD: только при открытии приложения -->
-<div id="splash" aria-hidden="true"><video id="spV" src="/v/intro.mp4?v=1" playsinline webkit-playsinline preload="auto" muted></video></div>
-<script>
-(function(){const d=document.documentElement,sp=document.getElementById('splash'),v=document.getElementById('spV');d.classList.add('splashing');
- let done=false,started=false;
- function finish(){if(done)return;done=true;d.classList.add('sp-rev');sp.classList.add('out');requestAnimationFrame(()=>d.classList.remove('splashing'));
-  setTimeout(()=>{d.classList.remove('sp-rev');sp.remove()},1100)}
- function tick(){if(done)return;if(v.currentTime>=3.2||v.ended){finish();return}requestAnimationFrame(tick)}
- v.addEventListener('playing',()=>{if(!started){started=true;requestAnimationFrame(tick)}});
- v.addEventListener('ended',finish);v.addEventListener('error',finish);
- // со звуком, если iPhone разрешит; иначе без звука — касание включит звук
- v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(finish)});
- sp.addEventListener('pointerdown',()=>{if(v.muted){v.muted=false;v.play().catch(()=>{})}});
- setTimeout(()=>{if(!started)finish()},2200);setTimeout(finish,6500);
-})();
-</script>
 
 <style>
 #lock{min-height:100svh;padding:calc(14px + var(--sat)) 18px calc(18px + var(--sab));display:flex;flex-direction:column;gap:12px}
@@ -123,11 +107,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 </section>
 
 <style>
-#splash{position:fixed;inset:0;z-index:9999;background:#000;opacity:1;transition:opacity .9s cubic-bezier(.4,0,.2,1)}
-#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
-#splash.out{opacity:0;pointer-events:none}
-html.splashing body>*:not(#splash):not(script){filter:blur(16px) brightness(.6);transform:scale(1.04)}
-html.sp-rev body>*:not(#splash):not(script){transition:filter 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
 #app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(62px + var(--sat)) 0 calc(70px + var(--sab))}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 #bg>div{position:absolute;inset:-24px;background-size:cover;background-position:center;opacity:0;transition:opacity .8s ease;overflow:hidden;container-type:size}
