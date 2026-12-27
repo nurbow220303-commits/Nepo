@@ -1077,8 +1077,10 @@ function openDet(id){if(detId===id&&$('det').classList.contains('on'))return;bgC
  if(src&&tgt){const fr=src.getBoundingClientRect(),tr=tgt.getBoundingClientRect(),hold=src.closest('.card')||src;detSrc=hold;hold.style.opacity='0';
   flyPoster(fr,tr,f,getComputedStyle(hold).borderRadius||'20px',getComputedStyle(tgt).borderRadius||'14px',580).then(el=>{reveal();requestAnimationFrame(()=>el.remove())})}
  else{detSrc=null;reveal()}}
-function closeDet(){if(!detId)return;const f=BY[detId];detId=null;bgCmd('playVideo');const det=$('det'),tgt=det.querySelector('.hd .pw .poster'),src=detSrc;detSrc=null;
+function closeDet(instant){if(!detId)return;const f=BY[detId];detId=null;bgCmd('playVideo');const det=$('det'),tgt=det.querySelector('.hd .pw .poster'),src=detSrc;detSrc=null;
  clearTimeout(det._rv);det.classList.remove('rev');
+ /* системный свайп «назад» в iPhone уже сам показал анимацию — закрываем мгновенно, без второго перехода */
+ if(instant){det.style.transition='none';det.classList.remove('on','pre');if(src)src.style.opacity='';$('dTv').innerHTML='';tvId=null;void det.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>det.style.transition=''));return}
  const pel=src&&(src.classList.contains('card')?src.querySelector('.poster'):src);
  const ok=pel&&src.isConnected&&tgt&&f&&!RM.matches&&det.scrollTop<300;
  if(ok){const fr=tgt.getBoundingClientRect(),tr=pel.getBoundingClientRect();det.classList.add('pre');SND.close();
@@ -1086,7 +1088,7 @@ function closeDet(){if(!detId)return;const f=BY[detId];detId=null;bgCmd('playVid
  else if(src)src.style.opacity='';
  det.classList.remove('on');
  setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null;det.classList.remove('pre')}},460)}
-window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(navN>0)navN--;if($('sheet').classList.contains('on')){closeSheet();return}closeDet()});
+let ownBack=0;window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(navN>0)navN--;if($('sheet').classList.contains('on')){closeSheet();return}const mine=ownBack;ownBack=0;closeDet(!mine)});
 $('dBack').onclick=goHome;
 $('dLater').onclick=()=>{if(detId)toggleLater(detId)};
 function paintTv(){const f=BY[detId];if(!f)return;const m=meta(f),n=note(f),id=n.trailer||(m&&m.trailer)||'';
@@ -1477,7 +1479,7 @@ function changePin(){openMod(`<h2>Сменить код</h2><div class="fld"><la
 
 function refreshAll(){paintDoneCount();if(!$('vRate').hidden)paintRate();if(!$('vLater').hidden)paintLater();if(!$('vDone').hidden)paintDone();if(detId)paintDetail()}
 function closeAll(){closeSheet();closeMod();closeDet()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(detId||$('sheet').classList.contains('on')))history.back()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(detId||$('sheet').classList.contains('on'))){ownBack=1;history.back()}});
 /* ================= ЛЕНТА ================= */
 const D26=(m,d,h)=>Date.UTC(2026,m-1,d,h||8);
 const SEED=[
