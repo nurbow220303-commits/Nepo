@@ -180,7 +180,7 @@ function start(){ac();try{document.documentElement.requestFullscreen&&document.d
  $('nT').textContent=CER.title;$('nS').textContent=CER.sub;show(1);boom();later(6500,()=>nominee(0))}
 let vis=null,aud=null,ldT=null,volT=null;
 function mkBox(parent,id){const b=document.createElement('div');b.id=id;parent.innerHTML='';parent.appendChild(b);return b}
-function waitYT(fn){if(ytReady)fn();else setTimeout(()=>waitYT(fn),300)}
+let pendingMedia=null;
 function nominee(i){nomI=i;const n=CER.noms[i];if(!n){allNoms();return}
  show(2);const s2=$('s2');s2.classList.remove('in');$('veil').classList.remove('off');$('tvFall').classList.remove('on');$('pBar').style.transition='none';$('pBar').style.width='0';
  $('pP').style.backgroundImage=`url('${pUrl(n.id)}')`;$('tvFall').style.backgroundImage=`url('${pUrl(n.id)}')`;
@@ -190,7 +190,8 @@ function nominee(i){nomI=i;const n=CER.noms[i];if(!n){allNoms();return}
  const go=()=>{if(begun||nomI!==i||scene!==2)return;begun=true;clearTimeout(ldT);$('ld').classList.remove('on');$('veil').classList.add('off');swish();
   requestAnimationFrame(()=>{$('pBar').style.transition=`width ${CLIP}s linear`;$('pBar').style.width='100%'});setTimeout(()=>{if(nomI===i&&scene===2)s2.classList.add('in')},3500);
   later(CLIP*1000,()=>fadeAudio(()=>fade(()=>nominee(i+1))))};
- waitYT(()=>{if(nomI===i&&scene===2)startMedia(n,go)})}
+ const play=()=>{if(nomI===i&&scene===2)startMedia(n,go)};
+ if(ytReady)play();else pendingMedia=play}
 function startMedia(n,go){stopMedia();let vOk=false,aOk=false,vDone=false,tA=false;const tryGo=()=>{if(aOk&&(vOk||vDone))go()};
  const trailerSound=()=>{if(aOk)return;if(vOk&&vis){try{vis.unMute();vis.setVolume(0)}catch(_){}rampUp(vis)}aOk=true;tryGo()};
  setTimeout(()=>{if(!vOk){vDone=true;$('tvFall').classList.add('on');if(tA)trailerSound();tryGo()}},9000);
@@ -214,7 +215,7 @@ function startMedia(n,go){stopMedia();let vOk=false,aOk=false,vDone=false,tA=fal
  playA()}
 function rampUp(p){clearInterval(volT);let v=0;volT=setInterval(()=>{v+=6;try{p.setVolume(Math.min(100,v))}catch(_){}if(v>=100)clearInterval(volT)},90)}
 function fadeAudio(cb){clearInterval(volT);const pl=aud||vis;if(!pl){cb();return}let v=100;volT=setInterval(()=>{v-=8;try{pl.setVolume(Math.max(0,v))}catch(_){}if(v<=0){clearInterval(volT);cb()}},110)}
-function stopMedia(){clearInterval(volT);try{vis&&vis.destroy()}catch(e){}try{aud&&aud.destroy()}catch(e){}vis=null;aud=null;$('tv').innerHTML='<div id="yt"></div>';$('aud').innerHTML=''}
+function stopMedia(){pendingMedia=null;clearInterval(volT);try{vis&&vis.destroy()}catch(e){}try{aud&&aud.destroy()}catch(e){}vis=null;aud=null;$('tv').innerHTML='<div id="yt"></div>';$('aud').innerHTML=''}
 function fade(fn){$('s2').classList.remove('in');$('veil').classList.remove('off');stopMedia();setTimeout(fn,900)}
 function allNoms(){show(3);riser(2.5);$('row').innerHTML=CER.noms.map((n,i)=>`<figure style="animation-delay:${.15+i*.18}s"><div class="pst" style="background-image:url('${pUrl(n.id)}')"></div><figcaption class="T">${esc(n.t)}${n.f?`<small>${esc(n.f)}</small>`:''}</figcaption></figure>`).join('')}
 function envelope(){stopMedia();show(4);$('eT').textContent=CER.title;$('env').classList.remove('open');const w=CER.noms.find(n=>n.w);$('eW').textContent=w.t;riser(3)}
@@ -241,9 +242,9 @@ $('env').onclick=e=>{e.stopPropagation();openEnv()};
 document.addEventListener('click',e=>{if(e.target.closest('.ctl,#noms,#env'))return;if(scene===3||scene===5||scene===1)next()});
 $('cNext').onclick=e=>{e.stopPropagation();next()};$('cPrev').onclick=e=>{e.stopPropagation();prev()};
 $('cFs').onclick=e=>{e.stopPropagation();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}};
-document.addEventListener('keydown',e=>{if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();next()}if(e.key==='ArrowLeft')prev();if(e.key==='f')$('cFs').click()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('button'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();next()}if(e.key==='ArrowLeft')prev();if(e.key==='f')$('cFs').click()});
 if(!tok){$('warn').hidden=false;$('warn').textContent='Сначала войдите в приложение NWRLD на этом устройстве — иначе не загрузятся ваши постеры.'}
-window.onYouTubeIframeAPIReady=()=>{ytReady=true};
+window.onYouTubeIframeAPIReady=()=>{ytReady=true;const play=pendingMedia;pendingMedia=null;if(play)play()};
 const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
 }
 </script>

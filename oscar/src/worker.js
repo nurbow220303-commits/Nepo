@@ -188,7 +188,7 @@ export class Store extends DurableObject {
         const ratings = {}, progress = { nepo: 0, dana: 0 };
         for (const [k, v] of await st.list({ prefix: 'rate:' })) {
           const [, w, fid] = k.split(':');
-          if (v && !v.nw && v.overall != null) progress[w] = (progress[w] || 0) + 1;
+          if (!fid.startsWith('g') && v && !v.nw && v.overall != null) progress[w] = (progress[w] || 0) + 1;
           if (w === me) ratings[fid] = v;
         }
         const posters = {};
@@ -258,9 +258,16 @@ export class Store extends DurableObject {
           const mime = String(b.mime || '');
           if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|x-m4v))$/.test(mime)) return json({ error: 'Такой формат не поддерживается' }, 415);
           const size = Math.floor(+b.size), cs = Math.floor(+b.cs), cnt = Math.floor(+b.n);
-          if (!(size > 0 && size <= 600 * 1024 * 1024 && cs > 0 && cs <= 1900000 && cnt === Math.ceil(size / cs))) return json({ error: 'Плохие данные файла' }, 400);
-          const miss = (await st.get([...Array(cnt)].map((_, i) => `mc:${id}:${i}`))).size !== cnt;
-          if (miss) return json({ error: 'Файл загрузился не полностью' }, 409);
+          if (!(size > 0 && size <= 600 * 1024 * 1024 && cs > 0 && cs <= 1900000 && cnt <= 10000 && cnt === Math.ceil(size / cs))) return json({ error: 'Плохие данные файла' }, 400);
+          // Проверяем только несколько частей за раз, в том числе у старых загрузок.
+          for (let first = 0; first < cnt; first += 4) {
+            const keys = Array.from({ length: Math.min(4, cnt - first) }, (_, i) => `mc:${id}:${first + i}`);
+            const chunks = await st.get(keys, { noCache: true });
+            for (const [offset, key] of keys.entries()) {
+              const expected = Math.min(cs, size - (first + offset) * cs);
+              if (chunks.get(key)?.byteLength !== expected) return json({ error: 'Файл загрузился не полностью' }, 409);
+            }
+          }
           await st.put('mm:' + id, { mime, size, cs, n: cnt, by: me, ts: Date.now() });
           return json({ ok: true });
         }
