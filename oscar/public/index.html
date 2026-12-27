@@ -232,7 +232,7 @@ body.zip #nR b{animation:nzip .42s cubic-bezier(.2,.8,.2,1)}@keyframes nzip{40%{
 <nav id="nav" hidden>
   <div id="nBar" aria-hidden="true"><i class="nbB"></i><i class="nbK"></i><i class="nbL"></i></div>
   <button id="nR" data-v="Prof" aria-label="Настройки"><b id="navName"></b></button>
-  <div id="nTop"><button id="nL" data-v="Later" aria-label="Смотреть позже"></button><button id="nD" data-v="Done" aria-label="Оценённые"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg><b id="nDc"></b></button><button id="n27" aria-pressed="false" aria-label="Фильмы 2027 года"><b>2027</b></button></div>
+  <div id="nTop"><button id="nL" data-v="" aria-label="Кино"></button><button id="nD" data-v="Done" aria-label="Оценённые"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/></svg><b id="nDc"></b></button><button id="n27" aria-pressed="false" aria-label="Фильмы 2027 года"><b>2027</b></button></div>
 </nav>
 
 <style>
@@ -998,11 +998,13 @@ function enterApp(){
 }
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+/* кнопка «кино»: видоискатель камеры — пока без действия */
+const CINE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('vFeed').hidden=v!=='Rate';$('nav').classList.remove('infeed');document.body.classList.remove('infeed');document.body.classList.toggle('plain',v!=='Rate');$('nBar').style.setProperty('--k',0);$('bg').style.opacity='';$('bg').style.visibility='';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
- $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
+ $('nL').dataset.v=v==='Rate'?'':'Rate';$('nL').innerHTML=v==='Rate'?CINE:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Кино':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
-$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nL'&&!b.dataset.v)return;SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
 
 /* ---------- фон: трейлер без звука ---------- */
 let bgKey='',bgSeq=0;
