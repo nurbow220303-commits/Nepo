@@ -217,6 +217,90 @@ export class Store extends DurableObject {
         if (method === 'DELETE') { await st.delete(`rate:${me}:${id}`); return json({ ok: true }); }
       }
 
+      if (path === '/api/feed' && method === 'GET') {
+        const posts = [...(await st.list({ prefix: 'post:' })).values()];
+        return json({ posts });
+      }
+
+      if (parts[1] === 'post' && okId(id)) {
+        if (method === 'PUT') {
+          const b = await request.json().catch(() => null);
+          if (!b || typeof b !== 'object' || JSON.stringify(b).length > 80000) return json({ error: 'Плохие данные' }, 400);
+          const AR = ['3:4', '9:16', '16:9', '1:1', '4:5'];
+          const media = (Array.isArray(b.media) ? b.media : []).slice(0, 12).map(m => ({
+            k: ['img', 'vid', 'yt'].includes(m && m.k) ? m.k : 'img',
+            id: okId(m && m.id) ? m.id : '',
+            yt: /^[\w-]{6,20}$/.test((m && m.yt) || '') ? m.yt : '',
+            ar: AR.includes(m && m.ar) ? m.ar : '16:9',
+          })).filter(m => (m.k === 'yt' ? m.yt : m.id));
+          const post = {
+            id, kind: ['art', 'news', 'vid'].includes(b.kind) ? b.kind : 'art',
+            t: String(b.t || '').trim().slice(0, 240), x: String(b.x || '').slice(0, 30000), media,
+            date: Number.isFinite(+b.date) && +b.date > 0 ? +b.date : Date.now(), by: me, ts: Date.now(),
+          };
+          await st.put('post:' + id, post);
+          return json({ ok: true, post });
+        }
+        if (method === 'DELETE') { await st.put('post:' + id, { id, deleted: true, by: me, ts: Date.now() }); return json({ ok: true }); }
+      }
+
+      if (parts[1] === 'media' && okId(id)) {
+        const n = parts[3];
+        if (method === 'PUT' && n !== undefined) {
+          if (!/^\d{1,4}$/.test(n)) return json({ error: 'Плохой номер части' }, 400);
+          const buf = await request.arrayBuffer();
+          if (!buf.byteLength || buf.byteLength > 1900000) return json({ error: 'Часть слишком большая' }, 413);
+          await st.put(`mc:${id}:${+n}`, new Uint8Array(buf));
+          return json({ ok: true });
+        }
+        if (method === 'PUT') {
+          const b = await request.json().catch(() => ({}));
+          const mime = String(b.mime || '');
+          if (!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|x-m4v))$/.test(mime)) return json({ error: 'Такой формат не поддерживается' }, 415);
+          const size = Math.floor(+b.size), cs = Math.floor(+b.cs), cnt = Math.floor(+b.n);
+          if (!(size > 0 && size <= 600 * 1024 * 1024 && cs > 0 && cs <= 1900000 && cnt === Math.ceil(size / cs))) return json({ error: 'Плохие данные файла' }, 400);
+          const miss = (await st.get([...Array(cnt)].map((_, i) => `mc:${id}:${i}`))).size !== cnt;
+          if (miss) return json({ error: 'Файл загрузился не полностью' }, 409);
+          await st.put('mm:' + id, { mime, size, cs, n: cnt, by: me, ts: Date.now() });
+          return json({ ok: true });
+        }
+        if (method === 'GET') {
+          const m = await st.get('mm:' + id);
+          if (!m) return new Response('Нет файла', { status: 404 });
+          const size = m.size, cs = m.cs, rh = request.headers.get('range');
+          let a = 0, z = size - 1, partial = false;
+          if (rh) {
+            const r = /bytes=(\d*)-(\d*)/.exec(rh);
+            if (r) {
+              if (r[1] === '') a = Math.max(0, size - (+r[2] || 0));
+              else { a = +r[1]; z = r[2] !== '' ? Math.min(size - 1, +r[2]) : Math.min(size - 1, a + 8 * 1024 * 1024 - 1); }
+              if (a >= size || a > z) return new Response(null, { status: 416, headers: { 'content-range': `bytes */${size}` } });
+              partial = true;
+            }
+          }
+          let i = Math.floor(a / cs);
+          const last = Math.floor(z / cs);
+          const body = new ReadableStream({
+            async pull(ctrl) {
+              if (i > last) { ctrl.close(); return; }
+              const c = await st.get(`mc:${id}:${i}`);
+              if (!c) { ctrl.error(new Error('missing chunk')); return; }
+              const u = c instanceof Uint8Array ? c : new Uint8Array(c);
+              const s0 = i === Math.floor(a / cs) ? a - i * cs : 0, e0 = i === last ? z - i * cs + 1 : u.length;
+              ctrl.enqueue(u.subarray(s0, e0)); i++;
+            },
+          });
+          const h = { 'content-type': m.mime, 'accept-ranges': 'bytes', 'content-length': String(z - a + 1), 'cache-control': 'private, max-age=31536000, immutable' };
+          if (partial) h['content-range'] = `bytes ${a}-${z}/${size}`;
+          return new Response(body, { status: partial ? 206 : 200, headers: h });
+        }
+        if (method === 'DELETE') {
+          const m = await st.get('mm:' + id);
+          if (m) { const keys = [...Array(m.n)].map((_, k) => `mc:${id}:${k}`); for (let k = 0; k < keys.length; k += 128) await st.delete(keys.slice(k, k + 128)); await st.delete('mm:' + id); }
+          return json({ ok: true });
+        }
+      }
+
       if (parts[1] === 'wait' && okId(id)) {
         if (method === 'PUT') {
           const b = await request.json().catch(() => ({}));
