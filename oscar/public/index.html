@@ -1065,6 +1065,10 @@ function goHome(){try{closeSheet()}catch(_){}try{closeDet()}catch(_){}try{pwClos
 let detSrc=null;const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function srcOf(id){const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return r.width>20&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden'?e:null};
  return q(`#stage .card[data-id="${id}"]:not(.gone) .poster`)||q(`.rc[data-id="${id}"] .rcA`)||q(`#app .view:not([hidden]) [data-id="${id}"] .poster`)}
+/* место постера: в строке «Ждём в 2027» это левая часть строки в пропорции постера, со скруглением только слева */
+function geo(el){const r=el.getBoundingClientRect();if(el.classList.contains('rcA')){const row=el.closest('.rc'),k=row?row.getBoundingClientRect().height/(row.offsetHeight||1):1,rr=(parseFloat(row&&getComputedStyle(row).borderTopLeftRadius)||22)*k;
+  return {r:{left:r.left,top:r.top,width:r.height*2/3,height:r.height},rad:`${rr}px 0 0 ${rr}px`}}
+ const c=el.closest('.card')||el;return {r,rad:getComputedStyle(c).borderRadius||'20px'}}
 function flyPoster(fr,tr,f,r0,r1,dur){const el=document.createElement('div');el.className='flyP';const u=pUrl(f);el.innerHTML=u?`<img src="${u}" alt="">`:poster(f);
  Object.assign(el.style,{left:tr.left+'px',top:tr.top+'px',width:tr.width+'px',height:tr.height+'px'});document.body.appendChild(el);
  const a=el.animate([{transform:`translate(${fr.left-tr.left}px,${fr.top-tr.top}px) scale(${fr.width/tr.width},${fr.height/tr.height})`,borderRadius:r0},{transform:'none',borderRadius:r1}],{duration:dur,easing:'cubic-bezier(.22,.9,.2,1)',fill:'both'});
@@ -1074,18 +1078,20 @@ function openDet(id){if(detId===id&&$('det').classList.contains('on'))return;bgC
  paintTv();paintDetail();det.scrollTop=0;det.classList.add('on');SND.open();pushNav('d');
  const reveal=()=>{det.classList.remove('pre');det.classList.add('rev');det._rv=setTimeout(()=>det.classList.remove('rev'),1500)};
  const tgt=det.querySelector('.hd .pw .poster');
- if(src&&tgt){const fr=src.getBoundingClientRect(),tr=tgt.getBoundingClientRect(),hold=src.closest('.card')||src;detSrc=hold;hold.style.opacity='0';
-  flyPoster(fr,tr,f,getComputedStyle(hold).borderRadius||'20px',getComputedStyle(tgt).borderRadius||'14px',580).then(el=>{reveal();requestAnimationFrame(()=>el.remove())})}
+ if(src&&tgt){const g=geo(src),tr=tgt.getBoundingClientRect(),hold=src.closest('.card')||src;detSrc=hold;hold.style.transition='none';hold.style.opacity='0';void hold.offsetWidth;hold.style.transition='';
+  flyPoster(g.r,tr,f,g.rad,getComputedStyle(tgt).borderRadius||'14px',580).then(el=>{reveal();requestAnimationFrame(()=>el.remove())})}
  else{detSrc=null;reveal()}}
 function closeDet(instant){if(!detId)return;const f=BY[detId];detId=null;bgCmd('playVideo');const det=$('det'),tgt=det.querySelector('.hd .pw .poster'),src=detSrc;detSrc=null;
  clearTimeout(det._rv);det.classList.remove('rev');
  /* системный свайп «назад» в iPhone уже сам показал анимацию — закрываем мгновенно, без второго перехода */
- if(instant){det.style.transition='none';det.classList.remove('on','pre');if(src)src.style.opacity='';$('dTv').innerHTML='';tvId=null;void det.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>det.style.transition=''));return}
+ if(instant){det.style.transition='none';det.classList.remove('on','pre');if(src){src.style.transition='';src.style.opacity=''}$('dTv').innerHTML='';tvId=null;void det.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>det.style.transition=''));return}
  const pel=src&&(src.classList.contains('card')?src.querySelector('.poster'):src);
  const ok=pel&&src.isConnected&&tgt&&f&&!RM.matches&&det.scrollTop<300;
- if(ok){const fr=tgt.getBoundingClientRect(),tr=pel.getBoundingClientRect();det.classList.add('pre');SND.close();
-  flyPoster(fr,tr,f,getComputedStyle(tgt).borderRadius||'14px',getComputedStyle(src).borderRadius||'20px',480).then(el=>{src.style.opacity='';requestAnimationFrame(()=>el.remove())})}
- else if(src)src.style.opacity='';
+ if(ok){const fr=tgt.getBoundingClientRect();det.classList.add('pre');SND.close();
+  const g=geo(pel);flyPoster(fr,g.r,f,getComputedStyle(tgt).borderRadius||'14px',g.rad,480).then(el=>{
+   /* мягкая сшивка: настоящий постер проявляется, летящий растворяется — без скачка */
+   src.style.transition='opacity .22s ease';src.style.opacity='';el.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease',fill:'forwards'}).finished.catch(()=>{}).then(()=>{el.remove();src.style.transition=''})})}
+ else if(src){src.style.transition='';src.style.opacity=''}
  det.classList.remove('on');
  setTimeout(()=>{if(!detId){$('dTv').innerHTML='';tvId=null;det.classList.remove('pre')}},460)}
 let ownBack=0;window.addEventListener('popstate',()=>{if(skipPop){skipPop--;return}if(navN>0)navN--;if($('sheet').classList.contains('on')){closeSheet();return}const mine=ownBack;ownBack=0;closeDet(!mine)});
