@@ -168,7 +168,7 @@ div.rcA{background-size:cover}
 .myr.wt{margin-right:6px}
 #vRate{min-height:calc(100vh - 62px - var(--sat));min-height:calc(100lvh - 62px - var(--sat))}
 #vFeed{position:relative;padding:110px 0 30px}
-#vFeed::before{content:"";position:absolute;left:50%;width:100vw;transform:translateX(-50%);top:0;bottom:calc(-90px - var(--sab));background:linear-gradient(to bottom,transparent,#000 150px);z-index:-1;pointer-events:none}
+#vFeed::before{content:"";position:absolute;left:50%;width:140vw;transform:translateX(-50%);top:0;bottom:calc(-90px - var(--sab));background:linear-gradient(to bottom,transparent,#000 150px);z-index:-1;pointer-events:none}
 .fp{margin:0 0 64px;-webkit-touch-callout:none}
 .fpMw{position:relative;width:100%;margin:0 0 4px}
 .fpMw.tall{width:min(100%,calc(78svh * 9 / 16));margin-left:auto;margin-right:auto}
@@ -190,6 +190,7 @@ div.rcA{background-size:cover}
 .fpMore{display:block;margin:14px auto 0;padding:10px 14px;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.62);transition:color .25s}.fpMore:active{color:#fff}
 .fpD{margin:16px 0 0;font-size:11px;color:rgba(255,255,255,.28);letter-spacing:.02em}
 .fdEnd{text-align:center;color:rgba(255,255,255,.28);font-size:12px;margin:10px 0 0}
+body.infeed{background:#000}#bg{transition:opacity .45s ease}body.infeed #bg{opacity:0}
 #nBar{position:absolute;left:0;right:0;bottom:0;height:calc(64px + var(--sab));background:#000;transform:translateY(101%);transition:transform .38s cubic-bezier(.2,.8,.2,1);pointer-events:none}
 #nav.infeed #nBar{transform:none}
 #nTop{transition:opacity .3s}#nav.infeed #nTop{opacity:0}#nav.infeed #nTop button{pointer-events:none}
@@ -975,7 +976,7 @@ function enterApp(){
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
-function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('vFeed').hidden=v!=='Rate';$('nav').classList.remove('infeed');$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
+function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('vFeed').hidden=v!=='Rate';$('nav').classList.remove('infeed');document.body.classList.remove('infeed');$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
  $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
@@ -1533,7 +1534,7 @@ function stopFeedMedia(){if(FV.cur)pauseEl(FV.cur);FV.cur=null}
 document.addEventListener('visibilitychange',pickPlay);
 /* --- прокрутка: NEPO уходит в чёрную панель и возвращает наверх --- */
 let scrRaf=0;
-function onScr(){scrRaf=0;const inF=!$('vRate').hidden&&!$('vFeed').hidden&&scrollY>innerHeight*.3;$('nav').classList.toggle('infeed',inF);pickPlay()}
+function onScr(){scrRaf=0;const inF=!$('vRate').hidden&&!$('vFeed').hidden&&scrollY>innerHeight*.3;$('nav').classList.toggle('infeed',inF);document.body.classList.toggle('infeed',inF);pickPlay()}
 window.addEventListener('scroll',()=>{if(!scrRaf)scrRaf=requestAnimationFrame(onScr)},{passive:true});
 let zipping=false;
 function zipTop(){if(zipping)return;zipping=true;SND.up();const y0=scrollY,t0=performance.now(),D=420;document.body.classList.add('zip');
