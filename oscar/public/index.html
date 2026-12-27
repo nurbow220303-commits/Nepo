@@ -157,11 +157,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .rlh{position:absolute;top:calc((100dvh - var(--ch))/2 - 18px);transform:translateY(-100%);transform-origin:50% 100%;will-change:opacity,transform,filter;left:0;right:0;text-align:center;padding:0 16px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:clamp(44px,12vw,72px);font-weight:900;text-transform:uppercase;line-height:.86;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.55);pointer-events:none}
 .rc{position:relative;flex:none;width:min(92vw,560px);height:var(--ch);border-radius:22px;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;transform-origin:50% 50%;will-change:transform,opacity;box-shadow:0 24px 50px -22px rgba(0,0,0,.75);background:#0c0c0c;-webkit-tap-highlight-color:transparent}
 .rc .rcB{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) saturate(1.3);transform:scale(1.25)}
-.rc .rcS{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(var(--ch)*.55),rgba(0,0,0,.42) calc(var(--ch)*1.1),rgba(0,0,0,.82) 100%)}
+.rc .rcS{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(var(--ch)*.6),rgba(0,0,0,.5) calc(var(--ch)*.6 + 60px),rgba(0,0,0,.84) 100%)}
 .rc .rcA{position:absolute;left:0;top:0;height:100%;width:calc(var(--ch)*2/3 + 26px);object-fit:cover;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
 div.rcA{background-size:cover}
-.rc .rcX{position:absolute;top:0;bottom:0;right:0;left:calc(var(--ch)*2/3 + 18px);padding:0 20px 0 0;display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:left}
-.rc .rcT{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:clamp(24px,7vw,34px);font-weight:900;text-transform:uppercase;line-height:.9;color:#fff}
+.rc .rcX{position:absolute;top:0;bottom:0;right:0;left:calc(var(--ch)*2/3 + 50px);padding:12px 18px 12px 0;display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:left}
+.rc .rcT{font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:30px;font-weight:900;text-transform:uppercase;line-height:.92;color:#fff;overflow-wrap:normal;word-break:normal;hyphens:none}
 .rc .rcD{font-size:13px;font-weight:500;color:rgba(255,255,255,.9);letter-spacing:.01em}.rc .rcD i{display:block;font-style:normal;color:rgba(255,255,255,.5);margin-top:3px}
 .rc .rcW{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5)}.rc .rcW b{font-family:inherit;font-size:13px;letter-spacing:0;color:#fff;margin-left:4px}
 .rc .rcW i,.myr.wt i{font-style:normal;opacity:.45;margin:0 9px}
@@ -1111,7 +1111,14 @@ function paint27(v){const l=[...UP].sort((a,b)=>a.rel<b.rel?-1:1),keep=rl&&rl.li
  const req=()=>{if(!rl.raf)rl.raf=requestAnimationFrame(upd)};
  measure();sc.scrollTop=keep?Math.max(0,rl.mid[keep]-sc.clientHeight/2):0;upd();
  sc.addEventListener('scroll',req,{passive:true});
- rl.measure=measure;rl.req=req;
+ const fit=()=>{cards.forEach(c=>{const t=c.querySelector('.rcT'),x=c.querySelector('.rcX');if(!t||!x)return;
+   const room=x.clientHeight-24;let lo=18,hi=48,best=18;
+   const ok=(fs,ml)=>{t.style.fontSize=fs+'px';const lines=Math.round(t.scrollHeight/(fs*.92));return t.scrollWidth<=t.clientWidth+1&&lines<=ml&&x.scrollHeight<=x.clientHeight+1&&t.scrollHeight<=room};
+   const top=ml=>{let a=18,b=48,r=0;while(a<=b){const m=(a+b)>>1;if(ok(m,ml)){r=m;a=m+1}else b=m-1}return r};
+   for(const [ml,min] of [[1,30],[2,25],[3,18]]){const f=top(ml);if(f>=min){best=f;break}}
+   t.style.fontSize=best+'px'})};
+ fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(sc.isConnected){fit();measure();req()}});
+ rl.measure=()=>{fit();measure()};rl.req=req;
  sc.addEventListener('click',e=>{const b=e.target.closest('.rc');if(!b)return;const i=cards.indexOf(b);
   if(i!==rl.cur){sc.scrollTo({top:rl.mid[i]-sc.clientHeight/2,behavior:'smooth'});return}openDet(b.dataset.id)});
  cards.forEach(c=>c.querySelectorAll('img').forEach(im=>im.addEventListener('load',()=>{measure();req()},{once:true})));
