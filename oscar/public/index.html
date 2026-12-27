@@ -190,7 +190,9 @@ div.rcA{background-size:cover}
 .fpMore{display:block;margin:14px auto 0;padding:10px 14px;font-size:11px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.62);transition:color .25s}.fpMore:active{color:#fff}
 .fpD{margin:16px 0 0;font-size:11px;color:rgba(255,255,255,.28);letter-spacing:.02em}
 .fdEnd{text-align:center;color:rgba(255,255,255,.28);font-size:12px;margin:10px 0 0}
-body.infeed{background:#000}#bg{will-change:opacity}
+body.infeed{background:#000}
+/* разделы «Смотреть позже», «Просмотренные», настройки — однотонный фон без постеров */
+html:has(body.plain),body.plain{background:#1b1b1b}body.plain #bg{display:none!important}#bg{will-change:opacity}
 #nBar{position:absolute;left:0;right:0;bottom:0;height:calc(150px + var(--sab));pointer-events:none;--k:0;--h:calc(54px + var(--sab))}
 #nBar i{position:absolute;inset:0;opacity:var(--k);will-change:opacity}
 #nBar .nbB{bottom:var(--h);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);-webkit-mask-image:linear-gradient(to top,#000 0,#000 18px,transparent);mask-image:linear-gradient(to top,#000 0,#000 18px,transparent)}
@@ -997,7 +999,7 @@ function enterApp(){
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
-function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('vFeed').hidden=v!=='Rate';$('nav').classList.remove('infeed');document.body.classList.remove('infeed');$('nBar').style.setProperty('--k',0);$('bg').style.opacity='';$('bg').style.visibility='';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
+function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('vFeed').hidden=v!=='Rate';$('nav').classList.remove('infeed');document.body.classList.remove('infeed');document.body.classList.toggle('plain',v!=='Rate');$('nBar').style.setProperty('--k',0);$('bg').style.opacity='';$('bg').style.visibility='';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
  $('nL').dataset.v=v==='Rate'?'Later':'Rate';$('nL').innerHTML=v==='Rate'?HEART:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Смотреть позже':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
