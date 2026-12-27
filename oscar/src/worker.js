@@ -404,11 +404,13 @@ export class Store extends DurableObject {
         const b = await request.json();
         const t = String(b.t || '').trim().slice(0, 120);
         if (!t) return json({ error: 'Нужно название' }, 400);
+        const isGame = b.kind === 'game';
         const f = {
-          id: 'c' + Date.now(), t, en: String(b.en || '').trim().slice(0, 120),
+          id: (isGame ? 'g' : 'c') + Date.now(), t, en: String(b.en || '').trim().slice(0, 120),
           y: Math.min(2100, Math.max(1900, parseInt(b.y, 10) || new Date().getFullYear())),
-          g: ['hor', 'dra', 'act', 'mel', 'ani', 'com', 'sci', 'sup', 'ser'].includes(b.g) ? b.g : 'dra',
+          g: isGame ? 'game' : (['hor', 'dra', 'act', 'mel', 'ani', 'com', 'sci', 'sup', 'ser'].includes(b.g) ? b.g : 'dra'),
           kz: b.kz ? 1 : 0, cast: [], by: me,
+          ...(isGame ? { kind: 'game' } : {}),
         };
         await st.put('film:' + f.id, f);
         const imdb = /tt\d{5,10}/.exec(String(b.imdb || ''))?.[0];

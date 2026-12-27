@@ -236,6 +236,13 @@ body.zip #nR b{animation:nzip .42s cubic-bezier(.2,.8,.2,1)}@keyframes nzip{40%{
 </nav>
 
 <style>
+html.gm,body.gm{--bg:#05060d;--bg2:#0a0f24;--card:#0f1a3a;--line:rgba(110,230,255,.14);--chip:rgba(110,230,255,.1);--acc:#2ef2ff;--mut:#7d8fc4}
+html.gm{background:#04050c}
+body.gm #bg{display:none!important}
+body.gm,body.gm.plain{background:radial-gradient(120% 55% at 50% -8%,#1d2a7a 0,#0b1030 42%,#04050c 100%)!important}
+html.gm #nBar .nbK{background:linear-gradient(to top,#04050c 0,#04050c var(--h),rgba(4,5,12,.62) calc(var(--h) + 1px),rgba(4,5,12,.3) calc(var(--h) + 40px),transparent)}
+#nL.morph svg{animation:cineMorph .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes cineMorph{from{transform:scale(.3) rotate(-70deg);opacity:0;filter:blur(3px)}to{transform:none;opacity:1;filter:none}}
 #det{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);opacity:0;visibility:hidden;transition:opacity .42s ease,visibility 0s linear .42s}
 #det.on{opacity:1;visibility:visible;transition:opacity .42s ease}
 #det.pre .hd .pw .poster{visibility:hidden}
@@ -573,6 +580,7 @@ input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:
 /* ================= ДАННЫЕ ================= */
 const NAMES={nepo:'NEPO',dana:'DANA'},COLORS=['#e5383b','#f08c00','#f5c518','#2fbf7a','#1c7ed6','#7048e8','#d6336c','#0ca678'];
 const G={hor:['Хоррор и триллер',[['#2b070e','#8f1324'],['#120a16','#62173a'],['#1d0b09','#7d2c12']]],dra:['Драма',[['#1b1830','#5c4c82'],['#14202a','#45677d'],['#25161d','#7b4a5c']]],act:['Боевик',[['#141414','#c24519'],['#1a1210','#9b2f1b'],['#10161c','#b8571b']]],mel:['Мелодрама',[['#3b0e2f','#e05a7c'],['#2a1030','#b04a8a'],['#40141d','#d0636b']]],ani:['Мультфильм',[['#0e6e6a','#e0a52c'],['#2d4fb0','#36b3a0'],['#7a3fb3','#e06b8a']]],com:['Комедия',[['#b3361a','#ef8a1f'],['#a3164f','#ef6a2a'],['#4b2fa8','#d94a7a']]],sci:['Фантастика и приключения',[['#05121e','#1e5577'],['#0a0f24','#3a3f8f'],['#141008','#7a5a1e']]],sup:['Супергеройский',[['#150d30','#c2262f'],['#0b1530','#2a5cc4'],['#1a0d20','#7a24a8']]],ser:['Сериал / дорама',[['#0d1f19','#2f7a5d'],['#14142a','#5a4fa8'],['#1c1414','#8a4a3a']]]};
+G.game=['Игра',[['#0a1a3a','#1ee7ff'],['#1a0b33','#a35cff'],['#06202a','#2ef2ff']]];
 // [№, название, год, жанр, Казахстан, актёры, скоро, оригинальное название, IMDb, сюжет]
 const BASE=[
 [1,'Горничная',2026,'hor',0,'Сидни Суини;Аманда Сейфрид;Брэндон Скленар',0,'The Housemaid'],
@@ -853,7 +861,7 @@ const daysTo=iso=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date();r
 const leftTxt=iso=>{if(!fullD(iso))return 'дата пока не объявлена';const n=daysTo(iso);return n>1?`через ${n} ${plural(n,'день','дня','дней')}`:n===1?'завтра':n===0?'сегодня':'уже вышел'};
 const WSAY=['Совсем не ждём','Почти не ждём','Слабо','Так себе','Можно глянуть','Интересно','Ждём','Очень ждём','Сильно ждём','Считаем дни','Ждём больше всего'];
 const myW=f=>((S.waits||{})[S.me]||{})[f.id];
-let MODE='26',skip27=[];
+let MODE='26',skip27=[];let GAMES=[],GMODE=localStorage.getItem('osc_gm')==='1';
 const SL=[['overall','Общая оценка','обязательно','gM'],['plot','Сюжет','','gM'],['music','Музыка','саундтрек, песни','gM'],['spect','Зрелищность','картинка, эффекты','gM'],['vibe','Вайб','атмосфера','gM'],['emoPow','Сила эмоций','насколько пробрало','gP']];
 const EMO=['Смеялись','Плакали','Было страшно','Мурашки','Напряжение','Тепло на душе','Шок','Вдохновило','Грустно','Бесило','Скучали'];
 const CATS=[['all','Все'],['y26','2026'],['old','Классика'],['kz','Казахстан'],['ser','Сериалы'],['todo','Не оценены'],['later','Позже']];
@@ -881,7 +889,7 @@ async function api(path,opt={}){
  if(!r.ok)throw Object.assign(new Error(d.error||'Ошибка сети'),{status:r.status});
  return d;
 }
-function rebuild(){F=BASE.map(mk).concat((S.custom||[]).map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));F.sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));BY=Object.fromEntries(F.concat(UP).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
+function rebuild(){const cu=S.custom||[];F=BASE.map(mk).concat(cu.filter(c=>c.kind!=='game').map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));GAMES=cu.filter(c=>c.kind==='game').map(c=>({...c,cast:[],type:'movie',plot:'',custom:1})).sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));F.sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));BY=Object.fromEntries(F.concat(UP,GAMES).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
 rebuild();
 const note=f=>S.notes[f.id]||{};
 const myR=f=>S.ratings[f.id];
@@ -999,12 +1007,13 @@ function enterApp(){
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 /* кнопка «кино»: видоискатель камеры — пока без действия */
+const GPAD='<svg viewBox="2.4 5.6 19.2 12.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7.2h8c2.2 0 3.8 1 4.6 3.2l.9 2.6c.7 2-.2 4.2-2.2 4.6-1.4.3-2.3-.4-3-1.4l-.7-1h-6.4l-.7 1c-.7 1-1.6 1.7-3 1.4-2-.4-2.9-2.6-2.2-4.6l.9-2.6C4.2 8.2 5.8 7.2 8 7.2z"/><rect x="9.3" y="8.5" width="5.4" height="2.2" rx="1.1"/><path d="M7.6 10.9v2.6M6.3 12.2h2.6"/><circle cx="16.5" cy="11.2" r=".6" fill="currentColor" stroke="none"/><circle cx="17.9" cy="12.6" r=".6" fill="currentColor" stroke="none"/><circle cx="15.1" cy="12.6" r=".6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14" r=".6" fill="currentColor" stroke="none"/></svg>';
 const CINE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
-function show(v){['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('vFeed').hidden=v!=='Rate';$('nav').classList.remove('infeed');document.body.classList.remove('infeed');document.body.classList.toggle('plain',v!=='Rate');$('nBar').style.setProperty('--k',0);$('bg').style.opacity='';$('bg').style.visibility='';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
- $('nL').dataset.v=v==='Rate'?'':'Rate';$('nL').innerHTML=v==='Rate'?CINE:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?'Кино':'Закрыть');$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
+function show(v){applyGM();['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('nD').style.visibility=$('n27').style.visibility=GMODE?'hidden':'';$('vFeed').hidden=v!=='Rate'||GMODE;$('nav').classList.remove('infeed');document.body.classList.remove('infeed');document.body.classList.toggle('plain',v!=='Rate');$('nBar').style.setProperty('--k',0);$('bg').style.opacity='';$('bg').style.visibility='';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
+ $('nL').dataset.v=v==='Rate'?'':'Rate';$('nL').innerHTML=v==='Rate'?(GMODE?GPAD:CINE):CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?(GMODE?'Фильмы':'Игры'):'Закрыть');$('nL').hidden=v==='Rate'&&S.me!=='nepo';$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
-$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nL'&&!b.dataset.v)return;SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nL'&&!b.dataset.v){if(S.me==='nepo')toggleGM();return}SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
 
 /* ---------- фон: трейлер без звука ---------- */
 let bgKey='',bgSeq=0;
@@ -1143,8 +1152,13 @@ async function toggleLater(id){const on=S.later.includes(id);try{const d=await a
 
 /* ---------- колода «Оценивать» ---------- */
 let skipped=[],drag=false;
-function queue(){if(MODE==='27'){const q=UP.filter(f=>myW(f)==null).map(f=>f.id);return q.filter(i=>!skip27.includes(i)).concat(skip27.filter(i=>q.includes(i)))}
+function queue(){if(GMODE){const q=GAMES.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!skipped.includes(i)).concat(skipped.filter(i=>q.includes(i)))}
+ if(MODE==='27'){const q=UP.filter(f=>myW(f)==null).map(f=>f.id);return q.filter(i=>!skip27.includes(i)).concat(skip27.filter(i=>q.includes(i)))}
  const q=F.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!skipped.includes(i)).concat(skipped.filter(i=>q.includes(i)))}
+const GFIN=`<div class="fin"><h2>Игр пока нет</h2><p>Внизу нажмите на NEPO, чтобы добавить игру и её постер.</p></div>`;
+function applyGM(){if(S.me!=='nepo')GMODE=false;document.documentElement.classList.toggle('gm',GMODE);document.body.classList.toggle('gm',GMODE)}
+function toggleGM(){GMODE=!GMODE;MODE='26';try{localStorage.setItem('osc_gm',GMODE?'1':'')}catch(e){}
+ const n=$('nL');n.classList.add('morph');setTimeout(()=>n.classList.remove('morph'),650);GMODE?SND.open():SND.close();$('vRate').innerHTML='';show('Rate')}
 const act=id=>BY[id]&&BY[id].up?openWait(id):openSheet(id);
 const deckMeta=f=>f.up?`${G[f.g][0]} · выйдет ${fmtRel(f.rel)}`:`${G[f.g][0]} · ${f.y}`;
 const live=()=>$('stage')?[...$('stage').children].filter(c=>!c.classList.contains('gone')):[];
@@ -1153,7 +1167,7 @@ function cardEl(id){const f=BY[id],d=document.createElement('div');d.className='
  d.innerHTML=`${poster(f)}<span class="stp r">${f.up?'ЖДЁМ':'ОЦЕНИТЬ'}</span><span class="stp l">${f.up?'ДАЛЬШЕ':'ПОЗЖЕ'}</span>`;return d}
 const FIN=`<div class="fin"><h2>Всё оценено 🏆</h2><p>Когда вы оба закончите, Непо выгрузит оценки в профиле, а Claude посчитает победителей и соберёт конверты.</p><p>Оценки можно поправить: «Смотреть позже» и карточки фильмов никуда не делись.</p></div>`;
 function paintRate(){const v=$('vRate');$('vFeed').hidden=!!(MODE==='27'&&!queue().length);setTimeout(pickPlay,60);
- if(!queue().length){if(MODE==='27')paint27(v);else v.innerHTML=FIN;return}
+ if(!queue().length){if(GMODE)v.innerHTML=GFIN;else if(MODE==='27')paint27(v);else v.innerHTML=FIN;return}
  v.innerHTML=`<div class="dkh" id="dkh"><h2 id="dkT"></h2><p id="dkM"></p></div><div class="stage" id="stage"></div>
  <div class="dact"><button class="starb" id="bR" aria-label="Оценить"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></button></div>`;
  if(MODE==='27'){$('bR').innerHTML=HOURG;$('bR').setAttribute('aria-label','Как сильно ждём')}
@@ -1368,7 +1382,7 @@ function paintLater(){const l=F.concat(UP).filter(f=>S.later.includes(f.id));
 $('vLater').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
 
 /* ---------- профиль ---------- */
-function paintProf(){const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
+function paintProf(){if(GMODE&&S.me==='nepo'){paintGamesSettings();return}const p=S.profiles[S.me]||{},o=S.me==='nepo'?'dana':'nepo';
  const nP=Object.keys(S.posters).length;
  $('vProf').innerHTML=`<div class="pr"><h2 class="vt" style="padding-inline:0">Настройки</h2>
  <div class="pcard"><span class="av" style="width:84px;height:84px;font-size:30px;background:${esc(p.color||DEFC[S.me])}">${avIn(S.me,p)}</span><div><b style="font-size:22px;letter-spacing:.06em">${esc(pname(S.me,p))}</b><div style="color:var(--mut);font-size:13px">Оценено ${F.filter(rated).length} · ${esc(pname(o,S.profiles[o]))}: ${S.progress[o]||0}</div><label class="btn gl" for="avFile" style="min-height:40px;margin-top:10px;font-size:14px">Сменить фото</label></div></div>
@@ -1400,8 +1414,13 @@ function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(
 
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
+function paintGamesSettings(){$('vProf').innerHTML=`<div class="pr"><h2 class="vt" style="padding-inline:0">Игры</h2>
+ <button class="li" id="gNew">Новая игра<small>＋</small></button><button class="li" id="gBack">Вернуться к фильмам<small>›</small></button><div id="pGrid"></div></div>`;
+ $('gNew').onclick=openAddGame;$('gBack').onclick=toggleGM;paintPosters()}
+function openAddGame(){openMod(`<h2>Новая игра</h2><div class="fld"><label for="gT">Название</label><input id="gT" placeholder="Название игры"></div><div class="fld"><label for="gY">Год</label><input id="gY" inputmode="numeric" value="${new Date().getFullYear()}"></div><div class="row2"><button class="btn" id="gX">Отмена</button><button class="btn p" id="gOk">Добавить</button></div>`);
+ $('gX').onclick=closeMod;$('gOk').onclick=async()=>{try{const d=await api('film',{method:'POST',json:{kind:'game',t:$('gT').value,y:$('gY').value}});S.custom.push(d.film);const st=await api('state');Object.assign(S,st);rebuild();closeMod();SND.tada();toast('Игра добавлена');paintGamesSettings()}catch(e){toast(e.message)}}}
 function paintPosters(){const g=$('pGrid');if(!g)return;
- g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на фильм: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${[...UP].sort((x,y)=>x.rel<y.rel?-1:1).concat(F).map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${f.up?'2027 · ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
+ g.innerHTML=`<h3 style="margin:22px 0 4px">Постеры</h3><p style="color:var(--mut);font-size:13px;margin:0">Нажми на ${GMODE?'игру':'фильм'}: можно сменить постер, поставить своё фото на фон и настроить размытие и затемнение.</p><div class="grid" style="padding:12px 0">${(GMODE?GAMES:[...UP].sort((x,y)=>x.rel<y.rel?-1:1).concat(F)).map(f=>`<button data-id="${f.id}">${busy.has(f.id)?'<div class="poster" style="--c1:#222;--c2:#333;display:grid;place-items:center;font-size:12px">Загружаю…</div>':poster(f)}<small>${S.posters[f.id]?'':'＋ '}${f.up?'2027 · ':''}${esc(f.t)}</small></button>`).join('')}</div>`}
 $('vProf').addEventListener('click',e=>{const b=e.target.closest('#pGrid button[data-id]');if(b&&!busy.has(b.dataset.id))openLook(b.dataset.id)});
 const TW=1200,TH=1800;
 async function loadImg(src){const im=new Image();im.src=src;await im.decode();return im}
@@ -1480,7 +1499,7 @@ function confirmBox(t,s,fn){openMod(`<h2>${esc(t)}</h2><p style="color:var(--mut
 function addFilm(){openMod(`<h2>Добавить фильм</h2>
  <div class="fld"><label for="aT">Название</label><input id="aT" placeholder="Например, Интерстеллар"></div>
  <div class="fld"><label for="aE">Оригинальное название (для IMDb и трейлера)</label><input id="aE" placeholder="Interstellar"></div>
- <div class="row2" style="margin-top:0"><div class="fld"><label for="aY">Год</label><input id="aY" inputmode="numeric" value="2026"></div><div class="fld"><label for="aG">Жанр</label><select id="aG">${Object.entries(G).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div>
+ <div class="row2" style="margin-top:0"><div class="fld"><label for="aY">Год</label><input id="aY" inputmode="numeric" value="2026"></div><div class="fld"><label for="aG">Жанр</label><select id="aG">${Object.entries(G).filter(([k])=>k!=='game').map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></div></div>
  <div class="fld"><label for="aI">Ссылка IMDb (необязательно)</label><input id="aI" placeholder="https://www.imdb.com/title/tt…"></div>
  <button class="li" id="aK" style="margin-top:6px">Казахстанский фильм<span class="tg"></span></button>
  <div class="row2"><button class="btn" id="aN">Отмена</button><button class="btn p" id="aY2">Добавить</button></div>`);
