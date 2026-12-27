@@ -150,10 +150,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
  --ch:clamp(150px,24vh,210px);padding:calc((100dvh - var(--ch))/2) 0;display:flex;flex-direction:column;align-items:center;gap:16px}
 .rl::-webkit-scrollbar{display:none}
 .pal{position:fixed;inset:0;z-index:0;pointer-events:none;background:#090807}
-.pal i{position:absolute;inset:0;will-change:opacity}
+.pal i{position:absolute;inset:0;will-change:opacity;overflow:hidden}
+.pal .pp{position:absolute;inset:-24px;background:center/cover no-repeat;opacity:.28;filter:blur(2px)}
 .pal::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 45%,transparent 40%,rgba(0,0,0,.35) 100%)}
 #palB{opacity:0}
-.rlh{position:absolute;top:calc(64px + var(--sat));left:0;right:0;text-align:center;padding:0 16px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:clamp(44px,12vw,72px);font-weight:900;text-transform:uppercase;line-height:.86;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.55);pointer-events:none}
+.rlh{position:absolute;top:calc((100dvh - var(--ch))/2 - 18px);transform:translateY(-100%);transform-origin:50% 100%;will-change:opacity,transform,filter;left:0;right:0;text-align:center;padding:0 16px;font-family:"Sofia Sans Extra Condensed",sans-serif;font-size:clamp(44px,12vw,72px);font-weight:900;text-transform:uppercase;line-height:.86;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.55);pointer-events:none}
 .rc{position:relative;flex:none;width:min(92vw,560px);height:var(--ch);border-radius:22px;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;transform-origin:50% 50%;will-change:transform,opacity;box-shadow:0 24px 50px -22px rgba(0,0,0,.75);background:#0c0c0c;-webkit-tap-highlight-color:transparent}
 .rc .rcB{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(26px) saturate(1.3);transform:scale(1.25)}
 .rc .rcS{position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(var(--ch)*.55),rgba(0,0,0,.42) calc(var(--ch)*1.1),rgba(0,0,0,.82) 100%)}
@@ -699,7 +700,20 @@ m106:{a:[['Джейсон Шварцман','Джеспер'],['Дж. К. Сим
 m107:{a:[['Энсел Элгорт','Малыш'],['Джейми Фокс','Бэтс']],s:[['Лили Джеймс','Дебора'],['Эйса Гонсалес','Дарлинг']]},
 u1:{a:[['Николас Кейдж','Юрий Орлов'],['Билл Скарсгард','Антон']],s:[['Лора Харриер',''],['Сильвия Хукс','']]},
 u2:{a:[['Тео Ю',''],['Джанкарло Эспозито','']],s:[['Синтия Эриво',''],['Изабель Мэй','']]},
-u3:{a:[['Энди Серкис','Голлум']],s:[]}
+u3:{a:[['Энди Серкис','Голлум']],s:[]},
+u4:{a:[['Джейсон Стэйтем','Адам Клэй'],['Джереми Айронс','']],s:[['Пом Клементьефф',''],['Эмми Рэйвер-Лэмпман','']]},
+u5:{a:[['Рэй Романо','Мэнни'],['Джон Легуизамо','Сид']],s:[['Куин Латифа','Элли']]},
+u6:{a:[['Дэниел Крейг','']],s:[['Мэрил Стрип',''],['Кэри Маллиган','']]},
+u7:{a:[['Марк Руффало','Неро'],['Лоренс Фишберн','Рокко']],s:[]},
+u8:{a:[['Бен Шварц','Соник']],s:[]},
+u9:{a:[['Дэн Стивенс','Трэппер'],['Сэм Нилл','']],s:[['Кейтлин Дивер','']]},
+u10:{a:[['Бенджамин Эван Эйнсворт','Линк']],s:[['Бо Брагасон','Зельда']]},
+u11:{a:[['Райан Гослинг',''],['Мэтт Смит','']],s:[['Эми Адамс',''],['Миа Гот','']]},
+u12:{a:[['Шамеик Мур','Майлз Моралес']],s:[['Хейли Стайнфелд','Гвен Стейси']]},
+u13:{a:[['Майк Майерс','Шрек'],['Эдди Мёрфи','Осёл']],s:[['Кэмерон Диас','Фиона'],['Зендея','']]},
+u16:{a:[['Роберт Паттинсон','Брюс Уэйн / Бэтмен'],['Колин Фаррелл','Пингвин']],s:[]},
+u17:{a:[['Джош Гад','Олаф'],['Джонатан Грофф','Кристофф']],s:[['Кристен Белл','Анна'],['Идина Мензел','Эльза']]},
+u18:{a:[['Роберт Дауни мл.','Доктор Дум'],['Педро Паскаль','Рид Ричардс']],s:[['Ванесса Кирби','Сью Шторм']]}
 };
 // Описания 2026 года — своими словами, без спойлеров.
 const PLOT26={
@@ -728,8 +742,23 @@ let F=BASE.map(mk),BY={};
 const U27=[
  ['u1','Оружейный барон 2','2027-01-22','act','Lords of War','','Спустя годы торговец оружием Юрий Орлов узнаёт, что у него есть взрослый сын Антон. Тот пошёл по стопам отца, но продаёт уже не стволы, а целые армии наёмников, — и становится его главным соперником.'],
  ['u2','Кароси','2027-02-05','act','Karoshi','','Манхэттен недалёкого будущего: верность корпорации и японские традиции решают всё, а тот, кто работает на большую компанию, принадлежит ей целиком. Мрачный боевик от команды «Джона Уика».'],
- ['u3','Властелин колец: Охота на Голлума','2027-12-17','sci','The Lord of the Rings: The Hunt for Gollum','','Время между «Хоббитом» и «Братством Кольца». Арагорну поручают выследить Голлума раньше, чем Саурон узнает от него, где спрятано Кольцо Всевластия.']];
-const UP=U27.map(r=>({id:r[0],t:r[1],y:2027,rel:r[2],g:r[3],kz:0,cast:[],soon:0,en:r[4],imdb:r[5],plot:r[6],type:'movie',up:1}));
+ ['u3','Властелин колец: Охота на Голлума','2027-12-17','sci','The Lord of the Rings: The Hunt for Gollum','','Время между «Хоббитом» и «Братством Кольца». Арагорну поручают выследить Голлума раньше, чем Саурон узнает от него, где спрятано Кольцо Всевластия.'],
+ ['u4','Пчеловод 2','2027-01-15','act','The Beekeeper 2','','Адам Клэй, бывший агент тайной программы «Пчеловоды», снова выходит из тени — на этот раз против угрозы куда крупнее, чем кучка мошенников.'],
+ ['u5','Ледниковый период: Точка кипения','2027-02-05','ani','Ice Age: Boiling Point','','Мэнни, Сид, Диего, Элли и, конечно, Скрат снова спускаются в подземный Затерянный мир — к динозаврам, лаве и новым приключениям всей стаи.'],
+ ['u6','Нарния: Племянник чародея','2027-02-12','sci','Narnia: The Magician\'s Nephew','','Самое начало Нарнии: двое детей из Лондона попадают в волшебный мир в тот самый момент, когда лев Аслан своей песней создаёт его. Экранизация Греты Гервиг.'],
+ ['u7','Девять жизней кота Нерона','2027-03-05','ani','Gatto','','Чёрный кот Неро из Венеции, которого все сторонятся из-за суеверий, влезает в долги к местному кошачьему боссу и вдруг понимает, что из девяти жизней у него осталось не так уж много. Новый мультфильм Pixar.'],
+ ['u8','Соник 4','2027-03-19','sci','Sonic the Hedgehog 4','','Соник с друзьями снова мчится спасать мир: в игре Изумруды Хаоса, а в команде появляются новые герои из игр.'],
+ ['u9','Годзилла и Конг: Сверхновая','2027-03-26','sci','Godzilla x Kong: Supernova','','Титаны снова объединяются, чтобы остановить угрозу космического масштаба, способную уничтожить Землю.'],
+ ['u10','Легенда о Зельде','2027-04-30','sci','The Legend of Zelda','','Первая игровая экранизация легендарной серии Nintendo: принцесса Зельда и юный Линк отправляются в путешествие по королевству Хайрул.'],
+ ['u11','Звёздные войны: Звёздный истребитель','2027-05-28','sci','Star Wars: Starfighter','','Спустя несколько лет после «Скайуокер. Восход» циничного пилота настигает его прошлое и втягивает в опасное приключение через всю галактику.'],
+ ['u12','Человек-паук: За пределами вселенной','2027-06-18','ani','Spider-Man: Beyond the Spider-Verse','','Финал трилогии о Майлзе Моралесе: застряв в чужой вселенной, он пытается вернуться к своей семье и разобраться с последствиями прошлой части.'],
+ ['u13','Шрек 5','2027-06-30','ani','Shrek 5','','Шрек, Фиона и Осёл возвращаются спустя много лет — новое приключение в сказочном королевстве, где всё снова идёт не по плану.'],
+ ['u14','Майнкрафт в кино 2','2027-07-23','com','A Minecraft Movie 2','','Продолжение игрового блокбастера: герои снова оказываются в мире из кубиков, где можно построить что угодно — и где опасность прячется за каждым блоком.'],
+ ['u15','Тихое место 3','2027-07-30','hor','A Quiet Place Part III','','Семья Эбботт продолжает выживать в мире, где чудовища охотятся на любой звук. Сценарист и режиссёр — снова Джон Красински.'],
+ ['u16','Бэтмен 2','2027-10-01','sup','The Batman Part II','','Продолжение «Бэтмена» Мэтта Ривза: тёмный, дождливый Готэм и Роберт Паттинсон в роли Брюса Уэйна.'],
+ ['u17','Холодное сердце 3','2027-11-24','ani','Frozen III','','Анна, Эльза, Кристофф и Олаф возвращаются в третьей части — новое путешествие сестёр за пределы Эренделла.'],
+ ['u18','Мстители: Секретные войны','2027-12-17','sup','Avengers: Secret Wars','','Финал саги о Мультивселенной: герои из разных миров сходятся в самой масштабной битве Marvel.']];
+const UP=U27.map(r=>({id:r[0],t:r[1],y:2027,rel:r[2],g:r[3],kz:0,cast:[],soon:0,en:r[4],imdb:r[5],plot:r[6],type:'movie',up:1})).sort((a,b)=>a.rel<b.rel?-1:a.rel>b.rel?1:0);
 const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const fmtRel=iso=>{const [y,m,d]=iso.split('-').map(Number);return `${d} ${MON[m-1]} ${y}`};
 const plural=(n,a,b,c)=>{const t=n%100,o=n%10;return t>10&&t<20?c:o===1?a:o>=2&&o<=4?b:c};
@@ -1056,15 +1085,15 @@ function paint27(v){const l=[...UP].sort((a,b)=>a.rel<b.rel?-1:1),keep=rl&&rl.li
  const card=f=>{const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];
   const art=u?`<img class="rcB" src="${u}" alt="" decoding="async"><span class="rcS"></span><img class="rcA" src="${u}" alt="" decoding="async">`:`<div class="rcB" style="background:linear-gradient(120deg,${p[0]},${p[1]})"></div><span class="rcS"></span><div class="rcA" style="background:linear-gradient(165deg,${p[0]},${p[1]})"></div>`;
   return `<button class="rc" data-id="${f.id}" aria-label="${esc(f.t)}">${art}<span class="rcX"><b class="rcT">${esc(f.t)}</b><span class="rcD">${fmtRel(f.rel)}<i>${leftTxt(f.rel)}</i></span><span class="rcW">${waitLine(f)}</span></span></button>`};
- v.innerHTML=`<div class="pal" aria-hidden="true"><i id="palA"></i><i id="palB"></i></div><div class="rl" id="rl"><h2 class="rlh" id="rlh">Ждём в 2027 году</h2>${l.map(card).join('')}</div>`;
+ v.innerHTML=`<div class="pal" aria-hidden="true"><i id="palA"><span class="pp"></span></i><i id="palB"><span class="pp"></span></i></div><div class="rl" id="rl"><h2 class="rlh" id="rlh">Ждём в 2027 году</h2>${l.map(card).join('')}</div>`;
  const sc=$('rl'),cards=[...sc.querySelectorAll('.rc')];rl={list:l,cards,cur:-1,raf:0,mid:[],pi:-1,pals:l.map(f=>PAL[f.id+'|'+pUrl(f)]||palFb(f))};
  const pA=$('palA'),pB=$('palB');
  const measure=()=>{rl.mid=cards.map(c=>c.offsetTop+c.offsetHeight/2);rl.step=cards.length>1?rl.mid[1]-rl.mid[0]:cards[0].offsetHeight};
  const upd=()=>{rl.raf=0;if(!sc.isConnected)return;const m=sc.scrollTop+sc.clientHeight/2;let best=0,bd=1e9;
   cards.forEach((c,i)=>{const dd=Math.abs(rl.mid[i]-m),k=Math.min(1,dd/rl.step);c.style.transform=`scale(${(1-.13*k).toFixed(4)})`;c.style.opacity=(1-.4*k).toFixed(3);if(dd<bd){bd=dd;best=i}});
-  $('rlh').style.opacity=Math.max(0,1-sc.scrollTop/140).toFixed(3);
+  {const st=Math.max(0,sc.scrollTop),k=Math.min(1,st/150),h=$('rlh');h.style.opacity=(1-k).toFixed(3);h.style.filter=k>0?`blur(${(k*9).toFixed(1)}px)`:'';h.style.transform=`translateY(calc(-100% - ${(k*22).toFixed(1)}px)) scale(${(1+k*.04).toFixed(3)})`}
   const n=cards.length,x=Math.max(0,Math.min(n-1,(m-rl.mid[0])/(rl.step||1))),pi=Math.min(n-1,Math.floor(x)),t=x-pi;
-  if(pi!==rl.pi){rl.pi=pi;pA.style.background=palCss(rl.pals[pi]);pB.style.background=palCss(rl.pals[Math.min(n-1,pi+1)])}
+  if(pi!==rl.pi){rl.pi=pi;const j=Math.min(n-1,pi+1),img=f=>{const u=pUrl(f);return u?`url('${u}')`:'none'};pA.style.background=palCss(rl.pals[pi]);pB.style.background=palCss(rl.pals[j]);pA.firstChild.style.backgroundImage=img(l[pi]);pB.firstChild.style.backgroundImage=img(l[j])}
   pB.style.opacity=t.toFixed(3);
   if(best!==rl.cur){const first=rl.cur===-1;rl.cur=best;if(!first)SND.detent()}};
  const req=()=>{if(!rl.raf)rl.raf=requestAnimationFrame(upd)};
