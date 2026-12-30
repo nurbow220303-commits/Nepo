@@ -499,10 +499,10 @@ input.other{display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:
       <div id="gO"></div><p class="capt" id="oCap">Пока без оценки</p></div></section>
     <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Детали</h3><p class="rvSub">Можно пропустить любое</p></div><div id="gD"></div></div></section>
     <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Эмоции</h3><p class="rvSub">Отметьте, что почувствовали, и насколько сильно</p></div><div class="eg" id="emo"></div></div></section>
-    <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Лучшие<br>в фильме</h3></div>
+    <section class="rvS"><div class="in"><div class="pad"><h3 class="rvH">Лучшие<br><span id="bestIn">в фильме</span></h3></div>
       <div class="sec4"><h3>Актёр</h3><div class="nl" id="pA"></div><button class="tape" id="oA">другое имя</button><input id="fA" class="other" autocomplete="off" placeholder="Имя актёра" hidden></div>
       <div class="sec4"><h3>Актриса</h3><div class="nl" id="pS"></div><button class="tape" id="oS">другое имя</button><input id="fS" class="other" autocomplete="off" placeholder="Имя актрисы" hidden></div>
-      <div class="sec4"><h3>Пересмотрели бы?</h3><div class="yn" id="rew"><button data-v="yes" aria-pressed="false">Да</button><button data-v="maybe" aria-pressed="false">Может быть</button><button data-v="no" aria-pressed="false">Нет</button></div></div>
+      <div class="sec4"><h3 id="againLabel">Пересмотрели бы?</h3><div class="yn" id="rew"><button data-v="yes" aria-pressed="false">Да</button><button data-v="maybe" aria-pressed="false">Может быть</button><button data-v="no" aria-pressed="false">Нет</button></div></div>
     </div></section>
     <section class="rvS"><div class="in">
       <div class="chat" id="chat"></div>
@@ -889,7 +889,35 @@ async function api(path,opt={}){
  if(!r.ok)throw Object.assign(new Error(d.error||'Ошибка сети'),{status:r.status});
  return d;
 }
-function rebuild(){const cu=S.custom||[];F=BASE.map(mk).concat(cu.filter(c=>c.kind!=='game').map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));GAMES=cu.filter(c=>c.kind==='game').map(c=>({...c,cast:[],type:'movie',plot:'',custom:1})).sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));F.sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));BY=Object.fromEntries(F.concat(UP,GAMES).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
+const GAME_CATALOG=[
+ {"id": "g1", "t": "Cyberpunk 2077", "y": 2020, "genre": "Ролевая игра", "trailer": "UnA7tepsc7s", "plot": "В Найт-Сити даже тело можно собрать под заказ. Наёмник Ви берётся за редкий имплант, сулящий бессмертие. Кем станет Ви в этом городе, зависит от выбранных союзников, способностей и решений."},
+ {"id": "g2", "t": "Grand Theft Auto V", "y": 2013, "genre": "Криминальный боевик", "trailer": "hvoD7ehZPcM", "plot": "В Лос-Сантосе сходятся пути Франклина, Майкла и Тревора. Игрок переключается между тремя героями: у каждого своя жизнь и свои причины участвовать в ограблениях, которые им предстоит провернуть вместе.", "aliases": ["GTA 5", "GTA V", "Grand Theft Auto 5"]},
+ {"id": "g3", "t": "Grand Theft Auto VI", "y": 2026, "genre": "Криминальный боевик", "trailer": "VQRLujxTm3c", "plot": "Джейсон и Лусия рассчитывали на лёгкое дело. После неудачи им приходится выбираться из криминального заговора, который тянется от Вайс-Сити через весь штат Леонида.", "aliases": ["GTA 6", "GTA VI", "Grand Theft Auto 6"]},
+ {"id": "g4", "t": "Red Dead Redemption 2", "y": 2018, "genre": "Вестерн", "trailer": "eaW0tYpxyp0", "plot": "Америка, 1899 год. После сорванного ограбления в Блэкуотере Артур Морган уходит в бега вместе с бандой Датча. Пока за ними охотятся, Артур всё чаще задаётся вопросом, чего стоит верность своим.", "aliases": ["RDR 2"]},
+ {"id": "g5", "t": "The Witcher 3: Wild Hunt", "y": 2015, "genre": "Ролевая игра", "trailer": "TZ_G6XiHoUA", "plot": "Геральт ищет Цири, за которой охотится Дикая Охота. Поиски ведут через разорённые войной деревни, улицы Новиграда и острова Скеллиге. Даже рядовой заказ на чудовище порой ставит ведьмака перед трудным выбором.", "aliases": ["The Witcher 3", "Ведьмак 3"]},
+ {"id": "g6", "t": "Resident Evil 4", "y": 2023, "genre": "Хоррор на выживание", "trailer": "eR1jueJOXPo", "plot": "Леон Кеннеди приезжает в отдалённую европейскую деревню по следу похищенной дочери президента. Местные жители встречают его враждебно. В ремейке 2023 года поиски Эшли снова требуют беречь патроны и быстро решать, когда вступать в бой.", "aliases": ["Resident Evil 4 Remake", "Resident Evil 4 (2023)"]},
+ {"id": "g7", "t": "Detroit: Become Human", "y": 2018, "genre": "Интерактивная драма", "trailer": "8a-EObAhYrg", "plot": "Коннор расследует дела об андроидах, Кэра спасает девочку, а Маркус собирает тех, кто хочет свободы. Ты по очереди принимаешь решения за всех троих, и их истории могут закончиться по-разному."},
+ {"id": "g8", "t": "007 First Light", "y": 2026, "genre": "Шпионский боевик", "trailer": "jfRZRwu4aEc", "plot": "Джеймс Бонд ещё только проходит подготовку в MI6. Молодому агенту предстоит заслужить номер 007, полагаясь на наблюдательность и находчивость там, где одной смелости мало.", "aliases": ["Agent 007 First Light"]},
+ {"id": "g9", "t": "Dying Light", "y": 2015, "genre": "Хоррор на выживание", "trailer": "6C9NFL6j44c", "plot": "Кайл Крейн проникает в карантинную зону Харрана. Днём он ищет припасы и прокладывает пути по крышам. Ночью знакомые улицы становятся опаснее: из укрытий выходят заражённые, от которых лучше бежать."},
+ {"id": "g10", "t": "The Last of Us Part I", "y": 2022, "genre": "Приключенческий боевик", "trailer": "R2Ebc_OFeug", "plot": "Джоэлу поручают вывести Элли за пределы карантинной зоны. Короткая на первый взгляд работа превращается в путешествие через разрушенную Америку, где им приходится учиться доверять друг другу.", "aliases": ["The Last of Us Part 1"]},
+ {"id": "g11", "t": "The Last of Us Part II", "y": 2020, "genre": "Приключенческий боевик", "trailer": "eOiUtRF8k28", "plot": "После нескольких лет в Джексоне у Элли появляется дом. Когда привычная жизнь рушится, она отправляется в Сиэтл. По дороге ей приходится столкнуться с последствиями собственной жажды мести.", "aliases": ["The Last of Us Part 2"]}
+];
+const gameName=t=>t.toLowerCase().replace(/[^a-zа-яё0-9]/gi,'');
+function buildGames(custom){
+ const names=new Map();
+ for(const game of GAME_CATALOG){
+  for(const name of [game.t,...(game.aliases||[])])names.set(gameName(name),game);
+ }
+ const existing=new Set();
+ const saved=custom.filter(c=>c.kind==='game').map(c=>{
+  const match=names.get(gameName(c.t));
+  const seed=match&&(match.id!=='g6'||c.y===2023)?match:null;
+  if(seed)existing.add(seed.id);
+  return {...seed,...c,cast:[],type:'game',custom:1};
+ }).sort((a,b)=>Number(b.id.slice(1))-Number(a.id.slice(1)));
+ return saved.concat(GAME_CATALOG.filter(g=>!existing.has(g.id)).map(g=>({...g,g:'game',kind:'game',type:'game',cast:[]})));
+}
+function rebuild(){const cu=S.custom||[];F=BASE.map(mk).concat(cu.filter(c=>c.kind!=='game').map(c=>({...c,cast:c.cast||[],type:c.g==='ser'?'series':'movie',plot:'',custom:1})));GAMES=buildGames(cu);F.sort((a,b)=>(+b.id.slice(1)||0)-(+a.id.slice(1)||0));BY=Object.fromEntries(F.concat(UP,GAMES).map(f=>[f.id,f]));S.waits=S.waits||{nepo:{},dana:{}}}
 rebuild();
 const note=f=>S.notes[f.id]||{};
 const myR=f=>S.ratings[f.id];
@@ -942,7 +970,7 @@ document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&
 
 /* ================= МЕТАДАННЫЕ (IMDb, трейлер) ================= */
 const mq=[];let mBusy=0;const mWait={};
-function meta(f){const m=META[f.id];if(m&&Date.now()-m.ts<3*864e5)return m.d;if(!mWait[f.id]){mWait[f.id]=1;mq.push(f.id);pump()}return m?m.d:null}
+function meta(f){if(f.kind==='game')return {trailer:f.trailer||'',genres:f.genre?[f.genre]:[]};const m=META[f.id];if(m&&Date.now()-m.ts<3*864e5)return m.d;if(!mWait[f.id]){mWait[f.id]=1;mq.push(f.id);pump()}return m?m.d:null}
 function pump(){while(mBusy<3&&mq.length){const id=mq.shift(),f=BY[id];if(!f){delete mWait[id];continue}mBusy++;
  const q=new URLSearchParams({en:f.en||'',ru:f.t,y:f.y,type:f.type});if(f.imdb)q.set('imdb',f.imdb);
  api(`meta/${id}?${q}`).then(d=>{META[id]={ts:Date.now(),d};ls.set('osc_meta',META);onMeta(id)}).catch(()=>{}).finally(()=>{mBusy--;delete mWait[id];pump()})}}
@@ -1016,17 +1044,17 @@ $('impFile').addEventListener('change',async()=>{const file=$('impFile').files[0
 /* ================= ПРИЛОЖЕНИЕ ================= */
 async function loadState(options){const d=await api('state',options);Object.assign(S,d);rebuild()}
 function enterApp(){
+ GMODE=S.me==='nepo'&&localStorage.getItem('osc_gm')==='1';
  $('lock').hidden=true;$('app').hidden=false;$('nav').hidden=false;$('bg').hidden=false;
  enterHdr();show('Rate');loadFeed();
 }
 function paintProg(){}
 const CLOSEI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 /* кнопка «кино»: видоискатель камеры — пока без действия */
-const GPAD='<svg viewBox="2.4 5.6 19.2 12.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7.2h8c2.2 0 3.8 1 4.6 3.2l.9 2.6c.7 2-.2 4.2-2.2 4.6-1.4.3-2.3-.4-3-1.4l-.7-1h-6.4l-.7 1c-.7 1-1.6 1.7-3 1.4-2-.4-2.9-2.6-2.2-4.6l.9-2.6C4.2 8.2 5.8 7.2 8 7.2z"/><rect x="9.3" y="8.5" width="5.4" height="2.2" rx="1.1"/><path d="M7.6 10.9v2.6M6.3 12.2h2.6"/><circle cx="16.5" cy="11.2" r=".6" fill="currentColor" stroke="none"/><circle cx="17.9" cy="12.6" r=".6" fill="currentColor" stroke="none"/><circle cx="15.1" cy="12.6" r=".6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14" r=".6" fill="currentColor" stroke="none"/></svg>';
-const CINE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></svg>';
+const GPAD='<svg viewBox="0 0 32 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 5h12c3 0 4.5 2.2 5.2 5.2l1.1 5.2c.8 3.8-2 5.4-4.5 3.1l-3.3-3h-9l-3.3 3c-2.5 2.3-5.3.7-4.5-3.1l1.1-5.2C5.5 7.2 7 5 10 5Z"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>',BACKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>';
 function show(v){applyGM();['Rate','Later','Prof','Done'].forEach(x=>{$('v'+x).hidden=x!==v});$('nD').hidden=v!=='Rate'||MODE==='27';$('n27').hidden=v!=='Rate';$('nD').style.visibility=$('n27').style.visibility=GMODE?'hidden':'';$('vFeed').hidden=v!=='Rate'||GMODE;$('nav').classList.remove('infeed');document.body.classList.remove('infeed');document.body.classList.toggle('plain',v!=='Rate');$('nBar').style.setProperty('--k',0);$('bg').style.opacity='';$('bg').style.visibility='';$('n27').classList.toggle('on',MODE==='27');$('n27').setAttribute('aria-pressed',MODE==='27');paintDoneCount();
- $('nL').dataset.v=v==='Rate'?'':'Rate';$('nL').innerHTML=v==='Rate'?(GMODE?GPAD:CINE):CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?(GMODE?'Фильмы':'Игры'):'Закрыть');$('nL').hidden=v==='Rate'&&S.me!=='nepo';$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
+ $('nL').dataset.v=v==='Rate'?'':'Rate';$('nL').innerHTML=v==='Rate'?GPAD:CLOSEI;$('nL').setAttribute('aria-label',v==='Rate'?(GMODE?'Фильмы':'Игры'):'Закрыть');$('nL').hidden=v==='Rate'&&S.me!=='nepo';$('nR').dataset.v=v==='Prof'?'Rate':'Prof';
  if(v==='Rate')paintRate();if(v==='Later')paintLater();if(v==='Prof')paintProf();if(v==='Done')paintDone();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nL'&&!b.dataset.v){if(S.me==='nepo')toggleGM();return}SND.tick();if(b.id==='n27'){MODE=MODE==='27'?'26':'27';$('vRate').innerHTML='';show('Rate');return}if(b.id==='nR'&&$('nav').classList.contains('infeed')){zipTop();return}show(b.dataset.v)});
 
@@ -1142,40 +1170,41 @@ window.addEventListener('message',e=>{const fr=$('dFr');if(!fr||e.source!==fr.co
  if(d&&d.info&&d.info.playerState===1)fr._play=1});
 function tvBack(f){const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];return `<div class="tb" style="background:${u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`}"></div>`}
 function paintDetail(){const f=BY[detId];if(!f)return;paintTv();const m=meta(f)||{},n=note(f),r=myR(f),lat=S.later.includes(f.id);
- $('dLater').setAttribute('aria-pressed',lat);$('dLater').innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="${lat?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
+ $('dLater').setAttribute('aria-label',f.kind==='game'?'Сыграть позже':'Смотреть позже');$('dLater').setAttribute('aria-pressed',lat);$('dLater').innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="${lat?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.8 0 5.9 3.9 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>`;
  const cs=CAST[f.id],roles=cs?[...cs.a,...cs.s]:(f.cast.length?f.cast:(m.cast||[])).map(x=>[x,'']),plotRu=n.plotRu||f.plot,genre=(m.genres&&m.genres.length?m.genres.slice(0,2).join(', '):G[f.g][0]);
  const mt=[f.up?'Выйдет '+fmtRel(f.rel):(m.year||f.y),genre,m.runtime,f.type==='series'&&!/сериал/i.test(genre)?'Сериал':''].filter(Boolean).map(esc).join(' · ');
  const im=m.rating?(hideImdb()?`<div class="im"><button id="dShow">Показать рейтинг IMDb</button></div>`:`<div class="im"><i>★</i> ${esc(m.rating)} <small>IMDb</small></div>`):'';
  $('dBody').innerHTML=`<div class="hd"><div class="pw">${poster(f)}</div><div><h1>${esc(f.t)}</h1><div class="mt">${mt}${m.director&&m.director.length?'<br>Режиссёр: '+esc(m.director.join(', ')):''}</div>${im}${f.up?`<span class="myr wt">Ожидание: ${waitLine(f)}</span><span class="myr wt">${esc(leftTxt(f.rel))}</span>`:(r&&!r.nw&&r.overall!=null?`<span class="myr">Моя оценка ${esc(r.overall)}/10</span>`:'')}</div></div>
-  <div class="sec"><h3>${f.type==='series'?'О сериале':'О фильме'}</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
+  <div class="sec"><h3>${f.kind==='game'?'Об игре':f.type==='series'?'О сериале':'О фильме'}</h3>${plotRu?`<p class="plot">${esc(plotRu)}</p>`:`<p class="plot en">Описания пока нет — напишите своё ниже.</p>`}</div>
+  ${f.kind==='game'&&(n.trailer||m.trailer)?`<p class="sec"><a href="https://www.youtube.com/watch?v=${encodeURIComponent(n.trailer||m.trailer)}" target="_blank" rel="noopener">Смотреть трейлер на YouTube ↗</a></p>`:''}
   ${roles.length?`<div class="sec"><h3>В ролях</h3><div class="roles">${roles.map(([n,r])=>`<div><b>${esc(n)}</b>${r?`<span>${esc(r)}</span>`:''}</div>`).join('')}</div></div>`:''}
   <button class="gold dgo" id="dRate">${f.up?(myW(f)!=null?'Изменить ожидание':'Как сильно ждём?'):(rated(f)?'Изменить оценку':'Оценить')}</button>
-  <details class="fx"><summary>Своё описание, ссылка IMDb, другой трейлер</summary>
+  <details class="fx"><summary>${f.kind==='game'?'Своё описание и трейлер':'Своё описание, ссылка IMDb, другой трейлер'}</summary>
    <div class="fld"><label for="nP">Наше описание</label><textarea id="nP" rows="4" placeholder="Своими словами, без спойлеров">${esc(n.plotRu||'')}</textarea></div>
-   <div class="fld"><label for="nI">Ссылка IMDb (если рейтинг не тот или не нашёлся)</label><input id="nI" placeholder="https://www.imdb.com/title/tt…" value="${esc(n.imdb||'')}"></div>
+   <div class="fld" ${f.kind==='game'?'hidden':''}><label for="nI">Ссылка IMDb (если рейтинг не тот или не нашёлся)</label><input id="nI" placeholder="https://www.imdb.com/title/tt…" value="${esc(n.imdb||'')}"></div>
    <div class="fld"><label for="nT">Ссылка на трейлер YouTube (если нашёлся не тот)</label><input id="nT" placeholder="https://youtu.be/…" value="${esc(n.trailer?'https://youtu.be/'+n.trailer:'')}"></div>
    <button class="btn w" id="nSave" style="width:100%;margin-top:14px">Сохранить</button>
    ${m.imdb?`<p style="margin:14px 0 0"><a href="https://www.imdb.com/title/${esc(m.imdb)}/" target="_blank" rel="noopener" style="color:var(--star)">Открыть на IMDb ↗</a></p>`:''}
-   ${f.custom?`<button class="lnk" id="nDel" style="margin-top:8px">Удалить этот фильм</button>`:''}
+   ${f.custom?`<button class="lnk" id="nDel" style="margin-top:8px">${f.kind==='game'?'Удалить эту игру':'Удалить этот фильм'}</button>`:''}
   </details>`;
  $('dRate').onclick=()=>act(f.id);
  if($('dShow'))$('dShow').onclick=()=>{$('dShow').parentNode.innerHTML=`<i>★</i> ${esc(m.rating)} <small>IMDb</small>`};
- $('nSave').onclick=async()=>{try{const d=await api('note/'+f.id,{method:'PUT',json:{plotRu:$('nP').value,imdb:$('nI').value,trailer:$('nT').value}});S.notes[f.id]=d.note;delete META[f.id];ls.set('osc_meta',META);SND.tada();toast('Сохранено');meta(f);paintDetail()}catch(e){toast(e.message)}};
- if($('nDel'))$('nDel').onclick=()=>confirmBox(`Удалить «${f.t}»?`,'Фильм пропадёт у вас обоих вместе с постером.',async()=>{await api('film/'+f.id,{method:'DELETE'});S.custom=S.custom.filter(c=>c.id!==f.id);rebuild();history.back();refreshAll();toast('Удалено')});
+ $('nSave').onclick=async()=>{try{const d=await api('note/'+f.id,{method:'PUT',json:{plotRu:$('nP').value,...(f.kind==='game'?{}:{imdb:$('nI').value}),trailer:$('nT').value}});S.notes[f.id]=d.note;delete META[f.id];ls.set('osc_meta',META);SND.tada();toast('Сохранено');meta(f);paintDetail()}catch(e){toast(e.message)}};
+ if($('nDel'))$('nDel').onclick=()=>confirmBox(`Удалить «${f.t}»?`,f.kind==='game'?'Личная запись игры будет удалена вместе с постером.':'Фильм пропадёт у вас обоих вместе с постером.',async()=>{await api('film/'+f.id,{method:'DELETE'});S.custom=S.custom.filter(c=>c.id!==f.id);rebuild();history.back();refreshAll();toast('Удалено')});
 }
-async function toggleLater(id){const on=S.later.includes(id);try{const d=await api('later/'+id,{method:on?'DELETE':'PUT'});S.later=d.later;SND.tick();toast(on?'Убрано из «Смотреть позже»':'Добавлено в «Смотреть позже»');if(detId)paintDetail();refreshAll()}catch(e){toast(e.message)}}
+async function toggleLater(id){const on=S.later.includes(id);try{const d=await api('later/'+id,{method:on?'DELETE':'PUT'});S.later=d.later;SND.tick();toast((on?'Убрано из':'Добавлено в')+' «'+(BY[id]?.kind==='game'?'Сыграть позже':'Смотреть позже')+'»');if(detId)paintDetail();refreshAll()}catch(e){toast(e.message)}}
 
 /* ---------- колода «Оценивать» ---------- */
 let skipped=[],drag=false;
 function queue(){if(GMODE){const q=GAMES.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!skipped.includes(i)).concat(skipped.filter(i=>q.includes(i)))}
  if(MODE==='27'){const q=UP.filter(f=>myW(f)==null).map(f=>f.id);return q.filter(i=>!skip27.includes(i)).concat(skip27.filter(i=>q.includes(i)))}
  const q=F.filter(f=>!myR(f)).map(f=>f.id);return q.filter(i=>!skipped.includes(i)).concat(skipped.filter(i=>q.includes(i)))}
-const GFIN=`<div class="fin"><h2>Игр пока нет</h2><p>Внизу нажмите на NEPO, чтобы добавить игру и её постер.</p></div>`;
+const GFIN=`<div class="fin"><h2>Все игры оценены</h2><p>В профиле NEPO можно пересмотреть оценки или добавить игру.</p></div>`;
 function applyGM(){if(S.me!=='nepo')GMODE=false;document.documentElement.classList.toggle('gm',GMODE);document.body.classList.toggle('gm',GMODE)}
 function toggleGM(){GMODE=!GMODE;MODE='26';try{localStorage.setItem('osc_gm',GMODE?'1':'')}catch(e){}
  const n=$('nL');n.classList.add('morph');setTimeout(()=>n.classList.remove('morph'),650);GMODE?SND.open():SND.close();$('vRate').innerHTML='';show('Rate')}
 const act=id=>BY[id]&&BY[id].up?openWait(id):openSheet(id);
-const deckMeta=f=>f.up?`${G[f.g][0]} · выйдет ${fmtRel(f.rel)}`:`${G[f.g][0]} · ${f.y}`;
+const deckMeta=f=>f.genre?`${f.genre} · ${f.y}`:f.up?`${G[f.g][0]} · выйдет ${fmtRel(f.rel)}`:`${G[f.g][0]} · ${f.y}`;
 const live=()=>$('stage')?[...$('stage').children].filter(c=>!c.classList.contains('gone')):[];
 const topC=()=>{const a=live();return a[a.length-1]||null};
 function cardEl(id){const f=BY[id],d=document.createElement('div');d.className='card b3';d.dataset.id=id;
@@ -1351,6 +1380,8 @@ $('rvProg').style.padding='8px 0';
 if(window.visualViewport){const vv=visualViewport,fit=()=>{const sh=$('sheet');if(!sh.classList.contains('on')){sh.style.height='';sh.style.top='';return}sh.style.height=vv.height+'px';sh.style.top=vv.offsetTop+'px';$('chat').scrollTop=1e6};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
 function openSheet(id){if($('sheet').classList.contains('on')||!BY[id])return;try{fillSheet(id)}catch(e){console.error(e);$('sheet').classList.add('on');go(0,true)}pushNav('s')}
 function fillSheet(id){const f=BY[id];sId=id;const d=myR(f)||{};
+ $('bestIn').textContent=f.kind==='game'?'в игре':'в фильме';
+ $('againLabel').textContent=f.kind==='game'?'Сыграли бы снова?':'Пересмотрели бы?';
  $('sP').innerHTML=poster(f);$('sT').textContent=f.t;$('sM').textContent=`${G[f.g][0]} · ${f.y}${f.soon?' · оцените после просмотра':''}`;
  const u=pUrl(f),p=G[f.g][1][hs(f.t)%3];$('rvBg').style.background=u?`center/cover url('${u}')`:`linear-gradient(165deg,${p[0]},${p[1]})`;
  $('sheet').classList.add('on');go(0,true);
@@ -1384,16 +1415,16 @@ $('sSave').onclick=doSave;$('sSkip').onclick=doSave;
 /* ---------- позже ---------- */
 let dnSort='score';
 function paintDoneCount(){const n=F.filter(rated).length;$('nDc').textContent=n||''}
-function paintDone(){const all=F.filter(rated),nw=F.filter(f=>{const r=myR(f);return r&&r.nw});
+function paintDone(){const catalog=GMODE?GAMES:F,all=catalog.filter(rated),nw=catalog.filter(f=>{const r=myR(f);return r&&r.nw});
  const list=all.slice().sort(dnSort==='score'?(a,b)=>(myR(b).overall-myR(a).overall)||((myR(b).ts||0)-(myR(a).ts||0)):(a,b)=>(myR(b).ts||0)-(myR(a).ts||0));
  const tile=(f,sc)=>`<button data-id="${f.id}"><div class="dnP">${poster(f)}${sc!=null?`<div class="dnS">${esc(sc)}<small>/10</small></div>`:''}</div><span class="dnN">${esc(f.t)}</span></button>`;
  $('vDone').innerHTML=`<div class="dnH"><h2>Оценённые</h2><span>${all.length}</span></div>
   ${all.length?`<div class="dnT"><button data-s="score" aria-pressed="${dnSort==='score'}">По оценке</button><button data-s="recent" aria-pressed="${dnSort==='recent'}">Недавние</button></div>
-  <div class="dnG">${list.map(f=>tile(f,myR(f).overall)).join('')}</div>`:`<p class="dnE">Здесь появятся фильмы, которые вы оценили. Нажмите на любой, чтобы посмотреть или изменить оценку.</p>`}
-  ${nw.length?`<div class="dnSub">Ещё не смотрели</div><div class="dnG">${nw.map(f=>tile(f,null)).join('')}</div>`:''}`}
+  <div class="dnG">${list.map(f=>tile(f,myR(f).overall)).join('')}</div>`:`<p class="dnE">Здесь появятся ${GMODE?'игры':'фильмы'}, которые вы оценили. Нажмите на любой, чтобы посмотреть или изменить оценку.</p>`}
+  ${nw.length?`<div class="dnSub">${GMODE?'Ещё не играли':'Ещё не смотрели'}</div><div class="dnG">${nw.map(f=>tile(f,null)).join('')}</div>`:''}`}
 $('vDone').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){dnSort=s.dataset.s;SND.tick();paintDone();return}const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
-function paintLater(){const l=F.concat(UP).filter(f=>S.later.includes(f.id));
- $('vLater').innerHTML=`<h2 class="vt">Смотреть позже</h2>${l.length?`<div class="grid">${l.map(f=>`<button data-id="${f.id}">${poster(f)}<small>${esc(f.t)}</small></button>`).join('')}</div>`:`<p class="empty">Нажми ♡ в карточке фильма, чтобы добавить его сюда.</p>`}`}
+function paintLater(){const l=(GMODE?GAMES:F.concat(UP)).filter(f=>S.later.includes(f.id));
+ $('vLater').innerHTML=`<h2 class="vt">${GMODE?'Сыграть позже':'Смотреть позже'}</h2>${l.length?`<div class="grid">${l.map(f=>`<button data-id="${f.id}">${poster(f)}<small>${esc(f.t)}</small></button>`).join('')}</div>`:`<p class="empty">Нажми ♡ в карточке ${GMODE?'игры':'фильма'}, чтобы добавить сюда.</p>`}`}
 $('vLater').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)openDet(b.dataset.id)});
 
 /* ---------- профиль ---------- */
@@ -1430,8 +1461,8 @@ function enterHdr(){const p=S.profiles[S.me]||{};$('navName').textContent=pname(
 /* постеры: загрузка и улучшение */
 let upFor=null;const busy=new Set();
 function paintGamesSettings(){$('vProf').innerHTML=`<div class="pr"><h2 class="vt" style="padding-inline:0">Игры</h2>
- <button class="li" id="gNew">Новая игра<small>＋</small></button><button class="li" id="gBack">Вернуться к фильмам<small>›</small></button><div id="pGrid"></div></div>`;
- $('gNew').onclick=openAddGame;$('gBack').onclick=toggleGM;paintPosters()}
+ <button class="li" id="gRated">Оценённые игры<small>›</small></button><button class="li" id="gLater">Сыграть позже<small>›</small></button><button class="li" id="gNew">Новая игра<small>＋</small></button><button class="li" id="gBack">Вернуться к фильмам<small>›</small></button><div id="pGrid"></div></div>`;
+ $('gRated').onclick=()=>show('Done');$('gLater').onclick=()=>show('Later');$('gNew').onclick=openAddGame;$('gBack').onclick=toggleGM;paintPosters()}
 function openAddGame(){openMod(`<h2>Новая игра</h2><div class="fld"><label for="gT">Название</label><input id="gT" placeholder="Название игры"></div><div class="fld"><label for="gY">Год</label><input id="gY" inputmode="numeric" value="${new Date().getFullYear()}"></div><div class="row2"><button class="btn" id="gX">Отмена</button><button class="btn p" id="gOk">Добавить</button></div>`);
  $('gX').onclick=closeMod;$('gOk').onclick=async()=>{try{const d=await api('film',{method:'POST',json:{kind:'game',t:$('gT').value,y:$('gY').value}});S.custom.push(d.film);const st=await api('state');Object.assign(S,st);rebuild();closeMod();SND.tada();toast('Игра добавлена');paintGamesSettings()}catch(e){toast(e.message)}}}
 function paintPosters(){const g=$('pGrid');if(!g)return;
