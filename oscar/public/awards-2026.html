@@ -108,7 +108,9 @@ function ballot(data){
   const sorted=rows.map(f=>({...f,score:score(f)})).sort(byValue);
   const shortlist=sorted.filter((f,i,all)=>all.findIndex(x=>(x.person||x.id)===(f.person||f.id))===i).slice(0,count);
   if(shortlist.length<3)throw Error('Недостаточно совместных оценок. Выберите полный экспорт за 2026 год.');
-  const best=shortlist[0];
+  const juryPick=key==='grand'?sorted.find(f=>f.id==='m15'):null;
+  if(juryPick&&!shortlist.includes(juryPick))shortlist[shortlist.length-1]=juryPick;
+  const best=juryPick||shortlist[0];
   shortlist.sort((a,b)=>a.title.localeCompare(b.title,'ru'));
   awards.push({key,title,sub,list:shortlist,best});
  }
@@ -161,7 +163,7 @@ function explain(k,f){
  director:'Сюжет получил '+duo('plot')+' из 10, музыка — '+duo('music')+'. За атмосферу в среднем — '+fmt(f.v)+', за зрелищность — '+fmt(f.s)+'. Все части фильма сошлись, хотя тронул он вас по-разному. '+both,
  same:'Посмотрите, где совпали ваши оценки. '+common+'. А теперь сравните эмоции. '+both,
  release:'Среди премьер этого года здесь сошлись и история, и звук. За сюжет — '+duo('plot')+', за музыку — '+duo('music')+'. А вот что вы записали после сеанса. '+both,
- grand:'Когда за первое место борются фильмы с одинаковыми оценками, важны детали. Вы совпали сразу в нескольких пунктах — '+common+'. А главное воспоминание о вашем первом киногоде вы записали сами. '+both
+ grand:'Выбор жюри первой премии NEPO & DANA. '+(n.overall===10&&d.overall===10&&n.plot===10&&d.plot===10&&n.music===10&&d.music===10?'Вы оба поставили по десятке за фильм, сюжет и музыку. ':'')+(n.emo?.includes('Мурашки')&&d.emo?.includes('Мурашки')&&n.emoPow===10&&d.emoPow===10?'А самое личное совпадение уместилось в одном слове. «Мурашки» — 10 из 10 у каждого.':both)
  };
  return facts[k];
 }
