@@ -1439,10 +1439,12 @@ function paintProf(){if(GMODE&&S.me==='nepo'){paintGamesSettings();return}const 
   <button class="li" id="tSnd">Кинозвуки<span class="tg${p.sound!==false?' on':''}"></span></button>
   <button class="li" id="pAdd">Добавить фильм<small>＋</small></button>
   <button class="li" id="pNew">Новая запись в ленту<small>＋</small></button>${S.me==='nepo'?`<button class="li" id="pLook">Фон для всех фильмов<small>›</small></button><button class="li" id="pPost">Постеры и фоны<small>${nP} из ${F.length+UP.length}</small></button><button class="li" id="pExp">Выгрузить оценки для Claude<small>.json</small></button><button class="li" id="pImp">Перенести из старого приложения<small id="pImpS">›</small></button><input type="file" id="impFile2" accept=".json,application/json" hidden>`:''}
+  <button class="li" id="ceremonyLink">Наш Оскар 2026<small>↗</small></button>
   <button class="li" id="pPin">Сменить код<small>›</small></button>
   <button class="li" id="pOut" style="color:#ff6b6b">Выйти</button>
  </div><div id="pGrid"></div></div>`;
  const save=async patch=>{const np={...(S.profiles[S.me]||{}),name:$('pN').value.trim().toUpperCase()||NAMES[S.me],...patch};try{const d=await api('profile',{method:'PUT',json:np});S.profiles[S.me]=d.profile;enterHdr();paintProf()}catch(e){toast(e.message)}};
+ $('ceremonyLink').onclick=()=>location.assign('/ceremony');
  $('pN').onchange=()=>save({});
  $('tImdb').onclick=()=>{SND.tick();save({hideImdb:!p.hideImdb})};$('tSnd').onclick=()=>save({sound:p.sound===false});
  $('avFile').onchange=async()=>{const file=$('avFile').files[0];if(!file)return;try{const u=URL.createObjectURL(file);let blob;try{const im=await loadImg(u),sz=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=640;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,(im.naturalWidth-sz)/2,(im.naturalHeight-sz)/2,sz,sz,0,0,640,640);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}finally{URL.revokeObjectURL(u)}

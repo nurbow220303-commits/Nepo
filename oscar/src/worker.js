@@ -184,6 +184,27 @@ export class Store extends DurableObject {
 
       if (path === '/api/logout' && method === 'POST') { await st.delete('sess:' + token); return json({ ok: true }); }
 
+      // Программа доступна обоим профилям. Конверты хранятся отдельно.
+      if (path === '/api/ceremony' && method === 'GET') {
+        const program = await st.get('ceremony:2026:program');
+        const posters = {};
+        for (const [key, meta] of await st.list({ prefix: 'pmeta:' })) posters[key.slice(6)] = meta.v;
+        const categories = (program?.categories || []).map(({ id, title, sub, nominees }) => ({
+          id, title, sub, nominees: nominees.map(item => ({ id: item.id, credit: item.credit })),
+        }));
+        return json({ posters, programId: program?.id || null, categories });
+      }
+
+      if (path === '/api/ceremony/envelope' && method === 'POST') {
+        const body = await request.json().catch(() => null);
+        const program = await st.get('ceremony:2026:program');
+        const category = program?.categories.find(c => c.id === body?.id);
+        if (!category || body?.programId !== program.id) return json({ error: 'Программа ещё не готова' }, 409);
+        const result = await st.get(`ceremony:2026:envelope:${program.id}:${category.id}`);
+        if (!result || !category.nominees.some(n => n.id === result.id)) return json({ error: 'Конверт недоступен' }, 409);
+        return json({ label: result.label });
+      }
+
       if (path === '/api/state' && method === 'GET') {
         const ratings = {}, progress = { nepo: 0, dana: 0 };
         for (const [k, v] of await st.list({ prefix: 'rate:' })) {
